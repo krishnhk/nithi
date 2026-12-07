@@ -35,7 +35,7 @@ export default function Transactions() {
   return (
     <Screen rule ruleGap={4} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>History</Txt>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 }}>
-        <PeriodStepper minWidth={78} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} nextDisabled={shiftMonth(anchor, 1) > monthOf(TODAY)} />
+        <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} nextDisabled={shiftMonth(anchor, 1) > monthOf(TODAY)} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">In</Txt><Amt value={sumT(month, 'income')} v="label" color="income" /></View>
           <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">Out</Txt><Amt value={sumT(month, 'expense')} v="label" color="expense" /></View>
