@@ -1,0 +1,29 @@
+import { Pressable, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useStore } from '../store/useStore';
+import { rootOf } from '../domain/categories';
+import { useTheme } from '../theme/tokens';
+import { fdate } from '../domain/dates';
+import type { Txn } from '../domain/types';
+import { Amt } from './Amt';
+import { Icon } from './Icon';
+import { Txt } from './Txt';
+
+/** One transaction line: category icon, title, meta, signed amount. */
+export function TxnRow({ tx, last, from, meta: mode = 'category-date' }: { tx: Txn; last?: boolean; from?: string; meta?: 'category-date' | 'account-date' | 'category-account' }) {
+  const t = useTheme(); const router = useRouter(); const { categories, accounts } = useStore();
+  const transfer = tx.type === 'transfer', own = categories.find(x => x.id === tx.categoryId), c = own ? rootOf(categories, own) : undefined, label = own?.name;
+  const color = transfer ? t.accent : (c?.color ?? t.muted);
+  const acct = accounts.find(a => a.id === tx.accountId)?.name;
+  const meta = transfer ? `${accounts.find(a => a.id === tx.accountId)?.name} → ${accounts.find(a => a.id === tx.toAccountId)?.name}` : mode === 'account-date' ? `${acct} · ${fdate(tx.date)}` : mode === 'category-account' ? `${label} · ${acct}` : `${label} · ${fdate(tx.date)}`;
+  const incoming = transfer && from ? tx.toAccountId === from : tx.type === 'income';
+  const outgoing = tx.type === 'expense' || (transfer && from === tx.accountId);
+  return (
+    <Pressable onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} accessibilityRole='button' accessibilityLabel={tx.title}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+      <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={(transfer ? 'repeat' : c?.icon ?? 'tag') as never} size={18} color={color} /></View>
+      <View style={{ flex: 1, gap: 2 }}><Txt v="h" numberOfLines={1}>{tx.title}</Txt><Txt v="caption" color="muted" numberOfLines={1}>{meta}</Txt></View>
+      <Amt value={outgoing ? -tx.amount : tx.amount} sign={outgoing || incoming || tx.type === 'income'} v="h" color={outgoing ? 'expense' : incoming ? 'income' : 'text'} />
+    </Pressable>
+  );
+}
