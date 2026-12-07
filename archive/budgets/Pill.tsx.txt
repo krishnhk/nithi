@@ -1,0 +1,11 @@
+import { View } from 'react-native';
+import { useTheme } from '../theme/tokens';
+import { Txt } from './Txt';
+import type { BState } from '../domain/calc';
+
+export function StatePill({ k, label }: { k: BState; label: string }) {
+  const t = useTheme();
+  const c = k === 'exceeded' ? [t.dangerSoft, t.danger] : k === 'approaching' ? [t.warnSoft, t.warn] : [t.accentSoft, t.accent];
+  return <View style={{ backgroundColor: c[0], borderRadius: 999, paddingHorizontal: 9, height: 24, justifyContent: 'center' }}><Txt v="label" style={{ color: c[1], fontFamily: t.font.bold, fontSize: 11.5 }}>{label}</Txt></View>;
+}
+export const stateColor = (t: ReturnType<typeof useTheme>, k: BState) => (k === 'exceeded' ? t.danger : k === 'approaching' ? t.warn : t.accent);

@@ -1,0 +1,31 @@
+import { View } from 'react-native';
+import { useStore } from '../store/useStore';
+import { useTheme } from '../theme/tokens';
+import { bState, pctOf, spentFor } from '../domain/calc';
+import type { Budget } from '../domain/types';
+import { Amt } from './Amt';
+import { Bar } from './Bar';
+import { Icon } from './Icon';
+import { StatePill, stateColor } from './Pill';
+import { Txt } from './Txt';
+
+export function BudgetRow({ b }: { b: Budget }) {
+  const t = useTheme(); const { txns, categories } = useStore();
+  const spent = spentFor(b, txns, categories), pct = pctOf(b, spent), st = bState(pct), left = b.amount - spent;
+  const c = categories.find(x => x.id === b.categoryId);
+  const color = stateColor(t, st.k);
+  return (
+    <View style={{ paddingVertical: 14, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={(c?.icon ?? 'target') as never} size={18} color={c?.color} /></View>
+        <View style={{ flex: 1 }}><Txt v="h">{b.name}</Txt><View style={{ flexDirection: 'row', gap: 4 }}><Amt value={spent} v="caption" color="muted" /><Txt v="caption" color="muted">of</Txt><Amt value={b.amount} v="caption" color="muted" /></View></View>
+        <Txt v="title" style={{ color, fontSize: 16 }}>{pct}%</Txt>
+      </View>
+      <Bar pct={pct} color={color} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <StatePill k={st.k} label={st.label} />
+        <View style={{ flexDirection: 'row', gap: 4 }}><Amt value={Math.abs(left)} v="caption" color="muted" /><Txt v="caption" color="muted">{left >= 0 ? 'left' : 'over'}</Txt></View>
+      </View>
+    </View>
+  );
+}

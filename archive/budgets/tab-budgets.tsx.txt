@@ -1,0 +1,2 @@
+import { NextUp } from '../../src/ui/NextUp';
+export default function Page() { return <NextUp title="Budgets" icon="pie-chart" />; }

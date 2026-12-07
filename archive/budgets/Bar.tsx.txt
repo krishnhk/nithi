@@ -1,0 +1,12 @@
+import { View } from 'react-native';
+import { useTheme } from '../theme/tokens';
+
+export function Bar({ pct, color, track, tick, tickColor }: { pct: number; color: string; track?: string; tick?: number; tickColor?: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ height: 7, borderRadius: 4, backgroundColor: track ?? t.surface2, justifyContent: 'center' }}>
+      <View style={{ width: `${Math.min(100, Math.max(0, pct))}%`, height: '100%', borderRadius: 4, backgroundColor: color }} />
+      {tick !== undefined && <View style={{ position: 'absolute', left: `${tick}%`, width: 2, height: 15, borderRadius: 2, backgroundColor: tickColor ?? t.text, opacity: 0.75 }} />}
+    </View>
+  );
+}

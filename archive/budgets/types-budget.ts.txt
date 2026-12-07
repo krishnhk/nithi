@@ -1,0 +1,2 @@
+// Removed from src/domain/types.ts
+export interface Budget { id: string; name: string; type: 'category' | 'overall'; categoryId: string | null; amount: number; period: 'monthly' | 'custom'; start: string; end: string }

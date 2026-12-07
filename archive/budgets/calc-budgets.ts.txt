@@ -1,0 +1,23 @@
+// Removed from src/domain/calc.ts (needs: import type { Budget, Category, Txn } from './types'; TODAY from './clock'; diffDays, monthBounds from './dates')
+/* budgets */
+export const spentFor = (b: Budget, txns: Txn[], cats: Category[]) =>
+  txns.filter(t => t.type === 'expense' && t.date >= b.start && t.date <= b.end && (b.type === 'overall' || catMatch(cats, t.categoryId, b.categoryId!)))
+    .reduce((s, t) => s + t.amount, 0);
+export const budgetsIn = (budgets: Budget[], key: string) => { const [a, z] = monthBounds(key); return budgets.filter(b => b.start <= z && b.end >= a); };
+export const pctOf = (b: Budget, spent: number) => (b.amount ? Math.round((spent / b.amount) * 100) : 0);
+export type BState = 'normal' | 'approaching' | 'exceeded';
+export const bState = (pct: number): { k: BState; label: string } =>
+  pct >= 100 ? { k: 'exceeded', label: 'Over budget' } : pct >= 80 ? { k: 'approaching', label: 'Near limit' } : { k: 'normal', label: 'Within budget' };
+export function paceOf(start: string, end: string) {
+  const total = diffDays(start, end) + 1;
+  const elapsed = Math.min(total, Math.max(0, diffDays(start, TODAY) + 1));
+  return { total, elapsed, pct: Math.round((elapsed / total) * 100) };
+}
+
+/** Compares spending with how much of the period has passed. */
+export function paceNote(pct: number, periodPct: number): { tone: 'ok' | 'warn' | 'danger'; text: string } {
+  if (pct >= 100) return { tone: 'danger', text: 'Limit passed' };
+  if (pct - periodPct >= 15) return { tone: 'warn', text: 'Ahead of pace' };
+  if (pct - periodPct <= -15) return { tone: 'ok', text: 'Well within pace' };
+  return { tone: 'ok', text: 'On pace' };
+}
