@@ -1,0 +1,54 @@
+import { create } from 'zustand';
+import type { Account, Category, Goal, Settings, Txn } from '../domain/types';
+import { SEED_ACCOUNTS, SEED_CATEGORIES, SEED_GOALS, SEED_TXNS } from '../data/seed';
+
+interface State {
+  isSample: boolean;
+  accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[];
+  settings: Settings;
+  addAccount: (a: Omit<Account, "id" | "archived">) => string;
+  setDefaultAccount: (id: string) => void;
+  lastAddedCategory: { id: string; kind: "income" | "expense" } | null;
+  addCategory: (c: Omit<Category, "id" | "custom">) => string;
+  updateCategory: (id: string, patch: Partial<Omit<Category, "id">>) => void;
+  deleteCategory: (id: string) => void;
+  clearLastAddedCategory: () => void;
+  /** Move a category up (-1) or down (1) among its siblings: top-level ones among top-level, subcategories within their parent. */
+  moveCategory: (id: string, dir: -1 | 1) => void;
+  addTxn: (t: Omit<Txn, "id">) => string;
+  updateTxn: (id: string, t: Omit<Txn, "id">) => void;
+  deleteTxn: (id: string) => void;
+  updateAccount: (id: string, patch: Partial<Omit<Account, "id" | "archived">>) => void;
+}
+/** In-memory for now. The SQLite/Drizzle repository replaces the seeds without changing selectors or screens. */
+export const useStore = create<State>((set, get) => ({
+  isSample: true,
+  accounts: SEED_ACCOUNTS, categories: SEED_CATEGORIES, txns: SEED_TXNS, goals: SEED_GOALS,
+  settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: 'a-hdfc' },
+  setDefaultAccount: id => set(s => ({ settings: { ...s.settings, defaultAccountId: id } })),
+  lastAddedCategory: null,
+  addCategory: c => { const id = "c-" + Math.random().toString(36).slice(2, 8); set(s => ({ categories: [...s.categories, { ...c, id, custom: true }], lastAddedCategory: { id, kind: c.kind } })); return id; },
+  updateCategory: (id, patch) => set(s => ({ categories: s.categories.map(c => (c.id === id ? { ...c, ...patch } : c)) })),
+  deleteCategory: id => set(s => ({ categories: s.categories.filter(c => c.id !== id) })),
+  clearLastAddedCategory: () => set({ lastAddedCategory: null }),
+  moveCategory: (id, dir) => set(s => {
+    const me = s.categories.find(c => c.id === id); if (!me) return s;
+    const sibs = s.categories.filter(c => c.kind === me.kind && (c.parentId ?? null) === (me.parentId ?? null));
+    const i = sibs.findIndex(c => c.id === id), other = sibs[i + dir]; if (!other) return s;
+    const next = [...s.categories], a = next.findIndex(c => c.id === id), b = next.findIndex(c => c.id === other.id);
+    [next[a], next[b]] = [next[b], next[a]];
+    return { categories: next };
+  }),
+  addTxn: t => { const id = "t-" + Math.random().toString(36).slice(2, 8); set(s => ({ txns: [...s.txns, { ...t, id }] })); return id; },
+  updateTxn: (id, t) => set(s => ({ txns: s.txns.map(x => (x.id === id ? { ...t, id } : x)) })),
+  deleteTxn: id => set(s => ({ txns: s.txns.filter(x => x.id !== id) })),
+  updateAccount: (id, patch) => set(s => ({ accounts: s.accounts.map(a => (a.id === id ? { ...a, ...patch } : a)) })),
+  addAccount: a => {
+    const id = "a-" + Math.random().toString(36).slice(2, 8);
+    set(s => {
+      const cur = s.accounts.find(x => x.id === s.settings.defaultAccountId && !x.archived);
+      return { accounts: [...s.accounts, { ...a, id, archived: false }], settings: cur ? s.settings : { ...s.settings, defaultAccountId: id } };
+    });
+    return id;
+  },
+}));
