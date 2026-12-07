@@ -1,4 +1,3 @@
-import { goBack } from '../../src/lib/nav';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -23,18 +22,20 @@ export default function CategoryDetail() {
   const { txns, categories } = useStore();
   const v = categoryView(txns, categories, id, range, anchor);
   const name = v.cat?.name ?? 'Category', color = v.cat?.color ?? t.accent, income = v.kind === 'income';
-  const back = <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityLabel="Back" style={{ padding: 6, marginLeft: -6 }}><Icon name="chevron-left" size={24} /></Pressable>;
   const barLabel = range === 'month' ? 5 : 1;
   return (
-    <Screen header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{back}<Txt v="title" style={{ flex: 1 }} numberOfLines={1}>{name}</Txt></View>}>
+    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }} numberOfLines={1}>{name}</Txt>}>
       <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} />
-      <View style={{ paddingTop: 10, gap: 4 }}>
-        <Txt v="label" color="muted">{income ? 'Received' : 'Spent'} · {rangeLabel(range, anchor)}</Txt>
-        <Amt value={v.total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 34, letterSpacing: -1.3 }} />
-        <Txt v="caption" color="muted">{v.list.length} transaction{v.list.length === 1 ? '' : 's'}</Txt>
+      <View style={{ paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ width: 52, height: 52, borderRadius: 17, backgroundColor: color + '2E', alignItems: 'center', justifyContent: 'center' }}><Icon name={(v.cat?.icon ?? 'tag') as never} size={24} color={color} /></View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt v="label" color="muted">{income ? 'Received' : 'Spent'} · {rangeLabel(range, anchor)}</Txt>
+          <Amt value={v.total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 34, letterSpacing: -1.3 }} />
+          <Txt v="caption" color="muted">{v.list.length} transaction{v.list.length === 1 ? '' : 's'}</Txt>
+        </View>
       </View>
 
-      <View style={{ marginTop: 20, paddingTop: 18, borderTopWidth: 1, borderTopColor: t.line }}>
+      <View style={{ marginTop: 20 }}>
         <Txt v="h" style={{ marginBottom: 14 }}>{range === 'month' ? 'By day' : range === 'year' ? 'By month' : 'By year'}</Txt>
         <BarChart data={v.points} color={color} labelEvery={barLabel} />
       </View>

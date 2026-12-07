@@ -46,35 +46,33 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
   })).current;
 
   const roots = categories.filter(c => c.kind === kind && !c.parentId);
-  const lifted = (dy: number) => ({ transform: [{ translateY: dy }], zIndex: 20, elevation: 10, backgroundColor: t.surface, borderRadius: 14, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } }) as const;
+  const lifted = (dy: number) => ({ transform: [{ translateY: dy }], zIndex: 20, elevation: 10, backgroundColor: t.surface2, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } }) as const;
   const d = dragRef.current;
   const others = drag && d ? d.list.filter(i => i !== d.id).map(i => geo(i, d)).filter((o): o is Geo => !!o) : [];
   const lineY = drag && others.length ? (drag.drop === 0 ? others[0].y : others[drag.drop - 1].y + others[drag.drop - 1].h) : null;
 
-  const row = (c: (typeof categories)[number], indent?: boolean) => (
+  const row = (c: (typeof categories)[number], indent?: boolean, last?: boolean) => (
     <Pressable key={c.id} onLongPress={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} delayLongPress={280} accessibilityHint="Hold and drag to reorder"
-      style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: indent ? 20 : 0, borderBottomWidth: 1, borderBottomColor: t.line }}>
+      style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingLeft: 6, paddingRight: 4, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
+      <View style={{ padding: 6 }} accessibilityLabel={`Reorder ${c.name}`}><Icon name="menu" size={17} color={t.muted} /></View>
       {indent
         ? <View style={{ width: 38, alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} /></View>
         : <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon as never} size={18} color={c.color} /></View>}
       <Txt v={indent ? 'body' : 'h'} style={{ flex: 1 }} numberOfLines={1}>{c.name}</Txt>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-        <View style={{ padding: 8 }} accessibilityLabel={`Reorder ${c.name}`}><Icon name="menu" size={17} color={t.muted} /></View>
-        <Pressable onPress={() => onEdit(c.id)} hitSlop={8} accessibilityLabel={`Edit ${c.name}`} style={{ padding: 8 }}><Icon name="edit-2" size={17} color={t.muted} /></Pressable>
-        <Pressable onPress={() => onRemove(c.id)} hitSlop={8} accessibilityLabel={`Remove ${c.name}`} style={{ padding: 8 }}><Icon name="trash-2" size={17} color={t.danger} /></Pressable>
-      </View>
+      <Pressable onPress={() => onEdit(c.id)} hitSlop={6} accessibilityLabel={`Edit ${c.name}`} style={{ padding: 8 }}><Icon name="edit-2" size={17} color={t.muted} /></Pressable>
+      <Pressable onPress={() => onRemove(c.id)} hitSlop={6} accessibilityLabel={`Remove ${c.name}`} style={{ padding: 8 }}><Icon name="trash-2" size={17} color={t.danger} /></Pressable>
     </Pressable>
   );
   return (
     <View {...pan.panHandlers} style={{ position: 'relative' }}>
-      {roots.map(r => (
-        <View key={r.id} onLayout={e => { blocks.current[r.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height }; }} style={drag?.main && drag.id === r.id ? lifted(drag.dy) : undefined}>
-          {row(r)}
-          {categories.filter(c => c.parentId === r.id).map(c => (
-            <View key={c.id} onLayout={e => { rows.current[c.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height }; }} style={!drag?.main && drag?.id === c.id ? lifted(drag.dy) : undefined}>{row(c, true)}</View>
+      {roots.map(r => { const subs = categories.filter(c => c.parentId === r.id); return (
+        <View key={r.id} onLayout={e => { blocks.current[r.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height }; }}
+          style={[{ backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: 18, marginBottom: 12, overflow: 'hidden' }, drag?.main && drag.id === r.id ? lifted(drag.dy) : null]}>
+          {row(r, false, !subs.length)}
+          {subs.map((c, i) => (
+            <View key={c.id} onLayout={e => { rows.current[c.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height }; }} style={!drag?.main && drag?.id === c.id ? lifted(drag.dy) : undefined}>{row(c, true, i === subs.length - 1)}</View>
           ))}
-        </View>
-      ))}
+        </View>); })}
       {lineY !== null && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: lineY - 1.5, height: 3, borderRadius: 2, backgroundColor: t.accent, zIndex: 30 }} />}
     </View>
   );

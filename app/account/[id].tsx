@@ -1,4 +1,3 @@
-import { goBack } from '../../src/lib/nav';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
@@ -15,15 +14,14 @@ import { StatCell } from '../../src/ui/StatCell';
 export default function AccountDetail() {
   const t = useTheme(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
   const { accounts, txns, settings } = useStore(); const a = accounts.find(x => x.id === id);
-  const back = <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityLabel="Back" style={{ padding: 6, marginLeft: -6 }}><Icon name="chevron-left" size={24} /></Pressable>;
-  if (!a) return <Screen header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{back}<Txt v="title">Account</Txt></View>}><Txt v="caption" color="muted">This account could not be found.</Txt></Screen>;
+  if (!a) return <Screen header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Txt v="title">Account</Txt></View>}><Txt v="caption" color="muted">This account could not be found.</Txt></Screen>;
   const st = accountStyle(a.type);
   const mine = txns.filter(x => x.accountId === a.id || x.toAccountId === a.id).sort((x, y) => (y.date + y.time).localeCompare(x.date + x.time));
   const own = txns.filter(x => x.accountId === a.id);
   const netTransfers = sumT(txns.filter(x => x.toAccountId === a.id), 'transfer') - sumT(own, 'transfer');
   const rule = { borderTopWidth: 1, borderTopColor: t.line } as const;
   return (
-    <Screen header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{back}<Txt v="title" style={{ flex: 1 }} numberOfLines={1}>{a.name}</Txt></View>}>
+    <Screen header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Txt v="title" style={{ flex: 1 }} numberOfLines={1}>{a.name}</Txt></View>}>
       <View style={{ paddingTop: 12, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
