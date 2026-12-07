@@ -6,9 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "supportsTablet": true
-    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#0E5A4B",
@@ -36,23 +33,32 @@
         }
       ],
       "expo-sharing",
-      ["expo-notifications", { "color": "#0E5A4B", "defaultChannel": "daily" }]
+      [
+        "expo-notifications",
+        {
+          "color": "#0E5A4B",
+          "defaultChannel": "daily"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "buildArchs": [
+              "arm64-v8a"
+            ],
+            "enableBundleCompression": true
+          }
+        }
+      ]
     ],
     "scheme": "nithi",
     "platforms": [
-      "android",
-      "web"
+      "android"
     ],
-    "web": {
-      "bundler": "metro",
-      "output": "single"
-    },
     "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
       "eas": {
         "projectId": "78529ca9-d48d-4339-8a99-62ebd5de3c54"
       }
