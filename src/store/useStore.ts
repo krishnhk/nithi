@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Account, Category, Goal, Settings, Txn } from '../domain/types';
+import type { Snapshot } from '../lib/dataIO';
 import { SEED_ACCOUNTS, SEED_CATEGORIES, SEED_GOALS, SEED_TXNS } from '../data/seed';
 
 interface State {
@@ -8,6 +9,12 @@ interface State {
   settings: Settings;
   addAccount: (a: Omit<Account, "id" | "archived">) => string;
   setDefaultAccount: (id: string) => void;
+  setReminder: (on: boolean, time?: string) => void;
+  /** Replace everything with a backup. */
+  restore: (d: Snapshot) => void;
+  /** Remove all accounts, transactions and goals; categories return to the defaults. */
+  eraseAll: () => void;
+  setTheme: (theme: Settings['theme']) => void;
   lastAddedCategory: { id: string; kind: "income" | "expense" } | null;
   addCategory: (c: Omit<Category, "id" | "custom">) => string;
   updateCategory: (id: string, patch: Partial<Omit<Category, "id">>) => void;
@@ -24,7 +31,11 @@ interface State {
 export const useStore = create<State>((set, get) => ({
   isSample: true,
   accounts: SEED_ACCOUNTS, categories: SEED_CATEGORIES, txns: SEED_TXNS, goals: SEED_GOALS,
-  settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: 'a-hdfc' },
+  settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: 'a-hdfc', reminderOn: false, reminderTime: '21:00' },
+  setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
+  restore: d => set(s => ({ isSample: false, accounts: d.accounts, categories: d.categories, txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime } })),
+  eraseAll: () => set(s => ({ isSample: false, accounts: [], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: '' } })),
+  setTheme: theme => set(s => ({ settings: { ...s.settings, theme } })),
   setDefaultAccount: id => set(s => ({ settings: { ...s.settings, defaultAccountId: id } })),
   lastAddedCategory: null,
   addCategory: c => { const id = "c-" + Math.random().toString(36).slice(2, 8); set(s => ({ categories: [...s.categories, { ...c, id, custom: true }], lastAddedCategory: { id, kind: c.kind } })); return id; },

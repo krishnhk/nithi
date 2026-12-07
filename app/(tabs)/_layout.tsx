@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../../src/ui/Icon';
 import { useTheme } from '../../src/theme/tokens';
 
-const TABS: [string, string, IconName][] = [['index', 'Home', 'home'], ['transactions', 'History', 'list'], ['insights', 'Insights', 'bar-chart-2'], ['accounts', 'Accounts', 'credit-card']];
+const TABS: [string, string, IconName][] = [['index', 'Home', 'home'], ['transactions', 'History', 'list'], ['insights', 'Insights', 'bar-chart-2'], ['accounts', 'Accounts', 'credit-card'], ['settings', 'Settings', 'settings']];
 
 export default function TabsLayout() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets();
