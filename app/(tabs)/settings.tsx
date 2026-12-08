@@ -21,10 +21,10 @@ import { inr } from '../../src/ui/format';
 import { cancelDaily, scheduledTime, scheduleDaily } from '../../src/lib/reminder';
 
 /** One row: icon tile, title, value on the right, chevron. */
-function Row({ icon, title, value, onPress, last, danger }: { icon: string; title: string; value?: string; onPress: () => void; last?: boolean; danger?: boolean }) {
+function Row({ icon, title, value, onPress, last, danger, disabled }: { icon: string; title: string; value?: string; onPress: () => void; last?: boolean; danger?: boolean; disabled?: boolean }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 })}>
       <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: danger ? t.danger + '22' : t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={18} color={danger ? t.danger : t.accent} /></View>
       <Txt v="semi" style={{ flex: 1, color: danger ? t.danger : t.text }}>{title}</Txt>
       {value ? <Txt v="caption" color="muted" numberOfLines={1} style={{ maxWidth: 140 }}>{value}</Txt> : null}
@@ -76,7 +76,7 @@ export default function Settings() {
 
       <Txt v="h" style={{ marginTop: 10 }}>Preferences</Txt>
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
-        <Row icon="credit-card" title="Default account" value={def?.name} onPress={() => setPick(true)} />
+        <Row icon="credit-card" title="Default account" value={def?.name ?? (accounts.some(a => !a.archived) ? undefined : 'No accounts yet')} disabled={!accounts.some(a => !a.archived)} onPress={() => setPick(true)} />
         <Row icon="bell" title="Daily reminder" value={settings.reminderOn ? fmtTime(settings.reminderTime) : 'Off'} onPress={openReminder} />
         <Row icon="at-sign" title="UPI ID" value={settings.upiId || 'Not set'} onPress={() => { setUpi(settings.upiId ?? ''); setDlg('upi'); }} />
         <Row icon="tag" title="Categories" onPress={() => router.push({ pathname: '/category/manage', params: { kind: 'expense' } })} last />
