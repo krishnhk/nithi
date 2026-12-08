@@ -17,7 +17,6 @@ import { TextField } from '../../src/ui/TextField';
 import { TimePanel } from '../../src/ui/TimePanel';
 import { fmtTime } from '../../src/domain/dates';
 import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../../src/lib/dataIO';
-import { SEED_ACCOUNTS, SEED_CATEGORIES, SEED_GOALS, SEED_TXNS } from '../../src/data/seed';
 import { inr } from '../../src/ui/format';
 import { cancelDaily, scheduledTime, scheduleDaily } from '../../src/lib/reminder';
 
@@ -67,7 +66,6 @@ export default function Settings() {
   });
   const doRestore = () => run(async () => { if (pending) { restore(pending); setPending(null); setNotice({ title: 'Data imported', body: 'Your accounts, categories and transactions were replaced with the imported file.' }); } });
   const chooseFile = () => run(async () => { const d = await pickBackup(); if (d) { setPending(d); setDlg('restore'); } });
-  const loadDemo = () => { setPending({ accounts: SEED_ACCOUNTS, categories: SEED_CATEGORIES, txns: SEED_TXNS, goals: SEED_GOALS, settings: { ...settings, defaultAccountId: SEED_ACCOUNTS[0].id } }); setDlg('restore'); };
   const def = accounts.find(a => a.id === settings.defaultAccountId);
   return (
     <Screen rule header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
@@ -88,7 +86,6 @@ export default function Settings() {
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         <Row icon="share" title="Export data" value="CSV or JSON" onPress={() => setDlg('export')} />
         <Row icon="upload" title="Import data" value="JSON" onPress={chooseFile} />
-        <Row icon="database" title="Load demo data" value="Sample" onPress={loadDemo} />
         <Row icon="trash-2" title="Erase all data" danger onPress={() => setDlg('erase')} last />
       </Card>
 
