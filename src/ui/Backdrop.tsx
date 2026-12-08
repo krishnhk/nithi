@@ -1,21 +1,23 @@
 import { View } from 'react-native';
-import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Mask, Path, Pattern, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../theme/tokens';
 
-/** Soft decorative background: tinted circles in the corners and a faint dot grid. Sits behind a screen's content. */
+/** Soft decorative background: a fine crosshatch that fades out toward one corner. Sits behind a screen's content. */
 export function Backdrop() {
-  const t = useTheme(); const tint = t.dark ? 0.04 : 0.035;
+  const t = useTheme();
   return (
     <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
       <Svg width="100%" height="100%">
         <Defs>
-          <Pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><Circle cx="2" cy="2" r="1.5" fill={t.accent} fillOpacity={t.dark ? 0.1 : 0.09} /></Pattern>
+          <Pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse">
+            <Path d="M0 16L16 0M0 0L16 16" stroke={t.accent} strokeOpacity={t.dark ? 0.1 : 0.09} strokeWidth="1" />
+          </Pattern>
+          <LinearGradient id="fade" x1="0" y1="1" x2="1" y2="0">
+            <Stop offset="0" stopColor="#fff" /><Stop offset="1" stopColor="#000" />
+          </LinearGradient>
+          <Mask id="m"><Rect width="100%" height="100%" fill="url(#fade)" /></Mask>
         </Defs>
-        <Circle cx="100%" cy="9%" r="120" fill={t.accent} fillOpacity={tint} />
-        <Circle cx="100%" cy="9%" r="70" fill={t.accent} fillOpacity={tint} />
-        <Circle cx="-4%" cy="86%" r="140" fill={t.accent} fillOpacity={tint * 0.9} />
-        <Circle cx="-4%" cy="86%" r="86" fill={t.accent} fillOpacity={tint * 0.9} />
-        <Rect x="52%" y="62%" width="48%" height="190" fill="url(#dots)" />
+        <Rect width="100%" height="100%" fill="url(#hatch)" mask="url(#m)" />
       </Svg>
     </View>
   );
