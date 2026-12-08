@@ -7,7 +7,6 @@ import { Card } from './Card';
 import { Txt } from './Txt';
 import { Icon } from './Icon';
 import { Avatar } from './Avatar';
-import { Button } from './Button';
 import { Popup } from './Popup';
 import { Segmented } from './Segmented';
 import { inr } from './format';
@@ -28,7 +27,7 @@ export const splitValid = (s: SplitState, total: number) => !s.on || (s.sel.leng
 /** "Split with friends": who paid, who shares it, and how to divide it. Controlled by the transaction form. */
 export function SplitSection({ value: s, onChange, total, hasAccount }: { value: SplitState; onChange: (s: SplitState) => void; total: number; hasAccount: boolean }) {
   const t = useTheme(); const { people, addPerson } = useStore();
-  const [paying, setPaying] = useState(false), [adding, setAdding] = useState(false), [name, setName] = useState('');
+  const [paying, setPaying] = useState(false), [q, setQ] = useState('');
   const nameOf = (id: string) => (id === 'me' ? 'You' : people.find(p => p.id === id)?.name ?? '');
   const ids = ['me', ...s.sel], amounts = splitAmounts(s, total), mine = amounts[0], diff = exactDiff(total, amounts);
   const reset = (n: Partial<SplitState>): SplitState => ({ ...s, ...n, ...((n.sel || n.on === false) && s.mode === 'exact' ? { mode: 'equal' as const } : {}) });
@@ -36,7 +35,11 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
   const setMode = (mode: SplitMode) => onChange(mode === 'exact' ? { ...s, mode, exact: Object.fromEntries(ids.map((id, i) => [id, String(equalSplit(total, ids.length)[i])])) } : { ...s, mode });
   const bump = (id: string, d: number) => onChange({ ...s, weights: { ...s.weights, [id]: Math.min(9, Math.max(1, (s.weights[id] ?? 1) + d)) } });
   const owedToMe = amounts.slice(1).reduce((a, b) => a + b, 0), payerName = s.payer ? nameOf(s.payer) : '';
-  const addNew = () => { const n = name.trim(); if (n) { const id = addPerson(n); if (!s.sel.includes(id)) onChange(reset({ sel: [...s.sel, id] })); } setName(''); setAdding(false); };
+  const needle = q.trim().toLowerCase();
+  const matches = people.filter(p => !s.sel.includes(p.id) && p.name.toLowerCase().includes(needle)).slice(0, 6);
+  const canAdd = needle.length > 0 && !people.some(p => p.name.toLowerCase() === needle);
+  const pickPerson = (id: string) => { onChange(reset({ sel: [...s.sel, id] })); setQ(''); };
+  const addNew = () => { const id = addPerson(q); pickPerson(id); };
   return (
     <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -47,21 +50,34 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
       </View>
       {s.on && (
         <>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {people.map(p => {
-              const on = s.sel.includes(p.id);
-              return (
-                <Pressable key={p.id} onPress={() => toggle(p.id)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={p.name}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingLeft: 5, paddingRight: 13, borderRadius: 999, borderWidth: 1, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accentSoft : 'transparent' }}>
-                  {on ? <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={15} color={t.onAccent} /></View> : <Avatar name={p.name} size={28} />}
-                  <Txt v="label" color={on ? 'accent' : 'text'} style={{ fontFamily: t.font.semi }}>{p.name}</Txt>
+          {s.sel.length > 0 && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {s.sel.map(id => (
+                <Pressable key={id} onPress={() => toggle(id)} accessibilityRole="button" accessibilityLabel={`Remove ${nameOf(id)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingLeft: 12, paddingRight: 8, borderRadius: 999, backgroundColor: t.accentSoft, borderWidth: 1, borderColor: t.accent }}>
+                  <Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>{nameOf(id)}</Txt><Icon name="x" size={14} color={t.accent} />
                 </Pressable>
-              );
-            })}
-            <Pressable onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Add a new person" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 12 }}>
-              <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>New</Txt>
-            </Pressable>
+              ))}
+            </View>
+          )}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderRadius: 12, backgroundColor: t.surface2, paddingHorizontal: 12 }}>
+            <Icon name="search" size={16} color={t.muted} />
+            <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => (canAdd ? addNew() : matches[0] && pickPerson(matches[0].id))} placeholder="Search or add a friend" placeholderTextColor={t.muted} accessibilityLabel="Search or add a friend" returnKeyType="done"
+              style={{ flex: 1, fontFamily: t.font.medium, fontSize: 15, color: t.text, ...noOutline }} />
           </View>
+          {(matches.length > 0 || canAdd) && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {matches.map(p => (
+                <Pressable key={p.id} onPress={() => pickPerson(p.id)} accessibilityRole="button" accessibilityLabel={p.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingLeft: 5, paddingRight: 13, borderRadius: 999, borderWidth: 1, borderColor: t.line }}>
+                  <Avatar name={p.name} size={28} /><Txt v="label" style={{ fontFamily: t.font.semi }}>{p.name}</Txt>
+                </Pressable>
+              ))}
+              {canAdd && (
+                <Pressable onPress={addNew} accessibilityRole="button" accessibilityLabel={`Add ${q.trim()}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: 999, backgroundColor: t.accentSoft }}>
+                  <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add “{q.trim()}”</Txt>
+                </Pressable>
+              )}
+            </View>
+          )}
           {s.sel.length > 0 && (
             <>
               <Segmented<SplitMode> options={[{ key: 'equal', label: 'Equal' }, { key: 'exact', label: 'Exact' }, { key: 'shares', label: 'Shares' }]} value={s.mode} onChange={setMode} />
@@ -108,11 +124,6 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
             <Avatar name={nameOf(id)} size={32} /><Txt v="semi" style={{ flex: 1 }}>{nameOf(id)}</Txt>{(s.payer ?? 'me') === id && <Icon name="check" size={18} color={t.accent} />}
           </Pressable>
         ))}
-      </Popup>
-      <Popup visible={adding} onClose={() => setAdding(false)} title="Add person">
-        <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={addNew}
-          style={{ fontFamily: t.font.medium, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 14, height: 48, marginBottom: 14, ...noOutline }} />
-        <View style={{ paddingBottom: 8 }}><Button label="Add" disabled={!name.trim()} onPress={addNew} /></View>
       </Popup>
     </Card>
   );
