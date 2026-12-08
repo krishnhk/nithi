@@ -4,7 +4,7 @@ import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
 import { accountStyle } from '../../src/domain/accounts';
-import { balanceOf, sumT, totalBalance } from '../../src/domain/calc';
+import { balanceOf, sumT } from '../../src/domain/calc';
 import { Screen } from '../../src/ui/Screen';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
@@ -23,7 +23,6 @@ export default function AccountDetail() {
   const from = new Date(TODAY + 'T00:00:00'); from.setDate(from.getDate() - 30);
   const before = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
   const change = bal - balanceOf(a, txns.filter(x => x.date <= before)); // balance now vs 30 days ago
-  const total = totalBalance(accounts, txns), share = total > 0 ? Math.max(0, Math.min(100, Math.round((bal / total) * 100))) : 0;
   const tile = (label: string, icon: string, tone: string, value: React.ReactNode) => (
     <View key={label} style={{ width: '48%', flexGrow: 1, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, padding: 14, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -58,12 +57,6 @@ export default function AccountDetail() {
             <Txt v="caption" color="muted">in the last 30 days</Txt>
           </View>
         </View>
-        {accounts.filter(x => !x.archived).length > 1 && !a.archived && (
-          <View style={{ gap: 7 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Txt v="caption" color="muted">Share of total balance</Txt><Txt v="semi" style={{ fontSize: 12.5 }}>{share}%</Txt></View>
-            <View style={{ height: 6, borderRadius: 3, backgroundColor: t.dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)' }}><View style={{ width: `${share}%`, height: '100%', borderRadius: 3, backgroundColor: st.color }} /></View>
-          </View>
-        )}
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
