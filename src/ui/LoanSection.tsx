@@ -22,13 +22,18 @@ export function LoanSection({ kind, value: s, onChange, total }: { kind: 'expens
   const pick = (id: string) => { onChange({ on: true, personId: id }); setQ(''); };
   return (
     <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
-      <Txt v="semi">{lend ? 'Lent to' : 'Borrowed from'}</Txt>
+      <Txt v="label" color="muted">{lend ? 'Lent to' : 'Borrowed from'}</Txt>
       {(
         <>
           {who && (
-            <Pressable onPress={() => onChange({ on: true, personId: null })} accessibilityRole="button" accessibilityLabel={`Remove ${who.name}`} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingLeft: 12, paddingRight: 8, borderRadius: 999, backgroundColor: t.accentSoft, borderWidth: 1, borderColor: t.accent }}>
-              <Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>{who.name}</Txt><Icon name="x" size={14} color={t.accent} />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Avatar name={who.name} size={44} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt v="h" numberOfLines={1}>{who.name}</Txt>
+                <Txt v="caption" style={{ color: lend ? t.accent : t.warn }} numberOfLines={1}>{total > 0 ? (lend ? `Will owe you ${inr(total)}` : `You will owe ${inr(total)}`) : (lend ? 'Will owe you' : 'You will owe')}</Txt>
+              </View>
+              <Pressable onPress={() => onChange({ on: true, personId: null })} accessibilityRole="button" accessibilityLabel={`Change ${who.name}`} hitSlop={8}><Txt v="semi" color="accent">Change</Txt></Pressable>
+            </View>
           )}
           {!who && (
             <>
@@ -51,7 +56,9 @@ export function LoanSection({ kind, value: s, onChange, total }: { kind: 'expens
               </View>
             </>
           )}
-          {who && <Txt v="caption" color="muted">{lend ? `${who.name} will owe you ${inr(total)}` : `You will owe ${who.name} ${inr(total)}`}. This isn't counted in your income or expense reports.</Txt>}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line }}>
+            <Icon name="info" size={13} color={t.muted} /><Txt v="caption" color="muted" style={{ flex: 1, fontSize: 12 }}>Not counted in income or expense reports</Txt>
+          </View>
         </>
       )}
     </Card>
