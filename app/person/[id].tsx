@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Platform, Pressable, View } from 'react-native';
+import * as Sharing from 'expo-sharing';
+import { captureRef } from 'react-native-view-shot';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +20,7 @@ import { Avatar } from '../../src/ui/Avatar';
 import { Button } from '../../src/ui/Button';
 import { Popup } from '../../src/ui/Popup';
 import { AmountInput } from '../../src/ui/AmountInput';
+import { CardRef, RemindCard } from '../../src/ui/RemindCard';
 import { toast } from '../../src/ui/Toast';
 import { inr } from '../../src/ui/format';
 
@@ -39,6 +42,15 @@ export default function Person() {
   const active = accounts.filter(a => !a.archived), pick = acct || (active.find(a => a.id === settings.defaultAccountId) ?? active[0])?.id || '';
   const n = Math.floor(Number(amt) || 0), tooMuch = n > abs;
   const msg = remindMessage({ name: person.name, balance: bal, items: items.map(e => ({ label: e.label, amount: e.amount, date: e.date })), days, tone, upi: settings.upiId });
+  const card = useRef<CardRef>(null);
+  const shareImage = async () => {
+    try {
+      const uri = await captureRef(card, { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
+      if (Platform.OS === 'web') { const a = document.createElement('a'); a.href = uri; a.download = `reminder-${person.name}.png`; a.click(); setDlg(null); return; }
+      if (!(await Sharing.isAvailableAsync())) { toast('Sharing is not available on this device'); return; }
+      setDlg(null); await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: `Remind ${person.name}` });
+    } catch { toast('Could not create the image'); }
+  };
   const openSettle = () => { setAmt(String(abs)); setAcct(''); setDlg('settle'); };
   const record = () => {
     settleUp({ personId: person.id, amount: n, accountId: pick, date: TODAY }); setDlg(null);
@@ -102,10 +114,11 @@ export default function Person() {
 
       <Popup visible={dlg === 'remind'} onClose={() => setDlg(null)} title="Remind">
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{TONES.map(x => <Chip key={x} label={x} on={tone === x} onPress={() => setTone(x)} />)}</View>
-        <View style={{ backgroundColor: t.surface2, borderRadius: 14, padding: 14 }}><Txt style={{ fontSize: 14, lineHeight: 20 }}>{msg}</Txt></View>
+        <View style={{ alignItems: 'center' }}><RemindCard cardRef={card} name={person.name} balance={bal} items={items.map(e => ({ label: e.label, amount: e.amount, date: e.date }))} days={days} tone={tone} upi={settings.upiId} /></View>
+        {!settings.upiId?.trim() && <Txt v="caption" color="muted" style={{ marginTop: 10 }}>Add your UPI ID in Settings to include it in the image.</Txt>}
         <View style={{ gap: 10, paddingTop: 16, paddingBottom: 8 }}>
-          <Button label="Send on WhatsApp" onPress={() => { Linking.openURL(`https://wa.me/?text=${encodeURIComponent(msg)}`).catch(() => toast('Could not open WhatsApp')); setDlg(null); }} />
-          <Button label="Copy message" variant="secondary" onPress={async () => { await Clipboard.setStringAsync(msg); setDlg(null); toast('Message copied'); }} />
+          <Button label="Share on WhatsApp" onPress={shareImage} />
+          <Button label="Copy text" variant="secondary" onPress={async () => { await Clipboard.setStringAsync(msg); setDlg(null); toast('Message copied'); }} />
         </View>
       </Popup>
     </View>
