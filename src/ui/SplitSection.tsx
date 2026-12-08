@@ -93,12 +93,13 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
               {step === 2 && <Segmented<SplitMode> options={[{ key: 'equal', label: 'Equal' }, { key: 'exact', label: 'Exact' }, { key: 'shares', label: 'Shares' }]} value={s.mode} onChange={setMode} />}
               {step === 2 && <View style={{ backgroundColor: t.surface2, borderRadius: 14, paddingHorizontal: 12 }}>
                 {ids.map((id, i) => (
-                  <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                  <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 58, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
                     <Avatar name={nameOf(id)} size={28} />
                     <View style={{ flex: 1 }}>
                       <Txt v="semi" numberOfLines={1}>{nameOf(id)}</Txt>
                       {(s.payer ?? 'me') === id && <Txt v="caption" color="accent" style={{ fontSize: 11 }}>Paid the bill</Txt>}
                     </View>
+                    <View style={{ height: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
                     {s.mode === 'shares' && (
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Pressable onPress={() => bump(id, -1)} accessibilityLabel={`Decrease ${nameOf(id)} share`} hitSlop={6} style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}><Icon name="minus" size={13} color={t.text} /></Pressable>
@@ -110,10 +111,11 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
                       <TextInput value={s.exact[id] ?? ''} onChangeText={v => onChange({ ...s, exact: { ...s.exact, [id]: v.replace(/[^0-9]/g, '') } })} keyboardType="number-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel={`${nameOf(id)} amount`}
                         style={{ width: 88, height: 36, backgroundColor: t.surface, borderRadius: 10, paddingHorizontal: 10, textAlign: 'right', fontFamily: t.font.semi, color: t.text, ...noOutline }} />
                     ) : <Txt v="semi" color={total ? 'text' : 'muted'} style={{ minWidth: 64, textAlign: 'right' }}>{inr(amounts[i])}</Txt>}
+                    </View>
                   </View>
                 ))}
               </View>}
-              {step === 2 && s.mode === 'exact' && diff !== 0 && <View style={{ backgroundColor: t.warnSoft, borderRadius: 10, padding: 10 }}><Txt v="label" color="warn">{diff > 0 ? `${inr(diff)} left to assign` : `${inr(-diff)} over the total`}</Txt></View>}
+              {step === 2 && <Txt v="label" color={s.mode === 'exact' && diff !== 0 ? 'warn' : 'muted'} style={{ height: 18 }}>{s.mode === 'exact' ? (diff > 0 ? `${inr(diff)} left to assign` : diff < 0 ? `${inr(-diff)} over the total` : 'Amounts add up to the total') : s.mode === 'shares' ? 'Use + and − to weight each share' : 'Everyone pays the same share'}</Txt>}
               {step === 3 && <>
               <Pressable onPress={() => setPaying(true)} accessibilityRole="button" accessibilityLabel="Paid by" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Txt v="caption" color="muted" style={{ fontSize: 14 }}>Paid by</Txt>
