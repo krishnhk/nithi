@@ -6,7 +6,7 @@ import { fdate } from '../domain/dates';
 import { RemindItem, Tone, upiLink } from '../lib/remind';
 import { inr } from './format';
 
-const INK = '#111412', MUTED = '#6B6E69', LINE = '#E3E1DA', W = 360, H = 780;
+const INK = '#111412', MUTED = '#6B6E69', LINE = '#E3E1DA', W = 360;
 export const REMIND_CARD_WIDTH = W;
 
 /** The reminder as a phone-screen sized picture to share: curved green hero, a small QR on the seam, then the items. Captured with captureRef. */
@@ -15,7 +15,7 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
   const id = upi?.trim(), shown = items.slice(0, 5), more = items.length - shown.length, listed = items.reduce((s, i) => s + i.amount, 0), adj = listed - balance;
   const row = { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: LINE } as const;
   return (
-    <View ref={cardRef} collapsable={false} style={{ width: W, height: H, backgroundColor: '#FFFFFF', overflow: 'hidden', paddingHorizontal: 26, paddingTop: 30, paddingBottom: 28 }}>
+    <View ref={cardRef} collapsable={false} style={{ width: W, backgroundColor: '#FFFFFF', overflow: 'hidden', paddingHorizontal: 26, paddingTop: 30, paddingBottom: 84 }}>
       <Svg width={W} height={400} style={{ position: 'absolute', left: 0, top: 0 }}>
         <Defs><LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#0E5A4B" /><Stop offset="1" stopColor="#2F9C7F" /></LinearGradient></Defs>
         <Path d="M0 0H360V330Q180 410 0 330Z" fill="url(#hero)" />
