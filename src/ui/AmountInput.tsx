@@ -15,7 +15,7 @@ export function AmountInput({ value, onChange, label, hint, error, hero }: { val
           <TextInput value={value} onChangeText={v => onChange(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel={label}
             style={{ fontSize: 46, lineHeight: 54, width: Math.max(1, value.length || 1) * 27 + 6, maxWidth: 240, padding: 0, color: t.text, fontFamily: t.font.semi, textAlign: 'center' }} />
         </View>
-        <Txt v="caption" color={error ? 'danger' : 'muted'} style={{ fontSize: 12.5 }}>{error ?? (echo || 'Enter amount')}</Txt>
+        {error ? <Txt v="caption" color="danger" style={{ fontSize: 12.5 }}>{error}</Txt> : null}
       </View>
     );
   }
