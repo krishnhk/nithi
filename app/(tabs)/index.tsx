@@ -34,7 +34,7 @@ export default function Home() {
 
   if (!accounts.length) {
     return (
-      <Screen header={header}>
+      <Screen header={header} backdrop>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 12 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="credit-card" size={30} color={t.accent} /></View>
           <Txt v="title" style={{ fontSize: 20 }}>Welcome to nithi</Txt>
