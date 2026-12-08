@@ -9,7 +9,7 @@ export function AmountInput({ value, onChange, label, hint, error, hero }: { val
   const t = useTheme(), n = Number(value), echo = value && !isNaN(n) ? inr(n) : hint;
   if (hero) {
     return (
-      <View style={{ alignItems: 'center', paddingTop: 14, paddingBottom: 4, gap: 4 }}>
+      <View style={{ alignItems: 'center', paddingTop: 30, paddingBottom: 26, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           <Txt style={{ fontSize: 30, lineHeight: 54, color: t.muted, marginRight: 6 }}>₹</Txt>
           <TextInput value={value} onChangeText={v => onChange(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel={label}
