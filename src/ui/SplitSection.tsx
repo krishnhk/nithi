@@ -12,8 +12,8 @@ import { Segmented } from './Segmented';
 import { inr } from './format';
 import { noOutline } from './TextField';
 
-export interface SplitState { on: boolean; sel: string[]; payer: string | null; mode: SplitMode; weights: Record<string, number>; exact: Record<string, string> }
-export const emptySplit: SplitState = { on: false, sel: [], payer: null, mode: 'equal', weights: {}, exact: {} };
+export interface SplitState { step: 1 | 2 | 3; on: boolean; sel: string[]; payer: string | null; mode: SplitMode; weights: Record<string, number>; exact: Record<string, string> }
+export const emptySplit: SplitState = { step: 1, on: false, sel: [], payer: null, mode: 'equal', weights: {}, exact: {} };
 
 /** Each participant's share in whole rupees: index 0 is me, then `sel` in order. */
 export function splitAmounts(s: SplitState, total: number): number[] {
@@ -22,7 +22,7 @@ export function splitAmounts(s: SplitState, total: number): number[] {
   if (s.mode === 'shares') return weightedSplit(total, ids.map(id => s.weights[id] ?? 1));
   return equalSplit(total, ids.length);
 }
-export const splitValid = (s: SplitState, total: number) => !s.on || (s.sel.length > 0 && total > 0 && (s.mode !== 'exact' || exactDiff(total, splitAmounts(s, total)) === 0));
+export const splitValid = (s: SplitState, total: number) => !s.on || (s.step === 3 && s.sel.length > 0 && total > 0 && (s.mode !== 'exact' || exactDiff(total, splitAmounts(s, total)) === 0));
 
 /** "Split with friends": who paid, who shares it, and how to divide it. Controlled by the transaction form. */
 export function SplitSection({ value: s, onChange, total, hasAccount }: { value: SplitState; onChange: (s: SplitState) => void; total: number; hasAccount: boolean }) {
@@ -30,11 +30,13 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
   const [paying, setPaying] = useState(false), [q, setQ] = useState('');
   const nameOf = (id: string) => (id === 'me' ? 'You' : people.find(p => p.id === id)?.name ?? '');
   const ids = ['me', ...s.sel], amounts = splitAmounts(s, total), mine = amounts[0], diff = exactDiff(total, amounts);
-  const reset = (n: Partial<SplitState>): SplitState => ({ ...s, ...n, ...((n.sel || n.on === false) && s.mode === 'exact' ? { mode: 'equal' as const } : {}) });
+  const reset = (n: Partial<SplitState>): SplitState => ({ ...s, ...(n.sel && n.sel.length === 0 ? { step: 1 as const } : {}), ...(n.on === false ? { step: 1 as const } : {}), ...n, ...((n.sel || n.on === false) && s.mode === 'exact' ? { mode: 'equal' as const } : {}) });
   const toggle = (id: string) => { const sel = s.sel.includes(id) ? s.sel.filter(x => x !== id) : [...s.sel, id]; onChange(reset({ sel, payer: s.payer === id && !sel.includes(id) ? null : s.payer })); };
   const setMode = (mode: SplitMode) => onChange(mode === 'exact' ? { ...s, mode, exact: Object.fromEntries(ids.map((id, i) => [id, String(equalSplit(total, ids.length)[i])])) } : { ...s, mode });
   const bump = (id: string, d: number) => onChange({ ...s, weights: { ...s.weights, [id]: Math.min(9, Math.max(1, (s.weights[id] ?? 1) + d)) } });
   const owedToMe = amounts.slice(1).reduce((a, b) => a + b, 0), payerName = s.payer ? nameOf(s.payer) : '';
+  const step = s.sel.length ? s.step : 1, go = (n: 1 | 2 | 3) => onChange({ ...s, step: n });
+  const canNext = step === 1 ? s.sel.length > 0 : step === 2 ? s.mode !== 'exact' || diff === 0 : false;
   const needle = q.trim().toLowerCase();
   const matches = people.filter(p => !s.sel.includes(p.id) && p.name.toLowerCase().includes(needle)).slice(0, 6);
   const canAdd = needle.length > 0 && !people.some(p => p.name.toLowerCase() === needle);
@@ -50,6 +52,12 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
       </View>
       {s.on && (
         <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {[1, 2, 3].map(n => <View key={n} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: n <= step ? t.accent : t.line }} />)}
+          </View>
+          <Txt v="label" color="muted">Step {step} of 3 · {['Who is in', 'How to divide', 'Review'][step - 1]}</Txt>
+          {step === 1 && (
+            <>
           {s.sel.length > 0 && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {s.sel.map(id => (
@@ -78,10 +86,12 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
               )}
             </View>
           )}
+            </>
+          )}
           {s.sel.length > 0 && (
             <>
-              <Segmented<SplitMode> options={[{ key: 'equal', label: 'Equal' }, { key: 'exact', label: 'Exact' }, { key: 'shares', label: 'Shares' }]} value={s.mode} onChange={setMode} />
-              <View style={{ backgroundColor: t.surface2, borderRadius: 14, paddingHorizontal: 12 }}>
+              {step === 2 && <Segmented<SplitMode> options={[{ key: 'equal', label: 'Equal' }, { key: 'exact', label: 'Exact' }, { key: 'shares', label: 'Shares' }]} value={s.mode} onChange={setMode} />}
+              {step === 2 && <View style={{ backgroundColor: t.surface2, borderRadius: 14, paddingHorizontal: 12 }}>
                 {ids.map((id, i) => (
                   <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
                     <Avatar name={nameOf(id)} size={28} />
@@ -102,8 +112,9 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
                     ) : <Txt v="semi" color={total ? 'text' : 'muted'} style={{ minWidth: 64, textAlign: 'right' }}>{inr(amounts[i])}</Txt>}
                   </View>
                 ))}
-              </View>
-              {s.mode === 'exact' && diff !== 0 && <View style={{ backgroundColor: t.warnSoft, borderRadius: 10, padding: 10 }}><Txt v="label" color="warn">{diff > 0 ? `${inr(diff)} left to assign` : `${inr(-diff)} over the total`}</Txt></View>}
+              </View>}
+              {step === 2 && s.mode === 'exact' && diff !== 0 && <View style={{ backgroundColor: t.warnSoft, borderRadius: 10, padding: 10 }}><Txt v="label" color="warn">{diff > 0 ? `${inr(diff)} left to assign` : `${inr(-diff)} over the total`}</Txt></View>}
+              {step === 3 && <>
               <Pressable onPress={() => setPaying(true)} accessibilityRole="button" accessibilityLabel="Paid by" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Txt v="caption" color="muted" style={{ fontSize: 14 }}>Paid by</Txt>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt v="semi" color="accent">{nameOf(s.payer ?? 'me')}</Txt><Icon name="chevron-down" size={16} color={t.accent} /></View>
@@ -113,6 +124,11 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
                   <Txt v="label" color="accent">Your share</Txt><Txt v="value" color="accent">{inr(mine)}</Txt>
                 </View>
                 <Txt v="caption" color="muted">{s.payer ? `You owe ${payerName} ${inr(mine)}` : `${s.sel.map(nameOf).join(', ')} owe${s.sel.length === 1 ? 's' : ''} you ${inr(owedToMe)}`}{total && !s.payer ? ` · ${inr(total)} leaves your account` : ''}</Txt>
+              </View>
+              </>}
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                {step > 1 ? <Pressable onPress={() => go((step - 1) as 1 | 2)} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8}><Txt v="semi" color="muted">Back</Txt></Pressable> : <View />}
+                {step < 3 && <Pressable onPress={() => go((step + 1) as 2 | 3)} disabled={!canNext} accessibilityRole="button" accessibilityLabel="Next" style={{ height: 38, paddingHorizontal: 20, borderRadius: 12, backgroundColor: t.accent, justifyContent: 'center', opacity: canNext ? 1 : 0.35 }}><Txt v="semi" style={{ color: t.onAccent }}>Next</Txt></Pressable>}
               </View>
             </>
           )}
