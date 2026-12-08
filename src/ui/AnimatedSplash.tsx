@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Mask, Path, Pattern, Rect, Stop } from 'react-native-svg';
 
 const GREEN = '#0E5A4B', MINT = '#5CC8B0', CREAM = '#F6F5F1';
 const SIZE = 260, K = SIZE / 1024; // the artwork was drawn on a 1024 canvas; positions below are in those units
@@ -23,12 +23,12 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
     <Animated.View pointerEvents="auto" style={[StyleSheet.absoluteFill, { backgroundColor: GREEN, alignItems: 'center', justifyContent: 'center', zIndex: 1000, opacity: out }]}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: mark }]}>
         <Svg width="100%" height="100%">
-          <Defs><Pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><Circle cx="2" cy="2" r="1.4" fill={MINT} fillOpacity={0.2} /></Pattern></Defs>
-          <Circle cx="100%" cy="8%" r={130} fill={MINT} fillOpacity={0.07} />
-          <Circle cx="100%" cy="8%" r={76} fill={MINT} fillOpacity={0.07} />
-          <Circle cx="-4%" cy="90%" r={150} fill={MINT} fillOpacity={0.06} />
-          <Circle cx="-4%" cy="90%" r={92} fill={MINT} fillOpacity={0.06} />
-          <Rect x="52%" y="66%" width="48%" height={190} fill="url(#dots)" />
+          <Defs>
+            <Pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse"><Path d="M0 16L16 0M0 0L16 16" stroke={MINT} strokeOpacity={0.12} strokeWidth="1" /></Pattern>
+            <LinearGradient id="fade" x1="0" y1="1" x2="1" y2="0"><Stop offset="0" stopColor="#fff" /><Stop offset="1" stopColor="#000" /></LinearGradient>
+            <Mask id="m"><Rect width="100%" height="100%" fill="url(#fade)" /></Mask>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#hatch)" mask="url(#m)" />
         </Svg>
       </Animated.View>
       <View style={{ width: SIZE, height: SIZE }}>
