@@ -9,7 +9,7 @@ export type CardRef = ComponentRef<typeof View>;
 export function RemindCard({ cardRef, ...p }: { cardRef: Ref<CardRef>; name: string; balance: number; items: RemindItem[]; tone: Tone; upi?: string; days?: number }) {
   const { head, lines, closing, amount } = remindParts(p), upi = p.upi?.trim();
   return (
-    <View ref={cardRef} collapsable={false} style={{ width: '100%', maxWidth: 340, backgroundColor: '#F6F5F1', borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: LINE }}>
+    <View ref={cardRef} collapsable={false} style={{ width: 340, backgroundColor: '#F6F5F1', borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: LINE }}>
       <View style={{ backgroundColor: GREEN, paddingHorizontal: 20, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: '#F6F5F1', fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>nithi</Text>
         <Text style={{ color: '#CFE7DF', fontSize: 12, fontWeight: '600' }}>Payment reminder</Text>
