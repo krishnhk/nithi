@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
@@ -11,7 +11,7 @@ import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Button } from '../../src/ui/Button';
-import { ledgerTotals, oldestOwedDays, personBalance } from '../../src/domain/people';
+import { ledgerTotals } from '../../src/domain/people';
 import { inr } from '../../src/ui/format';
 import { useRouter } from 'expo-router';
 
@@ -24,7 +24,6 @@ export default function Home() {
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
   const owedAll = ledgerTotals(ledger, people).owed;
-  const nudge = people.map(p => ({ p, bal: personBalance(ledger, p.id), days: oldestOwedDays(ledger, p.id, TODAY) })).filter(x => x.bal > 0 && x.days >= 14).sort((a, b) => b.days - a.days)[0];
 
   const d = new Date(TODAY + 'T00:00:00');
   const dateChip = `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]}, ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
@@ -67,13 +66,6 @@ export default function Home() {
         </View>
         {owedAll > 0 && <Txt v="caption" color="heroFg" style={{ opacity: 0.6, fontSize: 12 }}>Owed to you {inr(owedAll)}, not counted here</Txt>}
       </Card>
-
-      {nudge && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.warnSoft, borderRadius: t.r, paddingVertical: 12, paddingHorizontal: 16 }}>
-          <Txt v="caption" style={{ flex: 1, fontSize: 13.5, lineHeight: 19, color: t.warn }}>{nudge.p.name} has owed you {inr(nudge.bal)} for {nudge.days} days</Txt>
-          <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: nudge.p.id, remind: '1' } })} accessibilityRole="button" accessibilityLabel={`Remind ${nudge.p.name}`} hitSlop={8}><Txt v="semi" color="warn">Remind</Txt></Pressable>
-        </View>
-      )}
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 4 }}>
         <Txt v="h">This month</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>

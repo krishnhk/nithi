@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { ToastHost } from '../src/ui/Toast';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { syncOweAlerts } from '../src/lib/oweAlerts';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -12,6 +14,23 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme/tokens';
 import { AnimatedSplash } from '../src/ui/AnimatedSplash';
 import { useStore } from '../src/store/useStore';
+
+/** Keeps "X owes you" notifications in step with the ledger, and opens the person's reminder when one is tapped. */
+function OweAlerts() {
+  const router = useRouter(), people = useStore(s => s.people), ledger = useStore(s => s.ledger);
+  useEffect(() => { syncOweAlerts(people, ledger).catch(() => {}); }, [people, ledger]);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const open = (r: Notifications.NotificationResponse | null) => {
+      const id = r?.notification.request.content.data?.personId;
+      if (typeof id === 'string') router.push({ pathname: '/person/[id]', params: { id, remind: '1' } });
+    };
+    Notifications.getLastNotificationResponseAsync().then(open).catch(() => {});
+    const sub = Notifications.addNotificationResponseReceivedListener(open);
+    return () => sub.remove();
+  }, [router]);
+  return null;
+}
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ duration: 400, fade: true });
@@ -37,6 +56,7 @@ export default function Root() {
       <View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }} />
         <ToastHost />
+        <OweAlerts />
         {intro && <AnimatedSplash onDone={done} />}
       </View>
     </SafeAreaProvider>
