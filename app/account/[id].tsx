@@ -9,6 +9,7 @@ import { Screen } from '../../src/ui/Screen';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
+import { inr } from '../../src/ui/format';
 import { TxnRow } from '../../src/ui/TxnRow';
 
 export default function AccountDetail() {
@@ -23,15 +24,6 @@ export default function AccountDetail() {
   const from = new Date(TODAY + 'T00:00:00'); from.setDate(from.getDate() - 30);
   const before = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
   const change = bal - balanceOf(a, txns.filter(x => x.date <= before)); // balance now vs 30 days ago
-  const tile = (label: string, icon: string, tone: string, value: React.ReactNode) => (
-    <View key={label} style={{ width: '48%', flexGrow: 1, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, padding: 14, gap: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ width: 26, height: 26, borderRadius: 9, backgroundColor: tone + '24', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={14} color={tone} /></View>
-        <Txt v="label" color="muted">{label}</Txt>
-      </View>
-      {value}
-    </View>
-  );
   return (
     <Screen header={
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -59,11 +51,20 @@ export default function AccountDetail() {
         </View>
       </View>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {tile('Income', 'arrow-down-left', t.income, <Amt value={income} sign v="value" color="income" />)}
-        {tile('Expenses', 'arrow-up-right', t.expense, <Amt value={-expense} sign v="value" color="expense" />)}
-        {tile('Opening', 'flag', t.muted, <Amt value={a.opening} v="value" />)}
-        {tile('Net transfers', 'repeat', t.accent, <Amt value={netTransfers} sign={netTransfers !== 0} v="value" color={netTransfers > 0 ? 'income' : netTransfers < 0 ? 'expense' : 'text'} />)}
+      <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 12, paddingHorizontal: 14, gap: 10 }}>
+        {([['Money in', income, t.income, income, 'income'], ['Money out', -expense, t.expense, expense, 'expense']] as const).map(([label, val, col, mag, tone]) => (
+          <View key={label} style={{ gap: 5 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <Txt v="caption" color="muted" style={{ fontSize: 12 }}>{label}</Txt>
+              <Amt value={val} sign v="label" color={tone} />
+            </View>
+            <View style={{ height: 5, borderRadius: 3, backgroundColor: t.surface2 }}><View style={{ width: `${Math.max(mag > 0 ? 3 : 0, (mag / Math.max(income, expense, 1)) * 100)}%`, height: '100%', borderRadius: 3, backgroundColor: col }} /></View>
+          </View>
+        ))}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: t.line, paddingTop: 9 }}>
+          <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Opening {inr(a.opening)}</Txt>
+          <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Transfers {netTransfers < 0 ? '−' : netTransfers > 0 ? '+' : ''}{inr(Math.abs(netTransfers))}</Txt>
+        </View>
       </View>
 
       <Txt v="h" style={{ marginTop: 10 }}>Recent transactions</Txt>
