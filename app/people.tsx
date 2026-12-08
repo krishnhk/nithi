@@ -80,13 +80,17 @@ export default function People() {
           {settled.length > 0 && (
             <>
               <Txt v="h" style={{ marginTop: 6 }}>Settled</Txt>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {settled.map(({ p }) => (
-                  <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 999, paddingVertical: 5, paddingLeft: 5, paddingRight: 12 }}>
-                    <Avatar name={p.name} size={26} /><Txt v="label">{p.name}</Txt><Icon name="check" size={13} color={t.muted} />
+              <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
+                {settled.map(({ p }, i) => (
+                  <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
+                    style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: i === settled.length - 1 ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+                    <View style={{ opacity: 0.6 }}><Avatar name={p.name} size={32} /></View>
+                    <Txt v="semi" color="muted" style={{ flex: 1 }} numberOfLines={1}>{p.name}</Txt>
+                    <Txt v="caption" color="muted">All settled</Txt>
+                    <Icon name="check" size={16} color={t.muted} />
                   </Pressable>
                 ))}
-              </View>
+              </Card>
             </>
           )}
         </>
