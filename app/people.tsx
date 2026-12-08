@@ -106,9 +106,15 @@ export default function People() {
         </>
       )}
       <Popup visible={add} onClose={() => setAdd(false)} title="Add person">
-        <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={save}
-          style={{ fontFamily: t.font.medium, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 14, height: 48, marginBottom: 14, ...noOutline }} />
-        <View style={{ paddingBottom: 8 }}><Button label="Add" disabled={!name.trim()} onPress={save} /></View>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+          <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={save} returnKeyType="done"
+            style={{ flex: 1, minWidth: 0, fontFamily: t.font.medium, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 14, height: 48, ...noOutline }} />
+          <Pressable onPress={save} disabled={!name.trim()} accessibilityRole="button" accessibilityLabel="Add" accessibilityState={{ disabled: !name.trim() }}
+            style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: name.trim() ? t.accent : t.surface2, opacity: pressed ? 0.8 : 1 })}>
+            <Icon name="check" size={22} color={name.trim() ? t.onAccent : t.muted} />
+          </Pressable>
+        </View>
+        <Txt v="caption" color="muted" style={{ marginTop: 10, marginBottom: 8 }}>Tap the tick or press Done on the keyboard.</Txt>
       </Popup>
     </Screen>
     </>
