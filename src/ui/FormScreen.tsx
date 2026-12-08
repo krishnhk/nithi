@@ -16,8 +16,7 @@ export function FormScreen({ title, children, onClose, footer }: { title: string
           <Pressable onPress={onClose ?? (() => goBack(router))} hitSlop={10} accessibilityLabel="Close" style={{ padding: 8 }}><Icon name="x" size={22} /></Pressable>
           <Txt v="title">{title}</Txt>
         </View>
-        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 16 }}>{children}</ScrollView>
-        {footer ? <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14, borderTopWidth: 1, borderTopColor: t.line }}>{footer}</View> : null}
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 16 }}>{children}{footer ? <View style={{ paddingTop: 8 }}>{footer}</View> : null}</ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
