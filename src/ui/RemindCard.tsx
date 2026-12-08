@@ -16,7 +16,7 @@ export function RemindCard({ cardRef, name, balance, items, upi, days }: { cardR
     <View ref={cardRef} collapsable={false} style={{ width: 340, backgroundColor: BG, borderRadius: 24, overflow: 'hidden', padding: 22 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ color: MINT, fontSize: 20, fontWeight: '700', letterSpacing: -0.5 }}>nithi</Text>
-        <Text style={{ color: DIM, fontSize: 12 }}>{name}{days && days > 0 ? ` · ${days} day${days === 1 ? '' : 's'}` : ''}</Text>
+        <Text style={{ color: DIM, fontSize: 12 }}>{name}</Text>
       </View>
       <Text style={{ color: MINT, fontSize: 44, fontWeight: '800', letterSpacing: -1.4, marginTop: 14, marginBottom: 16 }}>{inr(balance)}</Text>
       <View style={{ marginLeft: 6, paddingLeft: 20 }}>
