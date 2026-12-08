@@ -17,6 +17,8 @@ export const SEED_CATEGORIES: Category[] = [
   { id: 'c-shopping', kind: 'expense', name: 'Shopping', icon: 'shopping-bag', color: '#9B5DB0', parentId: null },
   { id: 'c-bills', kind: 'expense', name: 'Bills', icon: 'zap', color: '#8A7A2E', parentId: null },
   { id: 'c-ent', kind: 'expense', name: 'Entertainment', icon: 'film', color: '#2A9D8F', parentId: null },
+  { id: 'c-lend', kind: 'expense', name: 'Lent', icon: 'arrow-up-right', color: '#6B7A99', parentId: null, loan: true },
+  { id: 'c-borrow', kind: 'income', name: 'Borrowed', icon: 'arrow-down-left', color: '#6B7A99', parentId: null, loan: true },
 ];
 type Row = [string, Txn['type'], number, string, string, string, string | null, string, string | null, string?];
 const rows: Row[] = [
@@ -44,3 +46,6 @@ export const SEED_GOALS: Goal[] = [
   { id: 'g1', name: 'Emergency fund', target: 300000, saved: 120000, targetDate: '2027-06-30', description: 'Six months of essential expenses' },
   { id: 'g2', name: 'New laptop', target: 90000, saved: 25000, targetDate: '2027-03-31', description: '' },
 ];
+
+/** Older saved data and backups predate the Lent / Borrowed categories: add them when missing. */
+export const ensureLoanCategories = (cats: Category[]): Category[] => [...cats, ...SEED_CATEGORIES.filter(c => c.loan && !cats.some(x => x.id === c.id))];

@@ -59,8 +59,8 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
         ? <View style={{ width: 38, alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} /></View>
         : <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon as never} size={18} color={c.color} /></View>}
       <Txt v={indent ? 'body' : 'h'} style={{ flex: 1 }} numberOfLines={1}>{c.name}</Txt>
-      <Pressable onPress={() => onEdit(c.id)} hitSlop={6} accessibilityLabel={`Edit ${c.name}`} style={{ padding: 8 }}><Icon name="edit-2" size={17} color={t.muted} /></Pressable>
-      <Pressable onPress={() => onRemove(c.id)} hitSlop={6} accessibilityLabel={`Remove ${c.name}`} style={{ padding: 8 }}><Icon name="trash-2" size={17} color={t.danger} /></Pressable>
+      {!c.loan && <Pressable onPress={() => onEdit(c.id)} hitSlop={6} accessibilityLabel={`Edit ${c.name}`} style={{ padding: 8 }}><Icon name="edit-2" size={17} color={t.muted} /></Pressable>}
+      {!c.loan && <Pressable onPress={() => onRemove(c.id)} hitSlop={6} accessibilityLabel={`Remove ${c.name}`} style={{ padding: 8 }}><Icon name="trash-2" size={17} color={t.danger} /></Pressable>}
     </Pressable>
   );
   return (

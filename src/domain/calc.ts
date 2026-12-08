@@ -25,7 +25,7 @@ export const catMatch = (cats: Category[], cid: string | null, fid: string) =>
 
 export function byCategory(l: Txn[], cats: Category[], type: 'income' | 'expense') {
   const m: Record<string, number> = {};
-  l.forEach(t => { if (t.type === type && t.categoryId) { const r = rootOf(cats, t.categoryId); m[r] = (m[r] ?? 0) + myShare(t); } });
+  l.forEach(t => { if (t.type === type && t.categoryId && !t.loanWith) { const r = rootOf(cats, t.categoryId); m[r] = (m[r] ?? 0) + myShare(t); } });
   return Object.entries(m).map(([id, value]) => ({ id, value, name: cats.find(c => c.id === id)?.name ?? '', color: cats.find(c => c.id === id)?.color ?? '#5B6770' }))
     .sort((a, b) => b.value - a.value);
 }

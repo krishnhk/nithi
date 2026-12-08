@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { deviceStorage } from './storage';
 import type { Account, Category, Goal, LedgerEntry, Person, Settings, Txn } from '../domain/types';
 import type { Snapshot } from '../lib/dataIO';
-import { SEED_CATEGORIES } from '../data/seed';
+import { ensureLoanCategories, SEED_CATEGORIES } from '../data/seed';
 
 interface State {
   accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[];
@@ -34,7 +34,7 @@ interface State {
   /** Saves a shared expense. payerId null means I paid; otherwise that friend paid and none of my accounts change. */
   saveSplitExpense: (a: { txn: Omit<Txn, 'id' | 'myShare' | 'paidBy'>; payerId: string | null; myShare: number; others: { personId: string; amount: number }[] }) => void;
   /** Money lent to (expense) or borrowed from (income) a friend. Moves an account but stays out of reports. */
-  saveLoan: (a: { txn: Omit<Txn, 'id' | 'categoryId' | 'loanWith' | 'myShare' | 'paidBy'>; personId: string }) => void;
+  saveLoan: (a: { txn: Omit<Txn, 'id' | 'loanWith' | 'myShare' | 'paidBy'>; personId: string }) => void;
   /** Records money received from (or paid to) a friend. Moves an account balance but is not income or expense. */
   settleUp: (a: { personId: string; amount: number; accountId: string; date: string }) => void;
   updateAccount: (id: string, patch: Partial<Omit<Account, "id" | "archived">>) => void;
@@ -44,7 +44,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   accounts: [], categories: SEED_CATEGORIES, txns: [], goals: [],
   settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: '', reminderOn: false, reminderTime: '21:00' },
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
-  restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: d.accounts, categories: d.categories, txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime } })),
+  restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: d.accounts, categories: ensureLoanCategories(d.categories), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime } })),
   eraseAll: () => set(s => ({ people: [], ledger: [], accounts: [], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: '' } })),
   setUpiId: upiId => set(s => ({ settings: { ...s.settings, upiId } })),
   setTheme: theme => set(s => ({ settings: { ...s.settings, theme } })),
@@ -63,7 +63,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     return { categories: next };
   }),
   addTxn: t => { const id = "t-" + Math.random().toString(36).slice(2, 8); set(s => ({ txns: [...s.txns, { ...t, id }] })); return id; },
-  updateTxn: (id, t) => set(s => ({ ledger: s.txns.find(x => x.id === id)?.loanWith ? s.ledger.map(e => (e.txId === id ? { ...e, amount: Math.sign(e.amount) * t.amount, date: t.date, label: t.title } : e)) : s.ledger, txns: s.txns.map(x => (x.id === id ? { ...t, id, ...(x.loanWith ? { loanWith: x.loanWith, categoryId: null } : {}), ...(x.paidBy ? { paidBy: x.paidBy, accountId: '' } : {}), ...(x.myShare !== undefined ? { myShare: Math.min(x.myShare, t.amount) } : {}) } : x)) })),
+  updateTxn: (id, t) => set(s => ({ ledger: s.txns.find(x => x.id === id)?.loanWith ? s.ledger.map(e => (e.txId === id ? { ...e, amount: Math.sign(e.amount) * t.amount, date: t.date, label: t.title } : e)) : s.ledger, txns: s.txns.map(x => (x.id === id ? { ...t, id, ...(x.loanWith ? { loanWith: x.loanWith, categoryId: x.categoryId } : {}), ...(x.paidBy ? { paidBy: x.paidBy, accountId: '' } : {}), ...(x.myShare !== undefined ? { myShare: Math.min(x.myShare, t.amount) } : {}) } : x)) })),
   people: [], ledger: [],
   addPerson: name => {
     const n = name.trim(), ex = get().people.find(p => p.name.toLowerCase() === n.toLowerCase()); if (ex) return ex.id;
@@ -78,7 +78,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   },
   saveLoan: ({ txn, personId }) => {
     const rid = Math.random().toString(36).slice(2, 8), txId = 't-' + rid;
-    set(s => ({ txns: [...s.txns, { ...txn, id: txId, categoryId: null, loanWith: personId }], ledger: [...s.ledger, { id: 'l-' + rid, personId, amount: txn.type === 'expense' ? txn.amount : -txn.amount, label: txn.title, date: txn.date, kind: 'loan', meta: txn.type === 'expense' ? 'Lent' : 'Borrowed', txId }] }));
+    set(s => ({ txns: [...s.txns, { ...txn, id: txId, loanWith: personId }], ledger: [...s.ledger, { id: 'l-' + rid, personId, amount: txn.type === 'expense' ? txn.amount : -txn.amount, label: txn.title, date: txn.date, kind: 'loan', meta: txn.type === 'expense' ? 'Lent' : 'Borrowed', txId }] }));
   },
   settleUp: ({ personId, amount, accountId, date }) => set(s => {
     const bal = s.ledger.filter(e => e.personId === personId).reduce((b, e) => b + e.amount, 0), got = bal > 0;
@@ -95,7 +95,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     return id;
   },
 }), {
-  name: 'nithi-data', version: 1, storage: createJSONStorage(() => deviceStorage),
+  name: 'nithi-data', version: 2, migrate: (p, v) => { const d = p as { categories?: Category[] }; if (v < 2 && Array.isArray(d.categories)) d.categories = ensureLoanCategories(d.categories); return d as never; }, storage: createJSONStorage(() => deviceStorage),
   partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings }),
 }));
 

@@ -22,13 +22,8 @@ export function LoanSection({ kind, value: s, onChange, total }: { kind: 'expens
   const pick = (id: string) => { onChange({ on: true, personId: id }); setQ(''); };
   return (
     <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flex: 1 }}><Txt v="semi">{lend ? 'Lent to a friend' : 'Borrowed from a friend'}</Txt><Txt v="caption" color="muted">{lend ? 'Money you gave them, to get back later' : 'Money you got from them, to pay back later'}</Txt></View>
-        <Pressable onPress={() => onChange({ on: !s.on, personId: s.on ? null : s.personId })} accessibilityRole="switch" accessibilityState={{ checked: s.on }} accessibilityLabel={lend ? 'Lent to a friend' : 'Borrowed from a friend'} style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: s.on ? t.accent : t.surface2, borderWidth: 1, borderColor: s.on ? t.accent : t.line, justifyContent: 'center', paddingHorizontal: 3, alignItems: s.on ? 'flex-end' : 'flex-start' }}>
-          <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: s.on ? t.onAccent : t.muted }} />
-        </Pressable>
-      </View>
-      {s.on && (
+      <Txt v="semi">{lend ? 'Lent to' : 'Borrowed from'}</Txt>
+      {(
         <>
           {who && (
             <Pressable onPress={() => onChange({ on: true, personId: null })} accessibilityRole="button" accessibilityLabel={`Remove ${who.name}`} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingLeft: 12, paddingRight: 8, borderRadius: 999, backgroundColor: t.accentSoft, borderWidth: 1, borderColor: t.accent }}>
