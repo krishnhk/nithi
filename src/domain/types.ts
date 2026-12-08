@@ -1,9 +1,9 @@
 export type TxnType = 'income' | 'expense' | 'transfer';
 export interface Account { id: string; name: string; type: string; institution: string; icon: string; color: string; opening: number; archived: boolean }
 export interface Category { id: string; kind: 'income' | 'expense'; name: string; icon: string; color: string; parentId: string | null; custom?: boolean }
-export interface Txn { /** What this cost me when it was shared (the rest is owed by friends). Absent means all of `amount`. */ myShare?: number; /** Person who paid, when a friend paid and no account of mine was used. */ paidBy?: string; id: string; type: TxnType; amount: number; date: string; time: string; title: string; categoryId: string | null; accountId: string; toAccountId: string | null; note: string }
+export interface Txn { /** What this cost me when it was shared (the rest is owed by friends). Absent means all of `amount`. */ myShare?: number; /** Person on the other side of a loan: an Expense is money lent to them, an Income is money borrowed from them. Not counted in reports. */ loanWith?: string; /** Person who paid, when a friend paid and no account of mine was used. */ paidBy?: string; id: string; type: TxnType; amount: number; date: string; time: string; title: string; categoryId: string | null; accountId: string; toAccountId: string | null; note: string }
 export interface Goal { id: string; name: string; target: number; saved: number; targetDate: string; description: string }
 export interface Settings { theme: 'system' | 'light' | 'dark'; dateFormat: string; weekStart: 'Mon' | 'Sun'; defaultAccountId: string; reminderOn: boolean; reminderTime: string; upiId?: string }
 export interface Person { id: string; name: string }
 /** One line in a person's ledger. Positive: they owe me more. Negative: I owe them more, or a repayment I received. */
-export interface LedgerEntry { id: string; personId: string; amount: number; label: string; date: string; kind: 'split' | 'settle'; meta: string; txId?: string; accountId?: string }
+export interface LedgerEntry { id: string; personId: string; amount: number; label: string; date: string; kind: 'split' | 'settle' | 'loan'; meta: string; txId?: string; accountId?: string }

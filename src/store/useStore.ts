@@ -33,6 +33,8 @@ interface State {
   removePerson: (id: string) => void;
   /** Saves a shared expense. payerId null means I paid; otherwise that friend paid and none of my accounts change. */
   saveSplitExpense: (a: { txn: Omit<Txn, 'id' | 'myShare' | 'paidBy'>; payerId: string | null; myShare: number; others: { personId: string; amount: number }[] }) => void;
+  /** Money lent to (expense) or borrowed from (income) a friend. Moves an account but stays out of reports. */
+  saveLoan: (a: { txn: Omit<Txn, 'id' | 'categoryId' | 'loanWith' | 'myShare' | 'paidBy'>; personId: string }) => void;
   /** Records money received from (or paid to) a friend. Moves an account balance but is not income or expense. */
   settleUp: (a: { personId: string; amount: number; accountId: string; date: string }) => void;
   updateAccount: (id: string, patch: Partial<Omit<Account, "id" | "archived">>) => void;
@@ -61,7 +63,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     return { categories: next };
   }),
   addTxn: t => { const id = "t-" + Math.random().toString(36).slice(2, 8); set(s => ({ txns: [...s.txns, { ...t, id }] })); return id; },
-  updateTxn: (id, t) => set(s => ({ txns: s.txns.map(x => (x.id === id ? { ...t, id, ...(x.paidBy ? { paidBy: x.paidBy, accountId: '' } : {}), ...(x.myShare !== undefined ? { myShare: Math.min(x.myShare, t.amount) } : {}) } : x)) })),
+  updateTxn: (id, t) => set(s => ({ ledger: s.txns.find(x => x.id === id)?.loanWith ? s.ledger.map(e => (e.txId === id ? { ...e, amount: Math.sign(e.amount) * t.amount, date: t.date, label: t.title } : e)) : s.ledger, txns: s.txns.map(x => (x.id === id ? { ...t, id, ...(x.loanWith ? { loanWith: x.loanWith, categoryId: null } : {}), ...(x.paidBy ? { paidBy: x.paidBy, accountId: '' } : {}), ...(x.myShare !== undefined ? { myShare: Math.min(x.myShare, t.amount) } : {}) } : x)) })),
   people: [], ledger: [],
   addPerson: name => {
     const n = name.trim(), ex = get().people.find(p => p.name.toLowerCase() === n.toLowerCase()); if (ex) return ex.id;
@@ -73,6 +75,10 @@ export const useStore = create<State>()(persist((set, get) => ({
     const row = (personId: string, amount: number): LedgerEntry => ({ id: 'l-' + rid(), personId, amount, label: txn.title, date: txn.date, kind: 'split', meta: `Total ₹${txn.amount.toLocaleString('en-IN')}`, txId });
     const entries = payerId ? (myShare > 0 ? [row(payerId, -myShare)] : []) : others.filter(o => o.amount > 0).map(o => row(o.personId, o.amount));
     set(s => ({ txns: [...s.txns, { ...txn, id: txId, myShare, ...(payerId ? { paidBy: payerId, accountId: '' } : {}) }], ledger: [...s.ledger, ...entries] }));
+  },
+  saveLoan: ({ txn, personId }) => {
+    const rid = Math.random().toString(36).slice(2, 8), txId = 't-' + rid;
+    set(s => ({ txns: [...s.txns, { ...txn, id: txId, categoryId: null, loanWith: personId }], ledger: [...s.ledger, { id: 'l-' + rid, personId, amount: txn.type === 'expense' ? txn.amount : -txn.amount, label: txn.title, date: txn.date, kind: 'loan', meta: txn.type === 'expense' ? 'Lent' : 'Borrowed', txId }] }));
   },
   settleUp: ({ personId, amount, accountId, date }) => set(s => {
     const bal = s.ledger.filter(e => e.personId === personId).reduce((b, e) => b + e.amount, 0), got = bal > 0;

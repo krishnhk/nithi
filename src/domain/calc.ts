@@ -2,7 +2,7 @@ import type { Account, Category, LedgerEntry, Txn } from './types';
 
 /** What a transaction counts for in reports: your share when it was split with friends, else the full amount. */
 export const myShare = (t: Txn) => t.myShare ?? t.amount;
-export const sumT = (l: Txn[], type: Txn['type']) => l.filter(t => t.type === type).reduce((s, t) => s + myShare(t), 0);
+export const sumT = (l: Txn[], type: Txn['type']) => l.filter(t => t.type === type && !t.loanWith).reduce((s, t) => s + myShare(t), 0);
 export const txnsIn = (txns: Txn[], from: string, to: string) => txns.filter(t => t.date >= from && t.date <= to);
 
 function effectOn(t: Txn, id: string) {

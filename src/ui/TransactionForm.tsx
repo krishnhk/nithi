@@ -27,6 +27,7 @@ import { inr } from './format';
 import { noOutline } from './TextField';
 import { SplitSection, SplitState, emptySplit, splitAmounts, splitValid } from './SplitSection';
 import { toast } from './Toast';
+import { LoanSection, LoanState, emptyLoan } from './LoanSection';
 
 const schema = z.object({
   type: z.enum(['income', 'expense', 'transfer']),
@@ -38,15 +39,16 @@ const schema = z.object({
   time: z.string().min(1, 'Enter a valid time.'),
   title: z.string(),
   note: z.string(),
+  loan: z.boolean().optional(),
 }).superRefine((v, ctx) => {
-  if (v.type !== 'transfer' && !v.categoryId) ctx.addIssue({ code: 'custom', path: ['categoryId'], message: 'Choose a category.' });
+  if (v.type !== 'transfer' && !v.loan && !v.categoryId) ctx.addIssue({ code: 'custom', path: ['categoryId'], message: 'Choose a category.' });
   if (v.type === 'transfer') {
     if (!v.toAccountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'Choose the destination account.' });
     else if (v.toAccountId === v.accountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'Source and destination must be different accounts.' });
   }
 });
 export type TransactionFormValues = Values;
-type Values = { type: TxnType; amount: string; categoryId: string; accountId: string; toAccountId: string; date: string; time: string; title: string; note: string };
+type Values = { type: TxnType; amount: string; categoryId: string; accountId: string; toAccountId: string; date: string; time: string; title: string; note: string; loan?: boolean };
 const TABS: { key: TxnType; label: string }[] = [{ key: 'income', label: 'Income' }, { key: 'expense', label: 'Expense' }, { key: 'transfer', label: 'Transfer' }];
 type Open = 'date' | 'time' | null;
 /** true: date and time open in a centered popup. false: they expand inline inside their card. */
@@ -67,14 +69,15 @@ function PickCell({ label, value, active, onPress }: { label: string; value: str
 }
 
 /** Shared by New transaction and Edit transaction. */
-export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: { mode: 'new' | 'edit'; initial: Values; shared?: Pick<Txn, 'id' | 'myShare' | 'paidBy'>; onSubmit: (t: Omit<Txn, 'id'>) => void; onDelete?: () => void }) {
+export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: { mode: 'new' | 'edit'; initial: Values; shared?: Pick<Txn, 'id' | 'myShare' | 'paidBy' | 'loanWith'>; onSubmit: (t: Omit<Txn, 'id'>) => void; onDelete?: () => void }) {
   const t = useTheme(); const router = useRouter(); const edit = mode === 'edit';
   const { accounts, categories, lastAddedCategory, clearLastAddedCategory } = useStore();
-  const { saveSplitExpense, people, ledger } = useStore(); const router2 = router;
-  const [sp, setSp] = useState<SplitState>(emptySplit);
+  const { saveSplitExpense, saveLoan, people, ledger } = useStore(); const router2 = router;
+  const [sp, setSp] = useState<SplitState>(emptySplit); const [loan, setLoanState] = useState<LoanState>(emptyLoan);
   const { control, handleSubmit, watch, setValue, setError, formState: { errors, isSubmitted, isDirty } } = useForm<Values>({ resolver: zodResolver<Values>(schema), defaultValues: initial });
   // After a failed submit, re-validate on every change so stale messages clear as soon as they are fixed.
   const set = (name: keyof Values, value: string) => setValue(name, value as never, { shouldValidate: isSubmitted, shouldDirty: true });
+  const setLoan = (l: LoanState) => { setLoanState(l); setValue('loan', l.on, { shouldValidate: isSubmitted }); };
   const [sheet, setSheet] = useState<'category' | 'account' | 'to' | 'date' | 'time' | 'delete' | null>(null);
   const [open, setOpen] = useState<Open>(null);
   const v = watch(); const transfer = v.type === 'transfer';
@@ -90,6 +93,13 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
     if (f.type === 'transfer' && !f.accountId) { setError('accountId', { message: 'Choose an account.' }); return; }
     const base = { type: f.type, amount: Number(f.amount), date: f.date, time: f.time, accountId: f.accountId, toAccountId: f.type === 'transfer' ? f.toAccountId : null, categoryId: f.type === 'transfer' ? null : f.categoryId,
       title: f.title.trim() || (f.type === 'transfer' ? `${from?.name} → ${to?.name}` : cat?.name ?? ''), note: f.note.trim() } as const;
+    if (loan.on && !edit && f.type !== 'transfer') {
+      if (!loan.personId) { setError('title', { message: 'Choose a friend.' }); return; }
+      const who = people.find(p => p.id === loan.personId)?.name ?? 'friend', amt = Number(f.amount);
+      saveLoan({ txn: { ...base, type: f.type as 'expense' | 'income', title: f.title.trim() || (f.type === 'expense' ? `Lent to ${who}` : `Borrowed from ${who}`) }, personId: loan.personId });
+      toast(f.type === 'expense' ? `Saved. ${who} owes you ${inr(amt)}` : `Saved. You owe ${who} ${inr(amt)}`);
+      router2.replace('/people'); return;
+    }
     if (f.type === 'expense' && sp.on && !edit && splitValid(sp, total)) {
       const amounts = splitAmounts(sp, total), others = sp.sel.map((id, i) => ({ personId: id, amount: amounts[i + 1] })), owed = others.reduce((a, o) => a + o.amount, 0);
       saveSplitExpense({ txn: { ...base, amount: total, accountId: sp.payer ? '' : f.accountId }, payerId: sp.payer, myShare: amounts[0], others });
@@ -115,14 +125,14 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   const isOpen = (k: Exclude<Open, null>) => (DATE_TIME_AS_POPUP ? sheet === k : open === k);
 
   return (
-    <FormScreen title={edit ? 'Edit transaction' : 'New transaction'} footer={<Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Save and split with ${sp.sel.length}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
-      <Controller control={control} name="type" render={({ field }) => (
-        <Segmented options={TABS} value={field.value} onChange={k => { field.onChange(k); set('categoryId', ''); setOpen(null); }} />
-      )} />
+    <FormScreen title={edit ? 'Edit transaction' : 'New transaction'} footer={<Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Save and split with ${sp.sel.length}` : verb} disabled={(edit && !isDirty) || (loan.on && !loan.personId) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
+      {!shared?.loanWith && <Controller control={control} name="type" render={({ field }) => (
+        <Segmented options={TABS} value={field.value} onChange={k => { field.onChange(k); set('categoryId', ''); setOpen(null); setLoan(emptyLoan); }} />
+      )} />}
       <Controller control={control} name="amount" render={({ field }) => <AmountInput label="Amount" value={field.value} onChange={field.onChange} error={errors.amount?.message} />} />
 
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
-        {!transfer && <>
+        {!transfer && !loan.on && !shared?.loanWith && <>
           <FormRow label="Category" value={cat?.name} placeholder="Choose" icon={catRoot?.icon} color={catRoot?.color} onPress={() => { setOpen(null); setSheet('category'); }} />
           {!(friendPaid && v.type === 'expense') && divider}
         </>}
@@ -139,9 +149,11 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         {!DATE_TIME_AS_POPUP && open === 'date' && <>{divider}<CalendarPanel value={v.date} onChange={d => { set('date', d); setOpen(null); }} /></>}
         {!DATE_TIME_AS_POPUP && open === 'time' && <>{divider}<TimePanel value={v.time} onChange={tm => set('time', tm)} /></>}
       </Card>
-      {err(errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
+      {err(errors.title?.message ?? errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
-      {v.type === 'expense' && !edit && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
+      {!edit && v.type !== 'transfer' && !sp.on && <LoanSection kind={v.type} value={loan} onChange={setLoan} total={total} />}
+      {v.type === 'expense' && !edit && !loan.on && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
+      {edit && shared?.loanWith && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{v.type === 'expense' ? 'Lent to' : 'Borrowed from'} {people.find(p => p.id === shared.loanWith)?.name ?? 'a friend'}. Not counted in your reports. Their balance updates when you change the amount or date.</Txt>}
       {edit && shared?.myShare !== undefined && (() => {
         const nameOf = (id?: string) => people.find(p => p.id === id)?.name ?? 'Friend', mine = shared.myShare ?? 0, payer = shared.paidBy;
         const rows = payer ? [{ k: 'You', v: mine, note: `you owe ${nameOf(payer)}` }] : ledger.filter(e => e.txId === shared.id).map(e => ({ k: nameOf(e.personId), v: e.amount, note: 'owes you' }));
