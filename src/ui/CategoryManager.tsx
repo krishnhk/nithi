@@ -55,7 +55,7 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
   const locked = (c: (typeof categories)[number]) => !!c.loan || (!c.parentId && !c.custom);
   const row = (c: (typeof categories)[number], indent?: boolean, last?: boolean) => (
     <Pressable key={c.id} onLongPress={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} delayLongPress={280} accessibilityHint="Hold and drag to reorder"
-      style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingLeft: 6, paddingRight: 4, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
+      style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingLeft: indent ? 30 : 6, paddingRight: 4, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
       <View style={{ padding: 6 }} accessibilityLabel={`Reorder ${c.name}`}><Icon name="menu" size={17} color={t.muted} /></View>
       {indent
         ? <View style={{ width: 38, alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} /></View>
