@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "NITHI",
+    "name": "Nithi",
     "slug": "nithi",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -56,7 +56,8 @@
     ],
     "scheme": "nithi",
     "platforms": [
-      "android"
+      "android",
+      "web"
     ],
     "extra": {
       "eas": {
