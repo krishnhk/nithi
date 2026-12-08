@@ -67,10 +67,10 @@ function PickCell({ label, value, active, onPress }: { label: string; value: str
 }
 
 /** Shared by New transaction and Edit transaction. */
-export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: { mode: 'new' | 'edit'; initial: Values; shared?: Pick<Txn, 'myShare' | 'paidBy'>; onSubmit: (t: Omit<Txn, 'id'>) => void; onDelete?: () => void }) {
+export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: { mode: 'new' | 'edit'; initial: Values; shared?: Pick<Txn, 'id' | 'myShare' | 'paidBy'>; onSubmit: (t: Omit<Txn, 'id'>) => void; onDelete?: () => void }) {
   const t = useTheme(); const router = useRouter(); const edit = mode === 'edit';
   const { accounts, categories, lastAddedCategory, clearLastAddedCategory } = useStore();
-  const { saveSplitExpense, people } = useStore(); const router2 = router;
+  const { saveSplitExpense, people, ledger } = useStore(); const router2 = router;
   const [sp, setSp] = useState<SplitState>(emptySplit);
   const { control, handleSubmit, watch, setValue, setError, formState: { errors, isSubmitted, isDirty } } = useForm<Values>({ resolver: zodResolver<Values>(schema), defaultValues: initial });
   // After a failed submit, re-validate on every change so stale messages clear as soon as they are fixed.
@@ -142,7 +142,24 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
       {err(errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
       {v.type === 'expense' && !edit && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
-      {edit && shared?.myShare !== undefined && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>Shared expense: it counts {inr(shared.myShare)} in your reports. To change the split, delete this and add it again.</Txt>}
+      {edit && shared?.myShare !== undefined && (() => {
+        const nameOf = (id?: string) => people.find(p => p.id === id)?.name ?? 'Friend', mine = shared.myShare ?? 0, payer = shared.paidBy;
+        const rows = payer ? [{ k: 'You', v: mine, note: `you owe ${nameOf(payer)}` }] : ledger.filter(e => e.txId === shared.id).map(e => ({ k: nameOf(e.personId), v: e.amount, note: 'owes you' }));
+        return (
+          <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
+            <Txt v="semi">Split details</Txt>
+            <View style={{ gap: 2 }}>
+              {[{ k: 'Total', v: Number(v.amount) || 0, note: payer ? `paid by ${nameOf(payer)}` : 'paid by you' }, ...(payer ? [] : [{ k: 'You', v: mine, note: 'your share' }]), ...rows].map((r, i) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                  <View><Txt v="semi" style={{ fontSize: 14 }}>{r.k}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>{r.note}</Txt></View>
+                  <Txt v="semi">{inr(r.v)}</Txt>
+                </View>
+              ))}
+            </View>
+            <Txt v="caption" color="muted">Counts {inr(mine)} in your reports. To change the split, delete this and add it again.</Txt>
+          </Card>
+        );
+      })()}
 
       <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
         <Controller control={control} name="title" render={({ field }) => (
