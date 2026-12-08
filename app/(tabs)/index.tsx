@@ -24,7 +24,7 @@ export default function Home() {
   const dateChip = `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]}, ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
 
   const header = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 14, paddingBottom: 20 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, paddingBottom: 14 }}>
       <Txt accessibilityRole="header" style={{ fontFamily: t.font.brand, fontSize: 38, lineHeight: 44, color: t.brand }}>nithi</Txt>
       <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}><Txt v="label" color="muted" style={{ fontSize: 12 }}>{dateChip}</Txt></View>
     </View>
@@ -32,7 +32,7 @@ export default function Home() {
 
   return (
     <Screen header={header}>
-      <Card hero style={{ alignItems: 'center', gap: 10, paddingVertical: 24 }}>
+      <Card hero style={{ alignItems: 'center', gap: 10, paddingVertical: 20 }}>
         <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>Total available balance</Txt>
           <Amt value={totalBalance(accounts, txns)} v="display" color="heroFg" style={{ fontSize: 46, lineHeight: 54 }} />
 
@@ -48,7 +48,7 @@ export default function Home() {
         </View>
       </Card>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 4 }}>
         <Txt v="h">This month</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -59,7 +59,7 @@ export default function Home() {
         ))}
       </View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 12 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8 }}>
         <Txt v="h">Spending mix</Txt>
       </View>
       {cats.length ? (
@@ -69,7 +69,7 @@ export default function Home() {
           </View>
           <View>
             {cats.slice(0, 5).map((c, i) => (
-              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.color }} />
                 <Txt v="semi" style={{ flex: 1, fontSize: 14.5 }} numberOfLines={1}>{c.name}</Txt>
                 <Txt v="caption" color="muted" style={{ width: 40, textAlign: 'right' }}>{Math.round((c.value / T.expense) * 100)}%</Txt>
