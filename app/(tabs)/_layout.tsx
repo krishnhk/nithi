@@ -5,6 +5,7 @@ import { useStore } from '../../src/store/useStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../../src/ui/Icon';
 import { useTheme } from '../../src/theme/tokens';
+import { useTxnTab } from '../../src/store/txnTab';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
 import { Txt } from '../../src/ui/Txt';
@@ -15,7 +16,7 @@ export default function TabsLayout() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const hasAccount = useStore(s => s.accounts.some(a => !a.archived));
   const [need, setNeed] = useState(false);
   // Logging a transaction belongs where you review money (Home, Transactions). Insights is read-only; Accounts has its own add action.
-  const showAdd = ['/', '/transactions'].includes(usePathname());
+  const path = usePathname(), showAdd = ['/', '/transactions'].includes(path), tab = useTxnTab(s => s.type);
   return (
     <View style={{ flex: 1 }}>
       <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: t.text, tabBarInactiveTintColor: t.muted,
@@ -26,7 +27,7 @@ export default function TabsLayout() {
         ))}
       </Tabs>
       {showAdd && (
-        <Pressable onPress={() => hasAccount ? router.push('/transaction/new') : setNeed(true)} accessibilityRole="button" accessibilityLabel="Add transaction"
+        <Pressable onPress={() => hasAccount ? router.push(path === '/transactions' ? { pathname: '/transaction/new', params: { type: tab } } : '/transaction/new') : setNeed(true)} accessibilityRole="button" accessibilityLabel="Add transaction"
           style={({ pressed }) => ({ position: 'absolute', right: 18, bottom: 70 + insets.bottom + 42, width: 56, height: 56, borderRadius: 18, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center',
             transform: [{ scale: pressed ? 0.94 : 1 }], elevation: 6, shadowColor: t.accent, shadowOpacity: t.dark ? 0.35 : 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } })}>
           <Icon name="plus" size={26} color={t.onAccent} />

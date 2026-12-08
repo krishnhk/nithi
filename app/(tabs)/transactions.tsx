@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useTxnTab } from '../../src/store/txnTab';
 import { View } from 'react-native';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
@@ -20,7 +21,7 @@ const TABS: { key: TxnType; label: string }[] = [{ key: 'income', label: 'Income
 export default function Transactions() {
   const t = useTheme(); const { txns } = useStore();
   const { anchor, setAnchor } = usePeriod('/transactions'); // monthly only; resets to the current month on tab change
-  const [type, setType] = useState<TxnType>('expense');
+  const { type, setType } = useTxnTab();
   const [a, z] = monthBounds(anchor);
 
   const month = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
