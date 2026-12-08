@@ -10,10 +10,9 @@ export const upiLink = (upi: string, amount: number) => `upi://pay?pa=${upi.trim
 
 /** Caption that travels with the shared image. */
 export const upiCaption = (upi: string | undefined, amount: number, name = '') => (upi?.trim()
-  ? `Hi${name ? ` ${name}` : ''} 👋 Reminder for ${inr(amount)}. Scan the QR in the picture, or pay with this link:
-${upiLink(upi, amount)}
-
-Thank you 🙏`
+  ? `Hi${name ? ` ${name}` : ''} 💸 ${inr(amount)} to settle up!
+📷 Scan the QR above
+🔗 or tap: ${upiLink(upi, amount)}`
   : '');
 
 type Args = { name: string; balance: number; items: RemindItem[]; tone: Tone; upi?: string; days?: number };
