@@ -137,9 +137,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         </>}
         {!(friendPaid && v.type === 'expense') && <FormRow label={transfer ? 'From' : v.type === 'income' ? 'Received in' : 'Paid from'} value={from?.name} placeholder="Choose" icon={fromStyle?.icon} color={fromStyle?.color} onPress={() => { setOpen(null); setSheet('account'); }} />}
         {transfer && <>{divider}<FormRow label="To" value={to?.name} placeholder="Choose" icon={toStyle?.icon} color={toStyle?.color} onPress={() => { setOpen(null); setSheet('to'); }} /></>}
-      </Card>
-
-      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+        {divider}
         <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
           <PickCell label="Date" value={v.date === TODAY ? `Today, ${fdate(v.date).slice(0, 6)}` : fdate(v.date)} active={isOpen('date')} onPress={() => toggle('date')} />
           <View style={{ width: 1, backgroundColor: t.line, marginHorizontal: 14, marginVertical: 10 }} />
