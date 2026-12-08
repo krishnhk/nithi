@@ -47,7 +47,6 @@ export default function Person() {
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
       <Txt v="title" numberOfLines={1} style={{ fontSize: 26, letterSpacing: -0.8, flex: 1 }}>{person.name}</Txt>
-      {owes && <Pressable onPress={() => setDlg('remind')} accessibilityRole="button" accessibilityLabel="Remind" style={{ height: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, justifyContent: 'center' }}><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Remind</Txt></Pressable>}
     </View>
   );
   return (
@@ -89,7 +88,7 @@ export default function Person() {
         )}
       </Screen>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.line }}>
-        {bal ? <Button label="Settle up" onPress={openSettle} /> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>YouYou're all settled withapos;re all settled with {person.name}.</Txt>}
+        {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => setDlg('remind')} /></View>}<View style={{ flex: 1 }}><Button label="Settle up" onPress={openSettle} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>YouYou're all settled withapos;re all settled with {person.name}.</Txt>}
       </View>
 
       <Popup visible={dlg === 'settle'} onClose={() => setDlg(null)} title="Settle up">
