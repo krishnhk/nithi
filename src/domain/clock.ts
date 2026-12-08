@@ -1,2 +1,4 @@
-/** Mock "today" for the review dataset. Swap for a real date when persistence lands. */
-export const TODAY = '2026-12-07';
+const pad = (n: number) => String(n).padStart(2, '0');
+const d = new Date();
+/** Today's date on the device (local time) as YYYY-MM-DD, read once when the app starts. */
+export const TODAY = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
