@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../src/store/useStore';
 import { useTheme } from '../src/theme/tokens';
 import { TODAY } from '../src/domain/clock';
@@ -17,20 +18,13 @@ import { noOutline } from '../src/ui/TextField';
 
 /** Who owes you and whom you owe, from shared expenses. */
 export default function People() {
-  const t = useTheme(); const router = useRouter(); const { people, ledger, addPerson } = useStore();
+  const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const { people, ledger, addPerson } = useStore();
   const [add, setAdd] = useState(false), [name, setName] = useState('');
   const rows = people.map(p => ({ p, bal: personBalance(ledger, p.id) }));
   const owes = rows.filter(r => r.bal > 0).sort((a, b) => b.bal - a.bal), owe = rows.filter(r => r.bal < 0).sort((a, b) => a.bal - b.bal), settled = rows.filter(r => r.bal === 0);
   const tot = ledgerTotals(ledger, people);
   const save = () => { if (name.trim()) addPerson(name); setName(''); setAdd(false); };
-  const header = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>People</Txt>
-      <Pressable onPress={() => setAdd(true)} accessibilityRole="button" accessibilityLabel="Add person" hitSlop={8} style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-        <Icon name="plus" size={20} color={t.accent} />
-      </Pressable>
-    </View>
-  );
+  const header = <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>People</Txt>;
   const net = tot.owed - tot.owe, all = tot.owed + tot.owe;
   const row = ({ p, bal }: (typeof rows)[number], i: number, n: number) => {
     const items = owedItems(ledger, p.id).length, days = oldestOwedDays(ledger, p.id, TODAY), owes = bal > 0, c = owes ? t.accent : t.warn;
@@ -51,6 +45,7 @@ export default function People() {
   };
   const active = [...owes, ...owe].sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal));
   return (
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
     <Screen rule header={header}>
       {!people.length ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
@@ -101,5 +96,7 @@ export default function People() {
         <View style={{ paddingBottom: 8 }}><Button label="Add" disabled={!name.trim()} onPress={save} /></View>
       </Popup>
     </Screen>
+    <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.line }}><Button label="Add person" onPress={() => setAdd(true)} /></View>
+    </View>
   );
 }
