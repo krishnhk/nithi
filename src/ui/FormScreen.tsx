@@ -1,5 +1,5 @@
 import { goBack } from '../lib/nav';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../theme/tokens';
@@ -11,7 +11,7 @@ export function FormScreen({ title, children, onClose, footer }: { title: string
   const t = useTheme(); const router = useRouter();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10 }}>
           <Pressable onPress={onClose ?? (() => goBack(router))} hitSlop={10} accessibilityLabel="Close" style={{ padding: 8 }}><Icon name="x" size={22} /></Pressable>
           <Txt v="title">{title}</Txt>

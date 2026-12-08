@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useTheme } from '../theme/tokens';
 import { Txt } from './Txt';
 
@@ -15,7 +15,7 @@ export function Popup({ visible, onClose, title, children, action, lock }: { vis
   }, [visible, p]);
   return (
     <Modal transparent animationType="none" visible={mounted} onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
         <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', opacity: p }}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close popup" />
         </Animated.View>
@@ -24,7 +24,7 @@ export function Popup({ visible, onClose, title, children, action, lock }: { vis
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}><Txt v="title">{title}</Txt>{action}</View>
           <ScrollView scrollEnabled={!lock} style={{ maxHeight: height * 0.6 }} showsVerticalScrollIndicator={false}>{children}</ScrollView>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
