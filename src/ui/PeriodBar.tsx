@@ -11,7 +11,7 @@ export function PeriodBar({ range, anchor, onRange, onAnchor }: { range: RangeKe
   const step = range === 'year' ? 12 : 1;
   const nextDisabled = range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) > TODAY.slice(0, 4) : shiftMonth(anchor, 1) > monthOf(TODAY);
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 34 }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
       <DropdownMenu label="View by" value={RANGES.find(r => r.key === range)!.label} options={RANGE_LABELS} onChange={l => onRange(RANGES.find(r => r.label === l)!.key)} />
       {range === 'all' ? <Txt v="label" color="muted">Everything recorded</Txt>
         : <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => onAnchor(shiftMonth(anchor, -step))} onNext={() => onAnchor(shiftMonth(anchor, step))} nextDisabled={nextDisabled} />}
