@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import * as Sharing from 'expo-sharing';
+import RNShare from 'react-native-share';
 import { captureRef } from 'react-native-view-shot';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
@@ -10,7 +10,7 @@ import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
 import { fdate } from '../../src/domain/dates';
 import { oldestOwedDays, owedItems, personBalance } from '../../src/domain/people';
-import { remindMessage, TONES, Tone } from '../../src/lib/remind';
+import { remindMessage, upiCaption, TONES, Tone } from '../../src/lib/remind';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
@@ -48,8 +48,8 @@ export default function Person() {
     try {
       const uri = await captureRef(card, { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
       if (Platform.OS === 'web') { const a = document.createElement('a'); a.href = uri; a.download = `reminder-${person.name}.png`; a.click(); setDlg(null); return; }
-      if (!(await Sharing.isAvailableAsync())) { toast('Sharing is not available on this device'); return; }
-      setDlg(null); await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: `Remind ${person.name}` });
+      setDlg(null);
+      await RNShare.open({ url: uri, type: 'image/png', message: upiCaption(settings.upiId, bal), title: `Remind ${person.name}`, failOnCancel: false });
     } catch { toast('Could not create the image'); }
   };
   const openSettle = () => { setAmt(String(abs)); setAcct(''); setDlg('settle'); };

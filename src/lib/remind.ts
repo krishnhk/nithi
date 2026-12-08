@@ -5,6 +5,13 @@ export type Tone = 'Friendly' | 'Neutral' | 'Firm';
 export const TONES: Tone[] = ['Friendly', 'Neutral', 'Firm'];
 export interface RemindItem { label: string; amount: number; date: string }
 
+/** UPI payment link. Tapping it on a phone lets the user pick any UPI app they have installed. */
+export const upiLink = (upi: string, amount: number) => `upi://pay?pa=${upi.trim()}&am=${amount}&cu=INR&tn=${encodeURIComponent('Shared expenses')}`;
+
+/** Caption that travels with the shared image. */
+export const upiCaption = (upi: string | undefined, amount: number) => (upi?.trim() ? `Pay ${inr(amount)} via UPI. Tap the link and choose your UPI app:
+${upiLink(upi, amount)}` : '');
+
 type Args = { name: string; balance: number; items: RemindItem[]; tone: Tone; upi?: string; days?: number };
 
 /** The reminder split into its parts, shared by the text message and the image card. */
@@ -27,7 +34,7 @@ export function remindParts({ name, balance, items, tone, days }: Args) {
 export function remindMessage(a: Args) {
   const { head, lines, closing } = remindParts(a), out = [head];
   if (lines.length) out.push('', 'What it covers:', ...lines.map(l => `• ${l}`));
-  if (a.upi?.trim()) out.push('', `Pay by UPI: upi://pay?pa=${a.upi.trim()}&am=${a.balance}&cu=INR`);
+  if (a.upi?.trim()) out.push('', `Pay by UPI (tap and choose your app): ${upiLink(a.upi, a.balance)}`);
   out.push('', closing);
   return out.join('\n');
 }
