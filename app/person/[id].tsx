@@ -38,7 +38,7 @@ export default function Person() {
   const items = owedItems(ledger, person.id), days = oldestOwedDays(ledger, person.id, TODAY);
   const active = accounts.filter(a => !a.archived), pick = acct || (active.find(a => a.id === settings.defaultAccountId) ?? active[0])?.id || '';
   const n = Math.floor(Number(amt) || 0), tooMuch = n > abs;
-  const msg = remindMessage({ name: person.name, balance: bal, items: items.map(e => ({ label: e.label, amount: e.amount })), tone, upi: settings.upiId });
+  const msg = remindMessage({ name: person.name, balance: bal, items: items.map(e => ({ label: e.label, amount: e.amount, date: e.date })), days, tone, upi: settings.upiId });
   const openSettle = () => { setAmt(String(abs)); setAcct(''); setDlg('settle'); };
   const record = () => {
     settleUp({ personId: person.id, amount: n, accountId: pick, date: TODAY }); setDlg(null);
