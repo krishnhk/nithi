@@ -19,9 +19,9 @@ export function TimePanel({ value, onChange }: { value: string; onChange: (hhmm:
   return (
     <View style={{ paddingVertical: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <TextInput value={h} onChangeText={v => { const n = v.replace(/[^0-9]/g, '').slice(0, 2); setH(n); emit(n, m, cur.pm); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus onBlur={() => setH(String(cur.h))} accessibilityLabel="Hour" style={box} />
+        <TextInput value={h} onChangeText={v => { const n = v.replace(/[^0-9]/g, '').slice(0, 2); setH(n); emit(n, m, cur.pm); }} keyboardType="number-pad" maxLength={2} onFocus={() => setH('')} onBlur={() => setH(String(cur.h))} accessibilityLabel="Hour" style={box} />
         <Txt style={{ fontFamily: t.font.title, fontSize: 24 }}>:</Txt>
-        <TextInput value={m} onChangeText={v => { const n = v.replace(/[^0-9]/g, '').slice(0, 2); setM(n); emit(h, n, cur.pm); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus onBlur={() => setM(String(cur.m).padStart(2, '0'))} accessibilityLabel="Minute" style={box} />
+        <TextInput value={m} onChangeText={v => { const n = v.replace(/[^0-9]/g, '').slice(0, 2); setM(n); emit(h, n, cur.pm); }} keyboardType="number-pad" maxLength={2} onFocus={() => setM('')} onBlur={() => setM(String(cur.m).padStart(2, '0'))} accessibilityLabel="Minute" style={box} />
         <View style={{ flex: 1, marginLeft: 6 }}>
           <Segmented options={[{ key: 'AM', label: 'AM' }, { key: 'PM', label: 'PM' }]} value={cur.pm ? 'PM' : 'AM'} onChange={k => emit(h, m, k === 'PM')} />
         </View>
