@@ -22,7 +22,7 @@ export default function TabsLayout() {
       </Tabs>
       {showAdd && (
         <Pressable onPress={() => router.push(hasAccount ? '/transaction/new' : '/account/new')} accessibilityRole="button" accessibilityLabel={hasAccount ? 'Add transaction' : 'Add account'}
-          style={({ pressed }) => ({ position: 'absolute', right: 18, bottom: 70 + insets.bottom + 14, width: 56, height: 56, borderRadius: 18, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center',
+          style={({ pressed }) => ({ position: 'absolute', right: 18, bottom: 70 + insets.bottom + 28, width: 56, height: 56, borderRadius: 18, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center',
             transform: [{ scale: pressed ? 0.94 : 1 }], elevation: 6, shadowColor: t.accent, shadowOpacity: t.dark ? 0.35 : 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } })}>
           <Icon name="plus" size={26} color={t.onAccent} />
         </Pressable>
