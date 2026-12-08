@@ -36,7 +36,7 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
           <Text style={{ color: MUTED, fontSize: 12.5 }}>Scan to pay {inr(balance)}</Text>
         </View>
       ) : null}
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      <View style={{ marginTop: 26 }}>
         {shown.map((i, k) => (
           <View key={k} style={{ ...row, borderTopWidth: 1 }}>
             <View style={{ flex: 1 }}><Text style={{ color: INK, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>{i.label}</Text><Text style={{ color: MUTED, fontSize: 12 }}>{fdate(i.date).slice(0, 6)}</Text></View>
