@@ -31,32 +31,25 @@ export default function People() {
       </Pressable>
     </View>
   );
-  const section = (title: string, list: typeof rows, kind: 'owes' | 'owe' | 'settled') => list.length > 0 && (
-    <View style={{ gap: 8 }}>
-      <Txt v="h" style={{ marginTop: 6 }}>{title}</Txt>
-      <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
-        {list.map(({ p, bal }, i) => {
-          const items = owedItems(ledger, p.id).length, days = oldestOwedDays(ledger, p.id, TODAY);
-          return (
-            <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-              <Avatar name={p.name} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Txt v="h" numberOfLines={1}>{p.name}</Txt>
-                <Txt v="caption" color="muted">{kind === 'owes' ? `${items} item${items === 1 ? '' : 's'}, oldest ${days} day${days === 1 ? '' : 's'}` : kind === 'owe' ? 'Tap to settle up' : 'All settled'}</Txt>
-              </View>
-              {kind !== 'settled' && (
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Amt value={Math.abs(bal)} v="h" color={kind === 'owes' ? 'accent' : 'warn'} />
-                  <Txt v="caption" color="muted" style={{ fontSize: 11 }}>{kind === 'owes' ? 'owes you' : 'you owe'}</Txt>
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </Card>
-    </View>
-  );
+  const net = tot.owed - tot.owe, all = tot.owed + tot.owe;
+  const row = ({ p, bal }: (typeof rows)[number], i: number, n: number) => {
+    const items = owedItems(ledger, p.id).length, days = oldestOwedDays(ledger, p.id, TODAY), owes = bal > 0, c = owes ? t.accent : t.warn;
+    return (
+      <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: i === n - 1 ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+        <Avatar name={p.name} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt v="h" numberOfLines={1}>{p.name}</Txt>
+          <Txt v="caption" color="muted" numberOfLines={1}>{owes ? `${items} item${items === 1 ? '' : 's'} · oldest ${days} day${days === 1 ? '' : 's'}` : 'Tap to settle up'}</Txt>
+        </View>
+        <View style={{ alignItems: 'flex-end', gap: 4 }}>
+          <Amt value={Math.abs(bal)} v="h" color={owes ? 'accent' : 'warn'} />
+          <View style={{ backgroundColor: c + '22', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt v="caption" style={{ fontSize: 10.5, color: c, fontFamily: t.font.semi }}>{owes ? 'owes you' : 'you owe'}</Txt></View>
+        </View>
+      </Pressable>
+    );
+  };
+  const active = [...owes, ...owe].sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal));
   return (
     <Screen rule header={header}>
       {!people.length ? (
@@ -67,14 +60,39 @@ export default function People() {
         </View>
       ) : (
         <>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {([['Owed to you', tot.owed, 'accent'], ['You owe', tot.owe, tot.owe ? 'warn' : 'muted']] as const).map(([l, v, c]) => (
-              <View key={l} style={{ flex: 1, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 14, paddingHorizontal: 16, gap: 6 }}>
-                <Txt v="label" color="muted">{l}</Txt><Amt value={v} v="value" color={c} />
+          <Card hero style={{ gap: 14, paddingVertical: 20 }}>
+            <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>{net > 0 ? 'Net, friends owe you' : net < 0 ? 'Net, you owe friends' : 'All square'}</Txt>
+            <Amt value={Math.abs(net)} v="display" color="heroFg" style={{ fontSize: 40, letterSpacing: -1.2 }} />
+            {all > 0 && (
+              <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', gap: 2 }}>
+                {tot.owed > 0 && <View style={{ flex: tot.owed, backgroundColor: t.accent }} />}
+                {tot.owe > 0 && <View style={{ flex: tot.owe, backgroundColor: t.warn }} />}
               </View>
-            ))}
-          </View>
-          {section('Owes you', owes, 'owes')}{section('You owe', owe, 'owe')}{section('Settled', settled, 'settled')}
+            )}
+            <View style={{ flexDirection: 'row' }}>
+              <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.accent }} /><Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>Owed to you</Txt></View><Amt value={tot.owed} v="h" color="heroFg" /></View>
+              <View style={{ width: 1, backgroundColor: t.heroLine, marginRight: 16 }} />
+              <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.warn }} /><Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>You owe</Txt></View><Amt value={tot.owe} v="h" color="heroFg" /></View>
+            </View>
+          </Card>
+          {active.length > 0 && (
+            <>
+              <Txt v="h" style={{ marginTop: 6 }}>Pending</Txt>
+              <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>{active.map((r, i) => row(r, i, active.length))}</Card>
+            </>
+          )}
+          {settled.length > 0 && (
+            <>
+              <Txt v="h" style={{ marginTop: 6 }}>Settled</Txt>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {settled.map(({ p }) => (
+                  <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 999, paddingVertical: 5, paddingLeft: 5, paddingRight: 12 }}>
+                    <Avatar name={p.name} size={26} /><Txt v="label">{p.name}</Txt><Icon name="check" size={13} color={t.muted} />
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          )}
         </>
       )}
       <Popup visible={add} onClose={() => setAdd(false)} title="Add person">
