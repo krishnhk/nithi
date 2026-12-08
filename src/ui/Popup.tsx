@@ -22,7 +22,7 @@ export function Popup({ visible, onClose, title, children, action, lock }: { vis
         <Animated.View style={{ width: '100%', maxWidth: 380, backgroundColor: t.surface, borderRadius: 24, borderWidth: 1, borderColor: t.line, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 12,
           opacity: p, transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1] }) }] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}><Txt v="title">{title}</Txt>{action}</View>
-          <ScrollView scrollEnabled={!lock} style={{ maxHeight: height * 0.6 }} showsVerticalScrollIndicator={false}>{children}</ScrollView>
+          <ScrollView scrollEnabled={!lock} keyboardShouldPersistTaps="handled" style={{ maxHeight: height * 0.6 }} showsVerticalScrollIndicator={false}>{children}</ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
