@@ -26,8 +26,8 @@ export default function People() {
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>People</Txt>
-      <Pressable onPress={() => setAdd(true)} accessibilityRole="button" accessibilityLabel="Add person" style={{ height: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Icon name="plus" size={14} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add</Txt>
+      <Pressable onPress={() => setAdd(true)} accessibilityRole="button" accessibilityLabel="Add person" hitSlop={8} style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        <Icon name="plus" size={20} color={t.accent} />
       </Pressable>
     </View>
   );
