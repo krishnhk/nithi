@@ -45,7 +45,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: '', reminderOn: false, reminderTime: '21:00' },
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
   restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: d.accounts, categories: ensureLoanCategories(d.categories), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime } })),
-  eraseAll: () => set(s => ({ people: [], ledger: [], accounts: [], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: '' } })),
+  eraseAll: () => set(s => ({ people: [], ledger: [], accounts: [], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: '', upiId: '' } })),
   setUpiId: upiId => set(s => ({ settings: { ...s.settings, upiId } })),
   setTheme: theme => set(s => ({ settings: { ...s.settings, theme } })),
   setDefaultAccount: id => set(s => ({ settings: { ...s.settings, defaultAccountId: id } })),

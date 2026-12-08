@@ -115,7 +115,7 @@ export default function Settings() {
         </View>
       </Popup>
       <Popup visible={dlg === 'erase'} onClose={() => setDlg(null)} title="Erase all data?">
-        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 16 }}>All accounts, transactions and goals will be deleted and categories reset to the defaults. Back up first if you may need them. This can&apos;t be undone.</Txt>
+        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 16 }}>All accounts, transactions, friends and your UPI ID will be deleted and categories reset to the defaults. Back up first if you may need them. This can&apos;t be undone.</Txt>
         <View style={{ gap: 10, paddingBottom: 8 }}>
           <Button label="Erase everything" variant="danger" onPress={() => run(async () => { eraseAll(); await cancelDaily(); setReminder(false); setNotice({ title: 'Data erased', body: 'nithi is now empty. Add an account to start again.' }); })} />
           <Button label="Cancel" variant="secondary" onPress={() => setDlg(null)} />
