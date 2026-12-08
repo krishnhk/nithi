@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../src/store/useStore';
 import { useTheme } from '../src/theme/tokens';
 import { TODAY } from '../src/domain/clock';
@@ -18,7 +17,7 @@ import { noOutline } from '../src/ui/TextField';
 
 /** Who owes you and whom you owe, from shared expenses. */
 export default function People() {
-  const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const { people, ledger, addPerson } = useStore();
+  const t = useTheme(); const router = useRouter(); const { people, ledger, addPerson } = useStore();
   const [add, setAdd] = useState(false), [name, setName] = useState('');
   const rows = people.map(p => ({ p, bal: personBalance(ledger, p.id) }));
   const owes = rows.filter(r => r.bal > 0).sort((a, b) => b.bal - a.bal), owe = rows.filter(r => r.bal < 0).sort((a, b) => a.bal - b.bal), settled = rows.filter(r => r.bal === 0);
@@ -45,13 +44,14 @@ export default function People() {
   };
   const active = [...owes, ...owe].sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal));
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
+    <>
     <Screen rule header={header}>
       {!people.length ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={28} color={t.muted} /></View>
           <Txt v="title" style={{ fontSize: 19 }}>No one yet</Txt>
           <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Split an expense to start tracking who owes you.</Txt>
+          <View style={{ alignSelf: 'stretch', marginTop: 10 }}><Button label="Add person" onPress={() => setAdd(true)} /></View>
         </View>
       ) : (
         <>
@@ -70,12 +70,13 @@ export default function People() {
               <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.warn }} /><Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>You owe</Txt></View><Amt value={tot.owe} v="h" color="heroFg" /></View>
             </View>
           </Card>
-          {active.length > 0 && (
-            <>
-              <Txt v="h" style={{ marginTop: 6 }}>Pending</Txt>
-              <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>{active.map((r, i) => row(r, i, active.length))}</Card>
-            </>
-          )}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+            <Txt v="h">{active.length ? 'Pending' : 'People'}</Txt>
+            <Pressable onPress={() => setAdd(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add person" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add person</Txt>
+            </Pressable>
+          </View>
+          {active.length > 0 && <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>{active.map((r, i) => row(r, i, active.length))}</Card>}
           {settled.length > 0 && (
             <>
               <Txt v="h" style={{ marginTop: 6 }}>Settled</Txt>
@@ -96,7 +97,6 @@ export default function People() {
         <View style={{ paddingBottom: 8 }}><Button label="Add" disabled={!name.trim()} onPress={save} /></View>
       </Popup>
     </Screen>
-    <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.line }}><Button label="Add person" onPress={() => setAdd(true)} /></View>
-    </View>
+    </>
   );
 }
