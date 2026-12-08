@@ -4,11 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../../src/ui/Icon';
 import { useTheme } from '../../src/theme/tokens';
 
-const TABS: [string, string, IconName][] = [['index', 'Home', 'home'], ['transactions', 'History', 'list'], ['insights', 'Insights', 'bar-chart-2'], ['accounts', 'Accounts', 'credit-card'], ['settings', 'Settings', 'settings']];
+const TABS: [string, string, IconName][] = [['index', 'Home', 'home'], ['transactions', 'Transactions', 'list'], ['insights', 'Insights', 'bar-chart-2'], ['accounts', 'Accounts', 'credit-card'], ['settings', 'Settings', 'settings']];
 
 export default function TabsLayout() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets();
-  // Logging a transaction belongs where you review money (Home, History). Insights is read-only; Accounts has its own add action.
+  // Logging a transaction belongs where you review money (Home, Transactions). Insights is read-only; Accounts has its own add action.
   const showAdd = ['/', '/transactions'].includes(usePathname());
   return (
     <View style={{ flex: 1 }}>

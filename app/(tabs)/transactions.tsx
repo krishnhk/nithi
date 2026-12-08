@@ -33,7 +33,7 @@ export default function Transactions() {
   const shown = (n: number) => (type === 'expense' ? -n : n); // expenses negative, income positive, transfers neutral
 
   return (
-    <Screen rule ruleGap={4} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>History</Txt>}>
+    <Screen rule ruleGap={4} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Transactions</Txt>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 }}>
         <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} nextDisabled={shiftMonth(anchor, 1) > monthOf(TODAY)} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
