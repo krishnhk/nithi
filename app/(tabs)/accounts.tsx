@@ -12,6 +12,7 @@ import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
 import { Button } from '../../src/ui/Button';
+import { inr } from '../../src/ui/format';
 
 function AccountRow({ a, last }: { a: Account; last: boolean }) {
   const t = useTheme(); const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type);
@@ -53,13 +54,16 @@ export default function Accounts() {
       </Card>
 
       <Pressable onPress={() => router.push('/people')} accessibilityRole="button" accessibilityLabel="Shared with friends"
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 14, paddingHorizontal: 16, opacity: pressed ? 0.7 : 1 })}>
-        <View style={{ flex: 1, gap: 8 }}>
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 12, paddingHorizontal: 14, opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={19} color={t.accent} /></View>
+        <View style={{ flex: 1, gap: 3 }}>
           <Txt v="semi">Shared with friends</Txt>
-          <View style={{ flexDirection: 'row', gap: 24 }}>
-            <View style={{ gap: 2 }}><Txt v="caption" color="muted">Owed to you</Txt><Amt value={tot.owed} v="h" color="accent" /></View>
-            <View style={{ gap: 2 }}><Txt v="caption" color="muted">You owe</Txt><Amt value={tot.owe} v="h" color={tot.owe ? 'warn' : 'muted'} /></View>
-          </View>
+          {tot.owed || tot.owe ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              {tot.owed > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: t.accent }} /><Txt v="caption" color="muted">Owed <Txt v="caption" color="accent" style={{ fontFamily: t.font.semi }}>{inr(tot.owed)}</Txt></Txt></View>}
+              {tot.owe > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: t.warn }} /><Txt v="caption" color="muted">You owe <Txt v="caption" color="warn" style={{ fontFamily: t.font.semi }}>{inr(tot.owe)}</Txt></Txt></View>}
+            </View>
+          ) : <Txt v="caption" color="muted">All square. Split an expense to start.</Txt>}
         </View>
         <Icon name="chevron-right" size={18} color={t.muted} />
       </Pressable>
