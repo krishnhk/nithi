@@ -66,7 +66,6 @@ export default function Settings() {
   const def = accounts.find(a => a.id === settings.defaultAccountId);
   return (
     <Screen rule header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
-      <Txt v="h" style={{ marginTop: 2 }}>Appearance</Txt>
       <Card style={{ gap: 12 }}>
         <Txt v="semi">Theme</Txt>
         <Segmented<SettingsT['theme']> options={[{ key: 'system', label: 'System' }, { key: 'light', label: 'Light' }, { key: 'dark', label: 'Dark' }]} value={settings.theme} onChange={setTheme} />
