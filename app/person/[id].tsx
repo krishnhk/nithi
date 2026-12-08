@@ -51,7 +51,7 @@ export default function Person() {
       // Loaded only on a phone: the package needs native code and would crash the web build at startup.
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const RNShare = (require('react-native-share') as typeof import('react-native-share')).default;
-      await RNShare.open({ url: uri, type: 'image/png', message: upiCaption(settings.upiId, bal), title: `Remind ${person.name}`, failOnCancel: false });
+      await RNShare.open({ url: uri, type: 'image/png', message: upiCaption(settings.upiId, bal, person.name), title: `Remind ${person.name}`, failOnCancel: false });
     } catch { toast('Could not create the image'); }
   };
   const openSettle = () => { setAmt(String(abs)); setAcct(''); setDlg('settle'); };
