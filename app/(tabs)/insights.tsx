@@ -36,7 +36,7 @@ export default function Insights() {
       <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} />
 
       {!list.length ? (
-        <View style={{ alignItems: 'center', gap: 10, paddingTop: 60, paddingHorizontal: 20 }}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="bar-chart-2" size={28} color={t.muted} /></View>
           <Txt v="title" style={{ fontSize: 19 }}>Not enough data for this period</Txt>
           <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Insights appear once there are income or expense records in the range. Try a wider range.</Txt>

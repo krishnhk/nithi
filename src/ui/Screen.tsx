@@ -13,8 +13,8 @@ export function Screen({ header, children, lock, rule, ruleGap = 14 }: { header?
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
       {header && <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: rule ? 12 : 8, marginBottom: rule ? ruleGap : 0, borderBottomWidth: rule ? 1 : 0, borderBottomColor: t.line }}>{header}</View>}
       <ScrollView scrollEnabled={!lock && overflows} alwaysBounceVertical={false} overScrollMode="never" onLayout={e => setViewH(e.nativeEvent.layout.height)}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: header ? 0 : 16, paddingBottom: overflows ? 88 : 0 }} showsVerticalScrollIndicator={false}>
-        <View onLayout={e => setInnerH(e.nativeEvent.layout.height + (header ? 0 : 16))} style={{ gap: 12 }}>{children}</View>
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: header ? 0 : 16, paddingBottom: overflows ? 88 : 0 }} showsVerticalScrollIndicator={false}>
+        <View onLayout={e => setInnerH(e.nativeEvent.layout.height + (header ? 0 : 16))} style={{ gap: 12, flexGrow: 1 }}>{children}</View>
       </ScrollView>
     </SafeAreaView>
   );

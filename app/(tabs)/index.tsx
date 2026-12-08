@@ -10,9 +10,11 @@ import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
+import { Button } from '../../src/ui/Button';
+import { useRouter } from 'expo-router';
 
 export default function Home() {
-  const t = useTheme();
+  const t = useTheme(); const router = useRouter();
   const { txns, categories, accounts } = useStore(); const month = monthOf(TODAY); // Home always shows the current month; history lives in Insights
   const [a, z] = monthBounds(month);
   const list = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
@@ -29,6 +31,19 @@ export default function Home() {
       <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}><Txt v="label" color="muted" style={{ fontSize: 12 }}>{dateChip}</Txt></View>
     </View>
   );
+
+  if (!accounts.length) {
+    return (
+      <Screen header={header}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 12 }}>
+          <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="credit-card" size={30} color={t.accent} /></View>
+          <Txt v="title" style={{ fontSize: 20 }}>Welcome to nithi</Txt>
+          <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14, lineHeight: 20 }}>Add the bank accounts, cash and wallets you use. Your data stays on this phone.</Txt>
+          <View style={{ alignSelf: 'stretch', marginTop: 12 }}><Button label="Add your first account" onPress={() => router.push('/account/new')} /></View>
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <Screen header={header}>

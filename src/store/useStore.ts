@@ -1,10 +1,11 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { deviceStorage } from './storage';
 import type { Account, Category, Goal, Settings, Txn } from '../domain/types';
 import type { Snapshot } from '../lib/dataIO';
-import { SEED_ACCOUNTS, SEED_CATEGORIES, SEED_GOALS, SEED_TXNS } from '../data/seed';
+import { SEED_CATEGORIES } from '../data/seed';
 
 interface State {
-  isSample: boolean;
   accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[];
   settings: Settings;
   addAccount: (a: Omit<Account, "id" | "archived">) => string;
@@ -27,14 +28,13 @@ interface State {
   deleteTxn: (id: string) => void;
   updateAccount: (id: string, patch: Partial<Omit<Account, "id" | "archived">>) => void;
 }
-/** In-memory for now. The SQLite/Drizzle repository replaces the seeds without changing selectors or screens. */
-export const useStore = create<State>((set, get) => ({
-  isSample: true,
-  accounts: SEED_ACCOUNTS, categories: SEED_CATEGORIES, txns: SEED_TXNS, goals: SEED_GOALS,
-  settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: 'a-hdfc', reminderOn: false, reminderTime: '21:00' },
+/** The app starts empty (only the default categories). Everything is saved on the device and reloaded on launch. */
+export const useStore = create<State>()(persist((set, get) => ({
+  accounts: [], categories: SEED_CATEGORIES, txns: [], goals: [],
+  settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: '', reminderOn: false, reminderTime: '21:00' },
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
-  restore: d => set(s => ({ isSample: false, accounts: d.accounts, categories: d.categories, txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime } })),
-  eraseAll: () => set(s => ({ isSample: false, accounts: [], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: '' } })),
+  restore: d => set(s => ({ accounts: d.accounts, categories: d.categories, txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime } })),
+  eraseAll: () => set(s => ({ accounts: [], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: '' } })),
   setTheme: theme => set(s => ({ settings: { ...s.settings, theme } })),
   setDefaultAccount: id => set(s => ({ settings: { ...s.settings, defaultAccountId: id } })),
   lastAddedCategory: null,
@@ -62,4 +62,8 @@ export const useStore = create<State>((set, get) => ({
     });
     return id;
   },
+}), {
+  name: 'nithi-data', version: 1, storage: createJSONStorage(() => deviceStorage),
+  partialize: s => ({ accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings }),
 }));
+

@@ -44,7 +44,7 @@ export default function Transactions() {
       <Segmented options={TABS} value={type} onChange={setType} />
 
       {!txns.length ? (
-        <View style={{ alignItems: 'center', gap: 10, paddingTop: 50, paddingHorizontal: 20 }}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="list" size={28} color={t.muted} /></View>
           <Txt v="title" style={{ fontSize: 19 }}>No transactions yet</Txt>
           <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Record income, expenses and transfers as they happen. Everything stays on this device.</Txt>

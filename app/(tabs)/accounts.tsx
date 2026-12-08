@@ -33,7 +33,7 @@ export default function Accounts() {
   if (!active.length) {
     return (
       <Screen rule header={header}>
-        <View style={{ alignItems: 'center', gap: 10, paddingTop: 70, paddingHorizontal: 20 }}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={'mc:bank' as never} size={30} color={t.muted} /></View>
           <Txt v="title" style={{ fontSize: 19 }}>No accounts yet</Txt>
           <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Add the bank accounts, cash and wallets you use. Balances start from the opening amount you enter.</Txt>

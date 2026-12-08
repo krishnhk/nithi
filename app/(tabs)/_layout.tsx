@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Tabs, usePathname, useRouter } from 'expo-router';
+import { useStore } from '../../src/store/useStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../../src/ui/Icon';
 import { useTheme } from '../../src/theme/tokens';
@@ -7,7 +8,7 @@ import { useTheme } from '../../src/theme/tokens';
 const TABS: [string, string, IconName][] = [['index', 'Home', 'home'], ['transactions', 'Transaction', 'list'], ['insights', 'Insights', 'bar-chart-2'], ['accounts', 'Accounts', 'credit-card'], ['settings', 'Settings', 'settings']];
 
 export default function TabsLayout() {
-  const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets();
+  const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const hasAccount = useStore(s => s.accounts.some(a => !a.archived));
   // Logging a transaction belongs where you review money (Home, Transactions). Insights is read-only; Accounts has its own add action.
   const showAdd = ['/', '/transactions'].includes(usePathname());
   return (
@@ -20,7 +21,7 @@ export default function TabsLayout() {
         ))}
       </Tabs>
       {showAdd && (
-        <Pressable onPress={() => router.push('/transaction/new')} accessibilityRole="button" accessibilityLabel="Add transaction"
+        <Pressable onPress={() => router.push(hasAccount ? '/transaction/new' : '/account/new')} accessibilityRole="button" accessibilityLabel={hasAccount ? 'Add transaction' : 'Add account'}
           style={({ pressed }) => ({ position: 'absolute', right: 18, bottom: 70 + insets.bottom + 14, width: 56, height: 56, borderRadius: 18, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center',
             transform: [{ scale: pressed ? 0.94 : 1 }], elevation: 6, shadowColor: t.accent, shadowOpacity: t.dark ? 0.35 : 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } })}>
           <Icon name="plus" size={26} color={t.onAccent} />
