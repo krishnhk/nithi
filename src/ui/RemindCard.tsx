@@ -27,7 +27,7 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
       <View style={{ alignItems: 'center', marginTop: 34 }}>
         <Text style={{ color: '#FFFFFFD9', fontSize: 14 }}>Please pay</Text>
         <Text style={{ color: '#FFFFFF', fontSize: 62, fontWeight: '800', letterSpacing: -2.4, lineHeight: 70 }}>{inr(balance)}</Text>
-        <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>{name}, {items.length} shared expense{items.length === 1 ? '' : 's'}</Text>
+        <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>{items.length} shared expense{items.length === 1 ? '' : 's'}</Text>
       </View>
       {id ? (
         <View style={{ alignItems: 'center', marginTop: 34 }}>
