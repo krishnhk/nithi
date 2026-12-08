@@ -10,6 +10,7 @@ import { Card } from '../src/ui/Card';
 import { Txt } from '../src/ui/Txt';
 import { Amt } from '../src/ui/Amt';
 import { Icon } from '../src/ui/Icon';
+import { inr } from '../src/ui/format';
 import { Avatar } from '../src/ui/Avatar';
 import { Button } from '../src/ui/Button';
 import { Popup } from '../src/ui/Popup';
@@ -64,19 +65,16 @@ export default function People() {
               </View>
             </Card>
           ) : (
-          <Card hero style={{ gap: 14, paddingVertical: 20 }}>
-            <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>{net > 0 ? 'Net, friends owe you' : net < 0 ? 'Net, you owe friends' : 'All square'}</Txt>
-            <Amt value={Math.abs(net)} v="display" color="heroFg" style={{ fontSize: 40, letterSpacing: -1.2 }} />
-            {all > 0 && (
-              <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', gap: 2 }}>
-                {tot.owed > 0 && <View style={{ flex: tot.owed, backgroundColor: t.accent }} />}
-                {tot.owe > 0 && <View style={{ flex: tot.owe, backgroundColor: t.warn }} />}
+          <Card hero style={{ paddingVertical: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <View style={{ flexShrink: 1 }}>
+                <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>{net > 0 ? 'Net, friends owe you' : net < 0 ? 'Net, you owe friends' : 'All square'}</Txt>
+                <Amt value={Math.abs(net)} v="display" color="heroFg" style={{ fontSize: 30, lineHeight: 38, letterSpacing: -1 }} />
               </View>
-            )}
-            <View style={{ flexDirection: 'row' }}>
-              <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.accent }} /><Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>Owed to you</Txt></View><Amt value={tot.owed} v="h" color="heroFg" /></View>
-              <View style={{ width: 1, backgroundColor: t.heroLine, marginRight: 16 }} />
-              <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.warn }} /><Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>You owe</Txt></View><Amt value={tot.owe} v="h" color="heroFg" /></View>
+              <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                {tot.owed > 0 && <Txt v="semi" style={{ fontSize: 13, color: t.accent }}>+ {inr(tot.owed)} owed to you</Txt>}
+                {tot.owe > 0 && <Txt v="semi" style={{ fontSize: 13, color: t.warn }}>− {inr(tot.owe)} you owe</Txt>}
+              </View>
             </View>
           </Card>
           )}
