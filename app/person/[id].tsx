@@ -42,6 +42,7 @@ export default function Person() {
   const active = accounts.filter(a => !a.archived), pick = acct || (active.find(a => a.id === settings.defaultAccountId) ?? active[0])?.id || '';
   const n = Math.floor(Number(amt) || 0), tooMuch = n > abs;
   const msg = remindMessage({ name: person.name, balance: bal, items: items.map(e => ({ label: e.label, amount: e.amount, date: e.date })), days, tone, upi: settings.upiId });
+  const preview = remindMessage({ name: person.name, balance: bal, items: items.map(e => ({ label: e.label, amount: e.amount, date: e.date })), days, tone });
   const card = useRef<CardRef>(null);
   const shareImage = async () => {
     try {
@@ -115,7 +116,7 @@ export default function Person() {
       {dlg === 'remind' && <View pointerEvents="none" style={{ position: 'absolute', left: -2000, top: 0, width: 340 }}><RemindCard cardRef={card} name={person.name} balance={bal} items={items.map(e => ({ label: e.label, amount: e.amount, date: e.date }))} days={days} tone={tone} upi={settings.upiId} /></View>}
       <Popup visible={dlg === 'remind'} onClose={() => setDlg(null)} title="Remind">
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{TONES.map(x => <Chip key={x} label={x} on={tone === x} onPress={() => setTone(x)} />)}</View>
-        <View style={{ backgroundColor: t.surface2, borderRadius: 14, padding: 14 }}><Txt style={{ fontSize: 14, lineHeight: 20 }}>{msg}</Txt></View>
+        <View style={{ backgroundColor: t.surface2, borderRadius: 14, padding: 14 }}><Txt style={{ fontSize: 14, lineHeight: 20 }}>{preview}</Txt></View>
         {!settings.upiId?.trim() && <Txt v="caption" color="muted" style={{ marginTop: 10 }}>Add your UPI ID in Settings to include it in the image.</Txt>}
         <View style={{ gap: 10, paddingTop: 16, paddingBottom: 8 }}>
           <Button label="Share on WhatsApp" onPress={shareImage} />
