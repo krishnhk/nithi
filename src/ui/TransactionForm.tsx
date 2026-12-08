@@ -138,18 +138,16 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         {!(friendPaid && v.type === 'expense') && <FormRow label={transfer ? 'From' : v.type === 'income' ? 'Received in' : 'Paid from'} value={from?.name} placeholder="Choose" icon={fromStyle?.icon} color={fromStyle?.color} onPress={() => { setOpen(null); setSheet('account'); }} />}
         {transfer && <>{divider}<FormRow label="To" value={to?.name} placeholder="Choose" icon={toStyle?.icon} color={toStyle?.color} onPress={() => { setOpen(null); setSheet('to'); }} /></>}
         {divider}
-        <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
-          <PickCell label="Date" value={v.date === TODAY ? `Today, ${fdate(v.date).slice(0, 6)}` : fdate(v.date)} active={isOpen('date')} onPress={() => toggle('date')} />
-          <View style={{ width: 1, backgroundColor: t.line, marginHorizontal: 14, marginVertical: 10 }} />
-          <PickCell label="Time" value={fmtTime(v.time)} active={isOpen('time')} onPress={() => toggle('time')} />
-        </View>
+        <FormRow label="Date" value={v.date === TODAY ? `Today, ${fdate(v.date).slice(0, 6)}` : fdate(v.date)} active={isOpen('date')} onPress={() => toggle('date')} />
         {!DATE_TIME_AS_POPUP && open === 'date' && <>{divider}<CalendarPanel value={v.date} onChange={d => { set('date', d); setOpen(null); }} /></>}
+        {divider}
+        <FormRow label="Time" value={fmtTime(v.time)} active={isOpen('time')} onPress={() => toggle('time')} />
         {!DATE_TIME_AS_POPUP && open === 'time' && <>{divider}<TimePanel value={v.time} onChange={tm => set('time', tm)} /></>}
+        {v.type === 'expense' && !edit && !cat?.loan && <>{divider}<SplitSection embedded value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} /></>}
       </Card>
       {err(errors.title?.message ?? errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
       {!edit && cat?.loan && v.type !== 'transfer' && <LoanSection kind={v.type} value={loan} onChange={setLoan} total={total} />}
-      {v.type === 'expense' && !edit && !cat?.loan && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
       {edit && shared?.loanWith && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{v.type === 'expense' ? 'Lent to' : 'Borrowed from'} {people.find(p => p.id === shared.loanWith)?.name ?? 'a friend'}. Not counted in your reports. Their balance updates when you change the amount or date.</Txt>}
       {edit && shared?.myShare !== undefined && (() => {
         const nameOf = (id?: string) => people.find(p => p.id === id)?.name ?? 'Friend', mine = shared.myShare ?? 0, payer = shared.paidBy;
@@ -172,12 +170,11 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
 
       <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
         <Controller control={control} name="title" render={({ field }) => (
-          <TextInput value={field.value} onChangeText={field.onChange} placeholder="Description (optional)" placeholderTextColor={t.muted} accessibilityLabel="Description" style={[input, { minHeight: 48 }]} />
+          <TextInput value={field.value} onChangeText={field.onChange} placeholder="Add a note" placeholderTextColor={t.muted} accessibilityLabel="Description" style={[input, { minHeight: 46 }]} />
         )} />
-        {divider}
-        <Controller control={control} name="note" render={({ field }) => (
-          <TextInput value={field.value} onChangeText={field.onChange} placeholder="Notes (optional)" placeholderTextColor={t.muted} accessibilityLabel="Notes" multiline style={[input, { minHeight: 64, textAlignVertical: 'top', paddingTop: 12 }]} />
-        )} />
+        {!!v.note && <>{divider}<Controller control={control} name="note" render={({ field }) => (
+          <TextInput value={field.value} onChangeText={field.onChange} placeholder="Notes" placeholderTextColor={t.muted} accessibilityLabel="Notes" multiline style={[input, { minHeight: 56, textAlignVertical: 'top', paddingTop: 12 }]} />
+        )} /></>}
       </Card>
 
       {edit && onDelete && (

@@ -25,7 +25,7 @@ export function splitAmounts(s: SplitState, total: number): number[] {
 export const splitValid = (s: SplitState, total: number) => !s.on || (s.step === 3 && s.sel.length > 0 && total > 0 && (s.mode !== 'exact' || exactDiff(total, splitAmounts(s, total)) === 0));
 
 /** "Split with friends": who paid, who shares it, and how to divide it. Controlled by the transaction form. */
-export function SplitSection({ value: s, onChange, total, hasAccount }: { value: SplitState; onChange: (s: SplitState) => void; total: number; hasAccount: boolean }) {
+export function SplitSection({ value: s, onChange, total, hasAccount, embedded }: { value: SplitState; onChange: (s: SplitState) => void; total: number; hasAccount: boolean; embedded?: boolean }) {
   const t = useTheme(); const { people, addPerson } = useStore();
   const [paying, setPaying] = useState(false), [q, setQ] = useState('');
   const nameOf = (id: string) => (id === 'me' ? 'You' : people.find(p => p.id === id)?.name ?? '');
@@ -42,10 +42,11 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
   const canAdd = needle.length > 0 && !people.some(p => p.name.toLowerCase() === needle);
   const pickPerson = (id: string) => { onChange(reset({ sel: [...s.sel, id] })); setQ(''); };
   const addNew = () => { const id = addPerson(q); pickPerson(id); };
+  const Wrap = embedded ? View : Card;
   return (
-    <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
+    <Wrap style={embedded ? { paddingVertical: 15, gap: 12 } : { paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flex: 1 }}><Txt v="semi">Split with friends</Txt><Txt v="caption" color="muted">Track who owes you</Txt></View>
+        <View style={{ flex: 1 }}>{embedded ? <Txt v="body" color="muted" style={{ fontSize: 15 }}>Split with friends</Txt> : <><Txt v="semi">Split with friends</Txt><Txt v="caption" color="muted">Track who owes you</Txt></>}</View>
         <Pressable onPress={() => onChange(reset({ on: !s.on }))} accessibilityRole="switch" accessibilityState={{ checked: s.on }} accessibilityLabel="Split with friends" style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: s.on ? t.accent : t.surface2, borderWidth: 1, borderColor: s.on ? t.accent : t.line, justifyContent: 'center', paddingHorizontal: 3, alignItems: s.on ? 'flex-end' : 'flex-start' }}>
           <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: s.on ? t.onAccent : t.muted }} />
         </Pressable>
@@ -143,6 +144,6 @@ export function SplitSection({ value: s, onChange, total, hasAccount }: { value:
           </Pressable>
         ))}
       </Popup>
-    </Card>
+    </Wrap>
   );
 }
