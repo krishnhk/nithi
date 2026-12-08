@@ -55,6 +55,15 @@ export default function People() {
         </View>
       ) : (
         <>
+          {all === 0 ? (
+            <Card hero style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 18 }}>
+              <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: t.heroSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={22} color={t.accent} /></View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt v="title" color="heroFg" style={{ fontSize: 19 }}>All square</Txt>
+                <Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>No one owes anything right now.</Txt>
+              </View>
+            </Card>
+          ) : (
           <Card hero style={{ gap: 14, paddingVertical: 20 }}>
             <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>{net > 0 ? 'Net, friends owe you' : net < 0 ? 'Net, you owe friends' : 'All square'}</Txt>
             <Amt value={Math.abs(net)} v="display" color="heroFg" style={{ fontSize: 40, letterSpacing: -1.2 }} />
@@ -70,6 +79,7 @@ export default function People() {
               <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.warn }} /><Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>You owe</Txt></View><Amt value={tot.owe} v="h" color="heroFg" /></View>
             </View>
           </Card>
+          )}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
             <Txt v="h">{active.length ? 'Pending' : 'People'}</Txt>
             <Pressable onPress={() => setAdd(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add person" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -79,7 +89,7 @@ export default function People() {
           {active.length > 0 && <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>{active.map((r, i) => row(r, i, active.length))}</Card>}
           {settled.length > 0 && (
             <>
-              <Txt v="h" style={{ marginTop: 6 }}>Settled</Txt>
+              {active.length > 0 && <Txt v="h" style={{ marginTop: 6 }}>Settled</Txt>}
               <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
                 {settled.map(({ p }, i) => (
                   <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
