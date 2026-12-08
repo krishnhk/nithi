@@ -16,21 +16,21 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
   const row = { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: LINE } as const;
   return (
     <View ref={cardRef} collapsable={false} style={{ width: W, backgroundColor: '#FFFFFF', overflow: 'hidden', paddingHorizontal: 26, paddingTop: 30, paddingBottom: 84 }}>
-      <Svg width={W} height={400} style={{ position: 'absolute', left: 0, top: 0 }}>
+      <Svg width={W} height={330} style={{ position: 'absolute', left: 0, top: 0 }}>
         <Defs><LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#0E5A4B" /><Stop offset="1" stopColor="#2F9C7F" /></LinearGradient></Defs>
-        <Path d="M0 0H360V330Q180 410 0 330Z" fill="url(#hero)" />
+        <Path d="M0 0H360V250Q180 330 0 250Z" fill="url(#hero)" />
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>nithi</Text>
         <Text style={{ color: '#FFFFFFD9', fontSize: 13 }}>Payment reminder</Text>
       </View>
-      <View style={{ alignItems: 'center', marginTop: 34 }}>
+      <View style={{ alignItems: 'center', marginTop: 22 }}>
         <Text style={{ color: '#FFFFFFD9', fontSize: 14 }}>Please pay</Text>
-        <Text style={{ color: '#FFFFFF', fontSize: 62, fontWeight: '800', letterSpacing: -2.4, lineHeight: 70 }}>{inr(balance)}</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 50, fontWeight: '800', letterSpacing: -2, lineHeight: 58 }}>{inr(balance)}</Text>
         <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>{items.length} shared expense{items.length === 1 ? '' : 's'}</Text>
       </View>
       {id ? (
-        <View style={{ alignItems: 'center', marginTop: 34 }}>
+        <View style={{ alignItems: 'center', marginTop: 22 }}>
           <View style={{ backgroundColor: '#FFFFFF', padding: 9, borderRadius: 14, elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } }}><QRCode value={upiLink(id, balance)} size={118} backgroundColor="#FFFFFF" color={INK} /></View>
           <Text style={{ color: INK, fontSize: 17, fontWeight: '700', marginTop: 12 }} numberOfLines={1}>{id}</Text>
           <Text style={{ color: MUTED, fontSize: 12.5 }}>Scan to pay {inr(balance)}</Text>
