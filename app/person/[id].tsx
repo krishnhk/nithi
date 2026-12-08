@@ -32,6 +32,7 @@ export default function Person() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const p = useLocalSearchParams<{ id: string; remind?: string }>();
   const { people, ledger, accounts, settings, settleUp, removePerson } = useStore();
   const person = people.find(x => x.id === p.id);
+  const card = useRef<CardRef>(null);
   const [dlg, setDlg] = useState<null | 'settle' | 'remind'>(p.remind ? 'remind' : null);
   const [amt, setAmt] = useState(''), [acct, setAcct] = useState(''), [tone, setTone] = useState<Tone>('Friendly');
   if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Person</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
@@ -42,13 +43,13 @@ export default function Person() {
   const n = Math.floor(Number(amt) || 0), tooMuch = n > abs;
   const msg = remindMessage({ name: person.name, balance: bal, items: items.map(e => ({ label: e.label, amount: e.amount, date: e.date })), days, tone, upi: settings.upiId });
   const preview = remindMessage({ name: person.name, balance: bal, items: items.map(e => ({ label: e.label, amount: e.amount, date: e.date })), days, tone });
-  const card = useRef<CardRef>(null);
   const shareImage = async () => {
     try {
       const uri = await captureRef(card, { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
       if (Platform.OS === 'web') { const a = document.createElement('a'); a.href = uri; a.download = `reminder-${person.name}.png`; a.click(); setDlg(null); return; }
       setDlg(null);
       // Loaded only on a phone: the package needs native code and would crash the web build at startup.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const RNShare = (require('react-native-share') as typeof import('react-native-share')).default;
       await RNShare.open({ url: uri, type: 'image/png', message: upiCaption(settings.upiId, bal), title: `Remind ${person.name}`, failOnCancel: false });
     } catch { toast('Could not create the image'); }
