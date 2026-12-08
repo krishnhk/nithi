@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import RNShare from 'react-native-share';
 import { captureRef } from 'react-native-view-shot';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
@@ -49,6 +48,8 @@ export default function Person() {
       const uri = await captureRef(card, { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
       if (Platform.OS === 'web') { const a = document.createElement('a'); a.href = uri; a.download = `reminder-${person.name}.png`; a.click(); setDlg(null); return; }
       setDlg(null);
+      // Loaded only on a phone: the package needs native code and would crash the web build at startup.
+      const RNShare = (require('react-native-share') as typeof import('react-native-share')).default;
       await RNShare.open({ url: uri, type: 'image/png', message: upiCaption(settings.upiId, bal), title: `Remind ${person.name}`, failOnCancel: false });
     } catch { toast('Could not create the image'); }
   };
