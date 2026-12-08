@@ -89,7 +89,6 @@ export default function Settings() {
       <Txt v="h" style={{ marginTop: 10 }}>About</Txt>
       <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
         <Fact k="Version" v={Constants.expoConfig?.version ?? '1.0.0'} />
-        <Fact k="Currency" v="Indian Rupee (₹)" />
         <Fact k="Data" v="Stored on this device" last />
       </Card>
 
