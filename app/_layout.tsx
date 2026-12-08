@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
+import { ToastHost } from '../src/ui/Toast';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -35,6 +36,7 @@ export default function Root() {
       <StatusBar style={intro || t.dark ? 'light' : 'dark'} />
       <View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }} />
+        <ToastHost />
         {intro && <AnimatedSplash onDone={done} />}
       </View>
     </SafeAreaProvider>

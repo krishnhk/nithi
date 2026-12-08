@@ -18,7 +18,7 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 
 export default function AccountAdded() {
   const t = useTheme(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
-  const { accounts, txns, settings } = useStore(); const a = accounts.find(x => x.id === id);
+  const { accounts, txns, ledger, settings } = useStore(); const a = accounts.find(x => x.id === id);
   if (!a) return <Screen header={<Txt v="title">Account added</Txt>}><Txt v="caption" color="muted">This account could not be found.</Txt></Screen>;
   const st = accountStyle(a.type);
   const isDefault = settings.defaultAccountId === a.id;
@@ -38,7 +38,7 @@ export default function AccountAdded() {
       <Card style={{ paddingVertical: 2 }}>
         <Row label="Name"><Txt v="semi">{a.name}</Txt></Row>
         <Row label="Type"><Txt v="semi">{a.type}</Txt></Row>
-        <Row label="Current balance"><Amt value={balanceOf(a, txns)} /></Row>
+        <Row label="Current balance"><Amt value={balanceOf(a, txns, ledger)} /></Row>
         <Row label="Default for new transactions"><Txt v="semi">{isDefault ? 'Yes' : 'No'}</Txt></Row>
       </Card>
       <Txt v="caption" color="muted" style={{ marginTop: 4 }}>{isDefault ? 'New transactions will start with this account selected. You can change this in Settings.' : 'You can make this the default account later in Settings.'}</Txt>

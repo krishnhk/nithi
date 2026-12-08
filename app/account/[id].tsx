@@ -14,16 +14,16 @@ import { TxnRow } from '../../src/ui/TxnRow';
 
 export default function AccountDetail() {
   const t = useTheme(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
-  const { accounts, txns, settings } = useStore(); const a = accounts.find(x => x.id === id);
+  const { accounts, txns, ledger, settings } = useStore(); const a = accounts.find(x => x.id === id);
   if (!a) return <Screen header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Txt v="title">Account</Txt></View>}><Txt v="caption" color="muted">This account could not be found.</Txt></Screen>;
   const st = accountStyle(a.type);
   const mine = txns.filter(x => x.accountId === a.id || x.toAccountId === a.id).sort((x, y) => (y.date + y.time).localeCompare(x.date + x.time));
   const own = txns.filter(x => x.accountId === a.id);
   const netTransfers = sumT(txns.filter(x => x.toAccountId === a.id), 'transfer') - sumT(own, 'transfer');
-  const income = sumT(own, 'income'), expense = sumT(own, 'expense'), bal = balanceOf(a, txns);
+  const income = sumT(own, 'income'), expense = sumT(own, 'expense'), bal = balanceOf(a, txns, ledger);
   const from = new Date(TODAY + 'T00:00:00'); from.setDate(from.getDate() - 30);
   const before = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
-  const change = bal - balanceOf(a, txns.filter(x => x.date <= before)); // balance now vs 30 days ago
+  const change = bal - balanceOf(a, txns.filter(x => x.date <= before), ledger.filter(x => x.date <= before)); // balance now vs 30 days ago
   return (
     <Screen header={
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

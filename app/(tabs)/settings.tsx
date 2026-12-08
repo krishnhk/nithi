@@ -13,11 +13,11 @@ import { Segmented } from '../../src/ui/Segmented';
 import { AccountSheet } from '../../src/ui/Pickers';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
+import { TextField } from '../../src/ui/TextField';
 import { TimePanel } from '../../src/ui/TimePanel';
 import { fmtTime } from '../../src/domain/dates';
 import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../../src/lib/dataIO';
 import { SEED_ACCOUNTS, SEED_CATEGORIES, SEED_GOALS, SEED_TXNS } from '../../src/data/seed';
-import { owedByFriend } from '../../src/domain/calc';
 import { inr } from '../../src/ui/format';
 import { cancelDaily, scheduledTime, scheduleDaily } from '../../src/lib/reminder';
 
@@ -45,13 +45,14 @@ const Fact = ({ k, v, last }: { k: string; v: string; last?: boolean }) => {
 
 export default function Settings() {
   const t = useTheme(); const router = useRouter();
-  const { accounts, categories, txns, goals, settings, setTheme, setDefaultAccount, setReminder, restore, eraseAll } = useStore();
+  const { accounts, categories, txns, goals, people, ledger, settings, setUpiId, setTheme, setDefaultAccount, setReminder, restore, eraseAll } = useStore();
   const [pick, setPick] = useState(false);
-  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'reminder'>(null);
+  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'reminder' | 'upi'>(null);
   const [notice, setNotice] = useState<null | { title: string; body: string }>(null);
+  const [upi, setUpi] = useState('');
   const [pending, setPending] = useState<Snapshot | null>(null);
   const [rOn, setROn] = useState(false), [rTime, setRTime] = useState('21:00');
-  const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings });
+  const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings, people, ledger });
   const fail = (e: unknown) => setNotice({ title: 'Something went wrong', body: e instanceof Error ? e.message : 'Please try again.' });
   const run = async (fn: () => Promise<void>) => { setDlg(null); try { await fn(); } catch (e) { fail(e); } };
 
@@ -67,7 +68,6 @@ export default function Settings() {
   const doRestore = () => run(async () => { if (pending) { restore(pending); setPending(null); setNotice({ title: 'Data imported', body: 'Your accounts, categories and transactions were replaced with the imported file.' }); } });
   const chooseFile = () => run(async () => { const d = await pickBackup(); if (d) { setPending(d); setDlg('restore'); } });
   const loadDemo = () => { setPending({ accounts: SEED_ACCOUNTS, categories: SEED_CATEGORIES, txns: SEED_TXNS, goals: SEED_GOALS, settings: { ...settings, defaultAccountId: SEED_ACCOUNTS[0].id } }); setDlg('restore'); };
-  const owed = owedByFriend(txns).reduce((s, x) => s + x.owed, 0);
   const def = accounts.find(a => a.id === settings.defaultAccountId);
   return (
     <Screen rule header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
@@ -80,7 +80,7 @@ export default function Settings() {
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         <Row icon="credit-card" title="Default account" value={def?.name} onPress={() => setPick(true)} />
         <Row icon="bell" title="Daily reminder" value={settings.reminderOn ? fmtTime(settings.reminderTime) : 'Off'} onPress={openReminder} />
-        <Row icon="users" title="Friends & splits" value={owed ? `${inr(owed)} owed` : undefined} onPress={() => router.push('/friends')} />
+        <Row icon="at-sign" title="UPI ID" value={settings.upiId || 'Not set'} onPress={() => { setUpi(settings.upiId ?? ''); setDlg('upi'); }} />
         <Row icon="tag" title="Categories" onPress={() => router.push({ pathname: '/category/manage', params: { kind: 'expense' } })} last />
       </Card>
 
@@ -129,6 +129,11 @@ export default function Settings() {
         <Segmented options={[{ key: 'off', label: 'Off' }, { key: 'on', label: 'On' }]} value={rOn ? 'on' : 'off'} onChange={k => setROn(k === 'on')} />
         {rOn && <TimePanel value={rTime} onChange={setRTime} />}
         <View style={{ paddingTop: 14, paddingBottom: 8 }}><Button label="Save" onPress={saveReminder} /></View>
+      </Popup>
+      <Popup visible={dlg === 'upi'} onClose={() => setDlg(null)} title="UPI ID">
+        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 12 }}>Added to payment reminders you send to friends, so they can pay you back in one tap.</Txt>
+        <TextField label="UPI ID" value={upi} onChangeText={setUpi} placeholder="name@bank" autoCapitalize="none" autoCorrect={false} />
+        <View style={{ paddingTop: 14, paddingBottom: 8 }}><Button label="Save" onPress={() => { setUpiId(upi.trim()); setDlg(null); }} /></View>
       </Popup>
       <Popup visible={!!notice} onClose={() => setNotice(null)} title={notice?.title ?? ''}>
         <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 16 }}>{notice?.body}</Txt>

@@ -11,12 +11,13 @@ import { Txt } from './Txt';
 
 /** One transaction line: category icon, title, meta, signed amount. */
 export function TxnRow({ tx, last, from, meta: mode = 'category-date' }: { tx: Txn; last?: boolean; from?: string; meta?: 'category-date' | 'account-date' | 'category-account' }) {
-  const t = useTheme(); const router = useRouter(); const { categories, accounts } = useStore();
+  const t = useTheme(); const router = useRouter(); const { categories, accounts, people } = useStore();
   const transfer = tx.type === 'transfer', own = categories.find(x => x.id === tx.categoryId), c = own ? rootOf(categories, own) : undefined, label = own?.name;
   const color = transfer ? t.accent : (c?.color ?? t.muted);
   const acct = accounts.find(a => a.id === tx.accountId)?.name;
   const meta = transfer ? `${accounts.find(a => a.id === tx.accountId)?.name} → ${accounts.find(a => a.id === tx.toAccountId)?.name}` : mode === 'account-date' ? `${acct} · ${fdate(tx.date)}` : mode === 'category-account' ? `${label} · ${acct}` : `${label} · ${fdate(tx.date)}`;
-  const meta2 = tx.split?.length ? `${meta} · Split with ${tx.split.length}` : meta;
+  const payer = tx.paidBy ? people.find(p => p.id === tx.paidBy)?.name : undefined;
+  const meta2 = payer ? `${label} · Paid by ${payer}` : tx.myShare !== undefined && tx.myShare < tx.amount ? `${meta} · Split` : meta;
   const incoming = transfer && from ? tx.toAccountId === from : tx.type === 'income';
   const outgoing = tx.type === 'expense' || (transfer && from === tx.accountId);
   return (

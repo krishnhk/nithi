@@ -39,13 +39,13 @@ export function CategorySheet({ visible, onClose, kind, selected, onSelect, onMa
 
 /** Active accounts with live balances. `disabledId` greys out one account (e.g. the transfer source). */
 export function AccountSheet({ visible, onClose, title, selected, disabledId, onSelect }: { visible: boolean; onClose: () => void; title: string; selected: string; disabledId?: string; onSelect: (id: string) => void }) {
-  const { accounts, txns } = useStore();
+  const { accounts, txns, ledger } = useStore();
   return (
     <Popup visible={visible} onClose={onClose} title={title}>
       {accounts.filter(a => !a.archived).map(a => {
         const st = accountStyle(a.type);
         return <Row key={a.id} icon={st.icon} color={st.color} label={a.name} sub={a.id === disabledId ? 'Same as source' : a.type} disabled={a.id === disabledId} selected={selected === a.id}
-          right={<Amt value={balanceOf(a, txns)} v="label" color="muted" />} onPress={() => { onSelect(a.id); onClose(); }} />;
+          right={<Amt value={balanceOf(a, txns, ledger)} v="label" color="muted" />} onPress={() => { onSelect(a.id); onClose(); }} />;
       })}
     </Popup>
   );

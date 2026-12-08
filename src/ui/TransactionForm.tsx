@@ -8,8 +8,7 @@ import { useTheme } from '../theme/tokens';
 import { TODAY } from '../domain/clock';
 import { accountStyle } from '../domain/accounts';
 import { fdate, fmtTime, nowHHmm } from '../domain/dates';
-import { owedByFriend } from '../domain/calc';
-import type { Share, Txn, TxnType } from '../domain/types';
+import type { Txn, TxnType } from '../domain/types';
 import { zodResolver } from '../lib/zodResolver';
 import { rootOf } from '../domain/categories';
 import { FormScreen } from './FormScreen';
@@ -26,12 +25,14 @@ import { Popup } from './Popup';
 import { Segmented } from './Segmented';
 import { inr } from './format';
 import { noOutline } from './TextField';
+import { SplitSection, SplitState, emptySplit, splitAmounts, splitValid } from './SplitSection';
+import { toast } from './Toast';
 
 const schema = z.object({
   type: z.enum(['income', 'expense', 'transfer']),
   amount: z.string().trim().min(1, 'Enter an amount.').refine(v => !isNaN(Number(v)) && Number(v) > 0, 'Enter an amount greater than zero.'),
   categoryId: z.string(),
-  accountId: z.string().min(1, 'Choose an account.'),
+  accountId: z.string(),
   toAccountId: z.string(),
   date: z.string().min(1, 'Choose a date.'),
   time: z.string().min(1, 'Enter a valid time.'),
@@ -66,12 +67,12 @@ function PickCell({ label, value, active, onPress }: { label: string; value: str
 }
 
 /** Shared by New transaction and Edit transaction. */
-export function TransactionForm({ mode, initial, onSubmit, onDelete, initialSplit }: { mode: 'new' | 'edit'; initial: Values; initialSplit?: Share[]; onSubmit: (t: Omit<Txn, 'id'>) => void; onDelete?: () => void }) {
+export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: { mode: 'new' | 'edit'; initial: Values; shared?: Pick<Txn, 'myShare' | 'paidBy'>; onSubmit: (t: Omit<Txn, 'id'>) => void; onDelete?: () => void }) {
   const t = useTheme(); const router = useRouter(); const edit = mode === 'edit';
-  const { accounts, categories, txns, lastAddedCategory, clearLastAddedCategory } = useStore();
-  const [split, setSplit] = useState<Share[]>(initialSplit ?? []); const [splitErr, setSplitErr] = useState('');
-  const known = owedByFriend(txns).map(x => x.name).filter(n => !split.some(s => s.name === n)).slice(0, 6);
-  const { control, handleSubmit, watch, setValue, formState: { errors, isSubmitted, isDirty } } = useForm<Values>({ resolver: zodResolver<Values>(schema), defaultValues: initial });
+  const { accounts, categories, lastAddedCategory, clearLastAddedCategory } = useStore();
+  const { saveSplitExpense, people } = useStore(); const router2 = router;
+  const [sp, setSp] = useState<SplitState>(emptySplit);
+  const { control, handleSubmit, watch, setValue, setError, formState: { errors, isSubmitted, isDirty } } = useForm<Values>({ resolver: zodResolver<Values>(schema), defaultValues: initial });
   // After a failed submit, re-validate on every change so stale messages clear as soon as they are fixed.
   const set = (name: keyof Values, value: string) => setValue(name, value as never, { shouldValidate: isSubmitted, shouldDirty: true });
   const [sheet, setSheet] = useState<'category' | 'account' | 'to' | 'date' | 'time' | 'delete' | null>(null);
@@ -82,17 +83,21 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, initialSpli
   const verb = { income: 'Add income', expense: 'Add expense', transfer: 'Add transfer' }[v.type];
   const err = (m?: string) => (m ? <Txt v="caption" color="danger" style={{ paddingHorizontal: 4 }}>{m}</Txt> : null);
 
+  const total = sp.on ? Math.round(Number(v.amount) || 0) : Number(v.amount) || 0;
+  const friendPaid = (sp.on && !!sp.payer) || !!shared?.paidBy;
   const submit = handleSubmit(f => {
-    const shares = f.type === 'expense' ? split.map(x => ({ ...x, name: x.name.trim() })).filter(x => x.name || x.amount) : [];
-    if (shares.some(x => !x.name || !(x.amount > 0))) { setSplitErr('Give every friend a name and an amount.'); return; }
-    if (shares.reduce((s, x) => s + x.amount, 0) > Number(f.amount)) { setSplitErr('Friends\' shares can\'t add up to more than the amount.'); return; }
-    setSplitErr('');
-    onSubmit({
-      ...(shares.length ? { split: shares } : {}),
-      type: f.type, amount: Number(f.amount), date: f.date, time: f.time, accountId: f.accountId,
-      toAccountId: f.type === 'transfer' ? f.toAccountId : null, categoryId: f.type === 'transfer' ? null : f.categoryId,
-      title: f.title.trim() || (f.type === 'transfer' ? `${from?.name} → ${to?.name}` : cat?.name ?? ''), note: f.note.trim(),
-    });
+    if (!f.accountId && f.type !== 'transfer' && !friendPaid) { setError('accountId', { message: 'Choose an account.' }); return; }
+    if (f.type === 'transfer' && !f.accountId) { setError('accountId', { message: 'Choose an account.' }); return; }
+    const base = { type: f.type, amount: Number(f.amount), date: f.date, time: f.time, accountId: f.accountId, toAccountId: f.type === 'transfer' ? f.toAccountId : null, categoryId: f.type === 'transfer' ? null : f.categoryId,
+      title: f.title.trim() || (f.type === 'transfer' ? `${from?.name} → ${to?.name}` : cat?.name ?? ''), note: f.note.trim() } as const;
+    if (f.type === 'expense' && sp.on && !edit && splitValid(sp, total)) {
+      const amounts = splitAmounts(sp, total), others = sp.sel.map((id, i) => ({ personId: id, amount: amounts[i + 1] })), owed = others.reduce((a, o) => a + o.amount, 0);
+      saveSplitExpense({ txn: { ...base, amount: total, accountId: sp.payer ? '' : f.accountId }, payerId: sp.payer, myShare: amounts[0], others });
+      const who = people.find(p => p.id === sp.payer)?.name, n = others.filter(o => o.amount > 0).length;
+      toast(sp.payer ? `Saved. You owe ${who} ${inr(amounts[0])}` : `Saved. ${n} ${n === 1 ? 'person owes' : 'people owe'} you ${inr(owed)}`);
+      router2.replace('/people'); return;
+    }
+    onSubmit({ ...base, accountId: shared?.paidBy ? '' : f.accountId });
   });
   // A category created from the picker comes back selected.
   useEffect(() => {
@@ -110,7 +115,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, initialSpli
   const isOpen = (k: Exclude<Open, null>) => (DATE_TIME_AS_POPUP ? sheet === k : open === k);
 
   return (
-    <FormScreen title={edit ? 'Edit transaction' : 'New transaction'} footer={<Button label={edit ? 'Save changes' : verb} disabled={edit && !isDirty} onPress={submit} />}>
+    <FormScreen title={edit ? 'Edit transaction' : 'New transaction'} footer={<Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Save and split with ${sp.sel.length}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
       <Controller control={control} name="type" render={({ field }) => (
         <Segmented options={TABS} value={field.value} onChange={k => { field.onChange(k); set('categoryId', ''); setOpen(null); }} />
       )} />
@@ -119,9 +124,9 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, initialSpli
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         {!transfer && <>
           <FormRow label="Category" value={cat?.name} placeholder="Choose" icon={catRoot?.icon} color={catRoot?.color} onPress={() => { setOpen(null); setSheet('category'); }} />
-          {divider}
+          {!(friendPaid && v.type === 'expense') && divider}
         </>}
-        <FormRow label={transfer ? 'From' : v.type === 'income' ? 'Received in' : 'Paid from'} value={from?.name} placeholder="Choose" icon={fromStyle?.icon} color={fromStyle?.color} onPress={() => { setOpen(null); setSheet('account'); }} />
+        {!(friendPaid && v.type === 'expense') && <FormRow label={transfer ? 'From' : v.type === 'income' ? 'Received in' : 'Paid from'} value={from?.name} placeholder="Choose" icon={fromStyle?.icon} color={fromStyle?.color} onPress={() => { setOpen(null); setSheet('account'); }} />}
         {transfer && <>{divider}<FormRow label="To" value={to?.name} placeholder="Choose" icon={toStyle?.icon} color={toStyle?.color} onPress={() => { setOpen(null); setSheet('to'); }} /></>}
       </Card>
 
@@ -136,33 +141,8 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, initialSpli
       </Card>
       {err(errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
-      {v.type === 'expense' && (
-        <Card style={{ paddingVertical: 12, paddingHorizontal: 16, gap: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flex: 1 }}>
-              <Txt v="semi">Split with friends</Txt>
-              <Txt v="caption" color="muted">{split.length ? `Your share ${inr(Math.max(0, (Number(v.amount) || 0) - split.reduce((s, x) => s + (x.amount || 0), 0)))}` : 'Paid for others too? Track who owes you.'}</Txt>
-            </View>
-            {!split.length && <Pressable onPress={() => setSplit([{ name: '', amount: 0, settled: false }])} accessibilityRole="button" accessibilityLabel="Add friend" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add</Txt></Pressable>}
-          </View>
-          {split.map((x, i) => (
-            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, opacity: x.settled ? 0.6 : 1 }}>
-              <TextInput value={x.name} onChangeText={n => setSplit(split.map((y, j) => (j === i ? { ...y, name: n } : y)))} placeholder="Friend's name" placeholderTextColor={t.muted} accessibilityLabel="Friend name" style={[input, { flex: 1, minWidth: 0, borderBottomWidth: 1, borderBottomColor: t.line }]} />
-              <Txt v="caption" color="muted">₹</Txt>
-              <TextInput value={x.amount ? String(x.amount) : ''} onChangeText={a => setSplit(split.map((y, j) => (j === i ? { ...y, amount: Number(a.replace(/[^0-9.]/g, '')) || 0 } : y)))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel="Friend share" style={[input, { width: 84, minWidth: 0, textAlign: 'right', borderBottomWidth: 1, borderBottomColor: t.line }]} />
-              <Pressable onPress={() => setSplit(split.filter((_, j) => j !== i))} accessibilityRole="button" accessibilityLabel="Remove friend" hitSlop={8}><Icon name="x" size={18} color={t.muted} /></Pressable>
-            </View>
-          ))}
-          {split.length > 0 && (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-              <Pressable onPress={() => { const n = split.length + 1, each = Math.floor(((Number(v.amount) || 0) / n) * 100) / 100; setSplit(split.map(y => ({ ...y, amount: each }))); }} accessibilityRole="button" accessibilityLabel="Split equally" style={{ borderWidth: 1, borderColor: t.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}><Txt v="label" color="accent">Split equally</Txt></Pressable>
-              <Pressable onPress={() => setSplit([...split, { name: '', amount: 0, settled: false }])} accessibilityRole="button" accessibilityLabel="Add another friend" style={{ borderWidth: 1, borderColor: t.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}><Txt v="label" color="accent">+ Friend</Txt></Pressable>
-              {known.map(n => <Pressable key={n} onPress={() => setSplit([...split.filter(y => y.name || y.amount), { name: n, amount: 0, settled: false }])} accessibilityRole="button" style={{ backgroundColor: t.accentSoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}><Txt v="label" color="accent">{n}</Txt></Pressable>)}
-            </View>
-          )}
-          {err(splitErr)}
-        </Card>
-      )}
+      {v.type === 'expense' && !edit && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
+      {edit && shared?.myShare !== undefined && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>Shared expense: it counts {inr(shared.myShare)} in your reports. To change the split, delete this and add it again.</Txt>}
 
       <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
         <Controller control={control} name="title" render={({ field }) => (

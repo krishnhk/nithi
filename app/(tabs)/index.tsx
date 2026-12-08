@@ -11,16 +11,20 @@ import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Button } from '../../src/ui/Button';
+import { ledgerTotals, oldestOwedDays, personBalance } from '../../src/domain/people';
+import { inr } from '../../src/ui/format';
 import { useRouter } from 'expo-router';
 
 export default function Home() {
   const t = useTheme(); const router = useRouter();
-  const { txns, categories, accounts } = useStore(); const month = monthOf(TODAY); // Home always shows the current month; history lives in Insights
+  const { txns, categories, accounts, ledger, people } = useStore(); const month = monthOf(TODAY); // Home always shows the current month; history lives in Insights
   const [a, z] = monthBounds(month);
   const list = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
   const T = totals(list);
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
+  const owedAll = ledgerTotals(ledger, people).owed;
+  const nudge = people.map(p => ({ p, bal: personBalance(ledger, p.id), days: oldestOwedDays(ledger, p.id, TODAY) })).filter(x => x.bal > 0 && x.days >= 14).sort((a, b) => b.days - a.days)[0];
 
   const d = new Date(TODAY + 'T00:00:00');
   const dateChip = `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]}, ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
@@ -49,7 +53,7 @@ export default function Home() {
     <Screen header={header}>
       <Card hero style={{ alignItems: 'center', gap: 10, paddingVertical: 20 }}>
         <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>Total available balance</Txt>
-          <Amt value={totalBalance(accounts, txns)} v="display" color="heroFg" style={{ fontSize: 46, lineHeight: 54 }} />
+          <Amt value={totalBalance(accounts, txns, ledger)} v="display" color="heroFg" style={{ fontSize: 46, lineHeight: 54 }} />
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.heroSoft, paddingLeft: 14, paddingRight: 5, paddingVertical: 5, borderRadius: 999 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
@@ -61,7 +65,15 @@ export default function Home() {
             <Txt v="semi" style={{ fontSize: 12.5, color: t.dark ? t.onAccent : '#FFFFFF' }}>{T.rate}%</Txt>
           </View>
         </View>
+        {owedAll > 0 && <Txt v="caption" color="heroFg" style={{ opacity: 0.6, fontSize: 12 }}>Owed to you {inr(owedAll)}, not counted here</Txt>}
       </Card>
+
+      {nudge && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.warnSoft, borderRadius: t.r, paddingVertical: 12, paddingHorizontal: 16 }}>
+          <Txt v="caption" style={{ flex: 1, fontSize: 13.5, lineHeight: 19, color: t.warn }}>{nudge.p.name} has owed you {inr(nudge.bal)} for {nudge.days} days</Txt>
+          <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: nudge.p.id, remind: '1' } })} accessibilityRole="button" accessibilityLabel={`Remind ${nudge.p.name}`} hitSlop={8}><Txt v="semi" color="warn">Remind</Txt></Pressable>
+        </View>
+      )}
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 4 }}>
         <Txt v="h">This month</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>
