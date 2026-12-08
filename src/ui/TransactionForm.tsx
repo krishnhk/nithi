@@ -128,7 +128,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
       {!shared?.loanWith && <Controller control={control} name="type" render={({ field }) => (
         <Segmented options={TABS} value={field.value} onChange={k => { field.onChange(k); set('categoryId', ''); setOpen(null); setLoan(emptyLoan); }} />
       )} />}
-      <Controller control={control} name="amount" render={({ field }) => <AmountInput label="Amount" value={field.value} onChange={field.onChange} error={errors.amount?.message} />} />
+      <Controller control={control} name="amount" render={({ field }) => <AmountInput hero label="Amount" value={field.value} onChange={field.onChange} error={errors.amount?.message} />} />
 
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         {!transfer && !shared?.loanWith && <>
