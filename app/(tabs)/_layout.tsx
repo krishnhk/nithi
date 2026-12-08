@@ -13,7 +13,7 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: t.text, tabBarInactiveTintColor: t.muted,
-        tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderTopColor: t.line, height: 70, paddingTop: 8, paddingBottom: 8, elevation: 0 },
+        tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderTopColor: t.line, height: 70 + insets.bottom, paddingTop: 8, paddingBottom: 8 + insets.bottom, elevation: 0 },
         tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 11, marginTop: 2 }, tabBarItemStyle: { gap: 0 } }}>
         {TABS.map(([name, title, icon]) => (
           <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ focused }) => <View style={{ width: 54, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.accentSoft : 'transparent' }}><Icon name={icon} size={20} color={focused ? t.accent : t.muted} /></View> }} />
