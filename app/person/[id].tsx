@@ -103,7 +103,7 @@ export default function Person() {
         )}
       </Screen>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.line }}>
-        {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => setDlg('remind')} /></View>}<View style={{ flex: 1 }}><Button label="Settle up" onPress={openSettle} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>YouYou're all settled withapos;re all settled with {person.name}.</Txt>}
+        {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => setDlg('remind')} /></View>}<View style={{ flex: 1 }}><Button label="Settle up" onPress={openSettle} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>You&apos;re all settled with {person.name}.</Txt>}
       </View>
 
       <Popup visible={dlg === 'settle'} onClose={() => setDlg(null)} title="Settle up">
