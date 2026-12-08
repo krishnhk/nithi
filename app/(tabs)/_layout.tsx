@@ -23,6 +23,9 @@ export default function TabsLayout() {
     <View style={{ flex: 1 }}>
       <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.muted,
         tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.line, borderTopColor: t.line, borderRadius: 24, height: BAR_H, marginHorizontal: 10, marginBottom: BAR_GAP + insets.bottom, paddingTop: 9, paddingBottom: 9, elevation: 10, shadowColor: '#000', shadowOpacity: t.dark ? 0.4 : 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
+        tabBarButton: ({ children, style, onPress, onLongPress, accessibilityState, accessibilityLabel, testID }) => (
+          <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel} testID={testID} android_ripple={{ color: 'transparent' }} style={style}>{children}</Pressable>
+        ),
         tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 10, marginTop: 2 }, tabBarItemStyle: { gap: 0, paddingHorizontal: 0 } }}>
         {TABS.map(([name, title, icon]) => (
           <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ focused }) => <View style={{ width: 54, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.accentSoft : 'transparent' }}><Icon name={icon} size={20} color={focused ? t.accent : t.muted} /></View> }} />
