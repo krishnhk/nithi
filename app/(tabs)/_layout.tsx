@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../../src/ui/Icon';
 import { useTheme } from '../../src/theme/tokens';
 
-const TABS: [string, string, IconName][] = [['index', 'Home', 'home'], ['transactions', 'Transactions', 'list'], ['insights', 'Insights', 'bar-chart-2'], ['accounts', 'Accounts', 'credit-card'], ['settings', 'Settings', 'settings']];
+const TABS: [string, string, IconName][] = [['index', 'Home', 'home'], ['transactions', 'Transaction', 'list'], ['insights', 'Insights', 'bar-chart-2'], ['accounts', 'Accounts', 'credit-card'], ['settings', 'Settings', 'settings']];
 
 export default function TabsLayout() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets();
@@ -14,7 +14,7 @@ export default function TabsLayout() {
     <View style={{ flex: 1 }}>
       <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: t.text, tabBarInactiveTintColor: t.muted,
         tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderTopColor: t.line, height: 70 + insets.bottom, paddingTop: 8, paddingBottom: 8 + insets.bottom, elevation: 0 },
-        tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 11, marginTop: 2 }, tabBarItemStyle: { gap: 0 } }}>
+        tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 10.5, marginTop: 2 }, tabBarItemStyle: { gap: 0, paddingHorizontal: 0 } }}>
         {TABS.map(([name, title, icon]) => (
           <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ focused }) => <View style={{ width: 54, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.accentSoft : 'transparent' }}><Icon name={icon} size={20} color={focused ? t.accent : t.muted} /></View> }} />
         ))}

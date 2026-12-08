@@ -36,7 +36,7 @@ export default function Home() {
         <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>Total available balance</Txt>
           <Amt value={totalBalance(accounts, txns)} v="display" color="heroFg" style={{ fontSize: 46, lineHeight: 54 }} />
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(0,0,0,0.3)', paddingLeft: 14, paddingRight: 5, paddingVertical: 5, borderRadius: 999 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.heroSoft, paddingLeft: 14, paddingRight: 5, paddingVertical: 5, borderRadius: 999 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
             <Amt value={Math.abs(T.savings)} v="display" color={saved ? 'income' : 'danger'} style={{ fontSize: 15 }} />
             <Txt v="caption" color="heroFg" style={{ fontSize: 12.5, opacity: 0.7 }}>{saved ? 'saved' : 'overspent'} this month</Txt>

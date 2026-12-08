@@ -49,10 +49,10 @@ export default function Insights() {
               <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 36, letterSpacing: -1.3 }} />
               <Txt v="caption" color="heroFg" style={{ opacity: 0.7 }}>{T.income > 0 ? `${T.rate}% of income saved` : 'No income recorded'}</Txt>
             </View>
-            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 14 }}>
+            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.heroLine, paddingTop: 14 }}>
               {([['income', 'Income', T.income, 'income'], ['expense', 'Expenses', -T.expense, 'expense']] as const).map(([k, label, val, col], i) => (
                 <Pressable key={k} onPress={() => setOnly(k)} accessibilityRole="button" accessibilityState={{ selected: only === k }} accessibilityLabel={`Show ${label.toLowerCase()} only`}
-                  style={{ flex: 1, gap: 4, paddingLeft: i ? 16 : 0, borderLeftWidth: i ? 1 : 0, borderLeftColor: 'rgba(255,255,255,0.14)', opacity: only !== k ? 0.45 : 1 }}>
+                  style={{ flex: 1, gap: 4, paddingLeft: i ? 16 : 0, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.heroLine, opacity: only !== k ? 0.45 : 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     <Txt v="label" color="heroFg" style={{ opacity: 0.7 }}>{label}</Txt>
                     <View style={{ height: 3, width: 14, borderRadius: 2, backgroundColor: only === k ? t.accent : 'transparent' }} />
