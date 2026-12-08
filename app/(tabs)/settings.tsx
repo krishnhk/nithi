@@ -17,6 +17,8 @@ import { TimePanel } from '../../src/ui/TimePanel';
 import { fmtTime } from '../../src/domain/dates';
 import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../../src/lib/dataIO';
 import { SEED_ACCOUNTS, SEED_CATEGORIES, SEED_GOALS, SEED_TXNS } from '../../src/data/seed';
+import { owedByFriend } from '../../src/domain/calc';
+import { inr } from '../../src/ui/format';
 import { cancelDaily, scheduledTime, scheduleDaily } from '../../src/lib/reminder';
 
 /** One row: icon tile, title, value on the right, chevron. */
@@ -65,6 +67,7 @@ export default function Settings() {
   const doRestore = () => run(async () => { if (pending) { restore(pending); setPending(null); setNotice({ title: 'Data imported', body: 'Your accounts, categories and transactions were replaced with the imported file.' }); } });
   const chooseFile = () => run(async () => { const d = await pickBackup(); if (d) { setPending(d); setDlg('restore'); } });
   const loadDemo = () => { setPending({ accounts: SEED_ACCOUNTS, categories: SEED_CATEGORIES, txns: SEED_TXNS, goals: SEED_GOALS, settings: { ...settings, defaultAccountId: SEED_ACCOUNTS[0].id } }); setDlg('restore'); };
+  const owed = owedByFriend(txns).reduce((s, x) => s + x.owed, 0);
   const def = accounts.find(a => a.id === settings.defaultAccountId);
   return (
     <Screen rule header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
@@ -77,6 +80,7 @@ export default function Settings() {
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         <Row icon="credit-card" title="Default account" value={def?.name} onPress={() => setPick(true)} />
         <Row icon="bell" title="Daily reminder" value={settings.reminderOn ? fmtTime(settings.reminderTime) : 'Off'} onPress={openReminder} />
+        <Row icon="users" title="Friends & splits" value={owed ? `${inr(owed)} owed` : undefined} onPress={() => router.push('/friends')} />
         <Row icon="tag" title="Categories" onPress={() => router.push({ pathname: '/category/manage', params: { kind: 'expense' } })} last />
       </Card>
 

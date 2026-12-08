@@ -26,6 +26,8 @@ interface State {
   addTxn: (t: Omit<Txn, "id">) => string;
   updateTxn: (id: string, t: Omit<Txn, "id">) => void;
   deleteTxn: (id: string) => void;
+  /** Mark everything a friend owes as paid back. */
+  settleFriend: (name: string) => void;
   updateAccount: (id: string, patch: Partial<Omit<Account, "id" | "archived">>) => void;
 }
 /** The app starts empty (only the default categories). Everything is saved on the device and reloaded on launch. */
@@ -52,6 +54,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   }),
   addTxn: t => { const id = "t-" + Math.random().toString(36).slice(2, 8); set(s => ({ txns: [...s.txns, { ...t, id }] })); return id; },
   updateTxn: (id, t) => set(s => ({ txns: s.txns.map(x => (x.id === id ? { ...t, id } : x)) })),
+  settleFriend: name => set(s => ({ txns: s.txns.map(t => t.split?.some(x => x.name === name && !x.settled) ? { ...t, split: t.split.map(x => (x.name === name ? { ...x, settled: true } : x)) } : t) })),
   deleteTxn: id => set(s => ({ txns: s.txns.filter(x => x.id !== id) })),
   updateAccount: (id, patch) => set(s => ({ accounts: s.accounts.map(a => (a.id === id ? { ...a, ...patch } : a)) })),
   addAccount: a => {

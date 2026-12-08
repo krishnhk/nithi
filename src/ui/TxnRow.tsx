@@ -16,13 +16,14 @@ export function TxnRow({ tx, last, from, meta: mode = 'category-date' }: { tx: T
   const color = transfer ? t.accent : (c?.color ?? t.muted);
   const acct = accounts.find(a => a.id === tx.accountId)?.name;
   const meta = transfer ? `${accounts.find(a => a.id === tx.accountId)?.name} → ${accounts.find(a => a.id === tx.toAccountId)?.name}` : mode === 'account-date' ? `${acct} · ${fdate(tx.date)}` : mode === 'category-account' ? `${label} · ${acct}` : `${label} · ${fdate(tx.date)}`;
+  const meta2 = tx.split?.length ? `${meta} · Split with ${tx.split.length}` : meta;
   const incoming = transfer && from ? tx.toAccountId === from : tx.type === 'income';
   const outgoing = tx.type === 'expense' || (transfer && from === tx.accountId);
   return (
     <Pressable onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} accessibilityRole='button' accessibilityLabel={tx.title}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
       <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={(transfer ? 'repeat' : c?.icon ?? 'tag') as never} size={18} color={color} /></View>
-      <View style={{ flex: 1, gap: 2 }}><Txt v="h" numberOfLines={1}>{tx.title}</Txt><Txt v="caption" color="muted" numberOfLines={1}>{meta}</Txt></View>
+      <View style={{ flex: 1, gap: 2 }}><Txt v="h" numberOfLines={1}>{tx.title}</Txt><Txt v="caption" color="muted" numberOfLines={1}>{meta2}</Txt></View>
       <Amt value={outgoing ? -tx.amount : tx.amount} sign={outgoing || incoming || tx.type === 'income'} v="h" color={outgoing ? 'expense' : incoming ? 'income' : 'text'} />
     </Pressable>
   );

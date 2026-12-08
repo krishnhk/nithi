@@ -8,7 +8,8 @@ import { useTheme } from '../theme/tokens';
 import { TODAY } from '../domain/clock';
 import { accountStyle } from '../domain/accounts';
 import { fdate, fmtTime, nowHHmm } from '../domain/dates';
-import type { Txn, TxnType } from '../domain/types';
+import { owedByFriend } from '../domain/calc';
+import type { Share, Txn, TxnType } from '../domain/types';
 import { zodResolver } from '../lib/zodResolver';
 import { rootOf } from '../domain/categories';
 import { FormScreen } from './FormScreen';
@@ -23,6 +24,7 @@ import { TimePanel } from './TimePanel';
 import { AccountSheet, CategorySheet } from './Pickers';
 import { Popup } from './Popup';
 import { Segmented } from './Segmented';
+import { inr } from './format';
 import { noOutline } from './TextField';
 
 const schema = z.object({
@@ -64,9 +66,11 @@ function PickCell({ label, value, active, onPress }: { label: string; value: str
 }
 
 /** Shared by New transaction and Edit transaction. */
-export function TransactionForm({ mode, initial, onSubmit, onDelete }: { mode: 'new' | 'edit'; initial: Values; onSubmit: (t: Omit<Txn, 'id'>) => void; onDelete?: () => void }) {
+export function TransactionForm({ mode, initial, onSubmit, onDelete, initialSplit }: { mode: 'new' | 'edit'; initial: Values; initialSplit?: Share[]; onSubmit: (t: Omit<Txn, 'id'>) => void; onDelete?: () => void }) {
   const t = useTheme(); const router = useRouter(); const edit = mode === 'edit';
-  const { accounts, categories, lastAddedCategory, clearLastAddedCategory } = useStore();
+  const { accounts, categories, txns, lastAddedCategory, clearLastAddedCategory } = useStore();
+  const [split, setSplit] = useState<Share[]>(initialSplit ?? []); const [splitErr, setSplitErr] = useState('');
+  const known = owedByFriend(txns).map(x => x.name).filter(n => !split.some(s => s.name === n)).slice(0, 6);
   const { control, handleSubmit, watch, setValue, formState: { errors, isSubmitted, isDirty } } = useForm<Values>({ resolver: zodResolver<Values>(schema), defaultValues: initial });
   // After a failed submit, re-validate on every change so stale messages clear as soon as they are fixed.
   const set = (name: keyof Values, value: string) => setValue(name, value as never, { shouldValidate: isSubmitted, shouldDirty: true });
@@ -79,7 +83,12 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete }: { mode: '
   const err = (m?: string) => (m ? <Txt v="caption" color="danger" style={{ paddingHorizontal: 4 }}>{m}</Txt> : null);
 
   const submit = handleSubmit(f => {
+    const shares = f.type === 'expense' ? split.map(x => ({ ...x, name: x.name.trim() })).filter(x => x.name || x.amount) : [];
+    if (shares.some(x => !x.name || !(x.amount > 0))) { setSplitErr('Give every friend a name and an amount.'); return; }
+    if (shares.reduce((s, x) => s + x.amount, 0) > Number(f.amount)) { setSplitErr('Friends\' shares can\'t add up to more than the amount.'); return; }
+    setSplitErr('');
     onSubmit({
+      ...(shares.length ? { split: shares } : {}),
       type: f.type, amount: Number(f.amount), date: f.date, time: f.time, accountId: f.accountId,
       toAccountId: f.type === 'transfer' ? f.toAccountId : null, categoryId: f.type === 'transfer' ? null : f.categoryId,
       title: f.title.trim() || (f.type === 'transfer' ? `${from?.name} → ${to?.name}` : cat?.name ?? ''), note: f.note.trim(),
@@ -126,6 +135,34 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete }: { mode: '
         {!DATE_TIME_AS_POPUP && open === 'time' && <>{divider}<TimePanel value={v.time} onChange={tm => set('time', tm)} /></>}
       </Card>
       {err(errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
+
+      {v.type === 'expense' && (
+        <Card style={{ paddingVertical: 12, paddingHorizontal: 16, gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <Txt v="semi">Split with friends</Txt>
+              <Txt v="caption" color="muted">{split.length ? `Your share ${inr(Math.max(0, (Number(v.amount) || 0) - split.reduce((s, x) => s + (x.amount || 0), 0)))}` : 'Paid for others too? Track who owes you.'}</Txt>
+            </View>
+            {!split.length && <Pressable onPress={() => setSplit([{ name: '', amount: 0, settled: false }])} accessibilityRole="button" accessibilityLabel="Add friend" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add</Txt></Pressable>}
+          </View>
+          {split.map((x, i) => (
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, opacity: x.settled ? 0.6 : 1 }}>
+              <TextInput value={x.name} onChangeText={n => setSplit(split.map((y, j) => (j === i ? { ...y, name: n } : y)))} placeholder="Friend's name" placeholderTextColor={t.muted} accessibilityLabel="Friend name" style={[input, { flex: 1, minWidth: 0, borderBottomWidth: 1, borderBottomColor: t.line }]} />
+              <Txt v="caption" color="muted">₹</Txt>
+              <TextInput value={x.amount ? String(x.amount) : ''} onChangeText={a => setSplit(split.map((y, j) => (j === i ? { ...y, amount: Number(a.replace(/[^0-9.]/g, '')) || 0 } : y)))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel="Friend share" style={[input, { width: 84, minWidth: 0, textAlign: 'right', borderBottomWidth: 1, borderBottomColor: t.line }]} />
+              <Pressable onPress={() => setSplit(split.filter((_, j) => j !== i))} accessibilityRole="button" accessibilityLabel="Remove friend" hitSlop={8}><Icon name="x" size={18} color={t.muted} /></Pressable>
+            </View>
+          ))}
+          {split.length > 0 && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <Pressable onPress={() => { const n = split.length + 1, each = Math.floor(((Number(v.amount) || 0) / n) * 100) / 100; setSplit(split.map(y => ({ ...y, amount: each }))); }} accessibilityRole="button" accessibilityLabel="Split equally" style={{ borderWidth: 1, borderColor: t.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}><Txt v="label" color="accent">Split equally</Txt></Pressable>
+              <Pressable onPress={() => setSplit([...split, { name: '', amount: 0, settled: false }])} accessibilityRole="button" accessibilityLabel="Add another friend" style={{ borderWidth: 1, borderColor: t.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}><Txt v="label" color="accent">+ Friend</Txt></Pressable>
+              {known.map(n => <Pressable key={n} onPress={() => setSplit([...split.filter(y => y.name || y.amount), { name: n, amount: 0, settled: false }])} accessibilityRole="button" style={{ backgroundColor: t.accentSoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}><Txt v="label" color="accent">{n}</Txt></Pressable>)}
+            </View>
+          )}
+          {err(splitErr)}
+        </Card>
+      )}
 
       <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
         <Controller control={control} name="title" render={({ field }) => (
