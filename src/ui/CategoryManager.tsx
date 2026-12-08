@@ -51,6 +51,8 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
   const others = drag && d ? d.list.filter(i => i !== d.id).map(i => geo(i, d)).filter((o): o is Geo => !!o) : [];
   const lineY = drag && others.length ? (drag.drop === 0 ? others[0].y : others[drag.drop - 1].y + others[drag.drop - 1].h) : null;
 
+  /** Built-in main categories (and Lent / Borrowed) can't be edited or removed. Subcategories and your own categories can. */
+  const locked = (c: (typeof categories)[number]) => !!c.loan || (!c.parentId && !c.custom);
   const row = (c: (typeof categories)[number], indent?: boolean, last?: boolean) => (
     <Pressable key={c.id} onLongPress={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} delayLongPress={280} accessibilityHint="Hold and drag to reorder"
       style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingLeft: 6, paddingRight: 4, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
@@ -59,8 +61,8 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
         ? <View style={{ width: 38, alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} /></View>
         : <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon as never} size={18} color={c.color} /></View>}
       <Txt v={indent ? 'body' : 'h'} style={{ flex: 1 }} numberOfLines={1}>{c.name}</Txt>
-      {!c.loan && <Pressable onPress={() => onEdit(c.id)} hitSlop={6} accessibilityLabel={`Edit ${c.name}`} style={{ padding: 8 }}><Icon name="edit-2" size={17} color={t.muted} /></Pressable>}
-      {!c.loan && <Pressable onPress={() => onRemove(c.id)} hitSlop={6} accessibilityLabel={`Remove ${c.name}`} style={{ padding: 8 }}><Icon name="trash-2" size={17} color={t.danger} /></Pressable>}
+      {!locked(c) && <Pressable onPress={() => onEdit(c.id)} hitSlop={6} accessibilityLabel={`Edit ${c.name}`} style={{ padding: 8 }}><Icon name="edit-2" size={17} color={t.muted} /></Pressable>}
+      {!locked(c) && <Pressable onPress={() => onRemove(c.id)} hitSlop={6} accessibilityLabel={`Remove ${c.name}`} style={{ padding: 8 }}><Icon name="trash-2" size={17} color={t.danger} /></Pressable>}
     </Pressable>
   );
   return (
