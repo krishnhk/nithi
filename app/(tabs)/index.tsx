@@ -6,7 +6,7 @@ import { TODAY } from '../../src/domain/clock';
 import { monthBounds, mLabel, monthOf } from '../../src/domain/dates';
 import { byCategory, totalBalance, totals, txnsIn } from '../../src/domain/calc';
 import { Screen } from '../../src/ui/Screen';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
@@ -23,6 +23,9 @@ export default function Home() {
   const T = totals(list);
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
+  const R = 52, SW = 16, CIRC = 2 * Math.PI * (R - SW / 2); // donut: outer radius, ring width, ring length
+  const top = cats.slice(0, 4), rest = cats.slice(4).reduce((n, c) => n + c.value, 0);
+  const slices = rest > 0 ? [...top, { id: '_other', name: 'Other', color: t.muted, value: rest }] : top;
   const owedAll = ledgerTotals(ledger, people).owed;
 
   const d = new Date(TODAY + 'T00:00:00');
@@ -93,17 +96,29 @@ export default function Home() {
         <Txt v="h">Spending mix</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>
       </View>
       {cats.length ? (
-        <View style={{ gap: 14, paddingHorizontal: 2 }}>
-          {cats.slice(0, 5).map(c => (
-            <View key={c.id} style={{ gap: 6 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                <Txt v="semi" style={{ flex: 1, fontSize: 14.5 }} numberOfLines={1}>{c.name}</Txt>
-                <Txt v="caption" color="muted">{Math.round((c.value / T.expense) * 100)}%</Txt>
-                <Amt value={c.value} v="semi" style={{ fontSize: 14.5, minWidth: 72, textAlign: 'right' }} />
-              </View>
-              <View style={{ height: 6, borderRadius: 3, backgroundColor: t.surface2, overflow: 'hidden' }}><View style={{ width: `${Math.max(3, (c.value / cats[0].value) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: c.color }} /></View>
+        <View style={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 4 }}>
+            <View style={{ width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' }}>
+              <Svg width={R * 2} height={R * 2} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+                <G>
+                  {slices.map((c, i) => { const len = (c.value / T.expense) * CIRC, off = slices.slice(0, i).reduce((n, x) => n + (x.value / T.expense) * CIRC, 0); return <Circle key={c.id} cx={R} cy={R} r={R - SW / 2} stroke={c.color} strokeWidth={SW} fill="none" strokeDasharray={`${Math.max(len - 2, 0.5)} ${CIRC}`} strokeDashoffset={-off} />; })}
+                </G>
+              </Svg>
+              <Txt v="caption" color="muted" style={{ fontSize: 11 }}>Spent</Txt>
+              <Amt value={T.expense} v="semi" style={{ fontSize: 15 }} />
             </View>
-          ))}
+            <View style={{ flex: 1, gap: 9 }}>
+              {slices.map(c => (
+                <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.color }} />
+                  <Txt v="semi" style={{ flex: 1, fontSize: 13.5 }} numberOfLines={1}>{c.name}</Txt>
+                  <Txt v="caption" color="muted">{Math.round((c.value / T.expense) * 100)}%</Txt>
+                  <Amt value={c.value} v="semi" style={{ fontSize: 13.5, minWidth: 64, textAlign: 'right' }} />
+                </View>
+              ))}
+            </View>
+          </View>
+          <Pressable onPress={() => router.push('/insights')} accessibilityRole="button" accessibilityLabel="See all categories" style={({ pressed }) => ({ alignItems: 'center', paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}><Txt v="semi" color="accent" style={{ fontSize: 13 }}>See all categories ›</Txt></Pressable>
         </View>
       ) : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>No expenses in {mLabel(month)}.</Txt>}
 
