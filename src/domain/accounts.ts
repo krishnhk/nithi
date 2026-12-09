@@ -5,7 +5,7 @@ export type AccountType = (typeof ACC_TYPES)[number];
 const STYLE: Record<AccountType, { icon: string; color: string }> = {
   'Savings account': { icon: 'mc:bank', color: '#2B6CB0' },
   'Current account': { icon: 'briefcase', color: '#1B7F47' },
-  Cash: { icon: 'dollar-sign', color: '#D08A2E' },
+  Cash: { icon: 'mc:currency-inr', color: '#D08A2E' },
   'Digital wallet': { icon: 'smartphone', color: '#9B5DB0' },
   Other: { icon: 'mc:wallet-outline', color: '#5B6770' },
 };

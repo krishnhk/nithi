@@ -39,17 +39,18 @@ const schema = z.object({
   title: z.string(),
   note: z.string(),
   loan: z.string().optional(),
+  fixed: z.boolean().optional(),
   person: z.string().optional(),
 }).superRefine((v, ctx) => {
   if (v.loan && !v.person) ctx.addIssue({ code: 'custom', path: ['person'], message: 'Choose who.' });
-  if (v.type !== 'transfer' && !v.loan && !v.categoryId) ctx.addIssue({ code: 'custom', path: ['categoryId'], message: 'Choose a category.' });
+  if (v.type !== 'transfer' && !v.loan && !v.fixed && !v.categoryId) ctx.addIssue({ code: 'custom', path: ['categoryId'], message: 'Choose a category.' });
   if (v.type === 'transfer') {
     if (!v.toAccountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'Choose the destination account.' });
     else if (v.toAccountId === v.accountId) ctx.addIssue({ code: 'custom', path: ['toAccountId'], message: 'Source and destination must be different accounts.' });
   }
 });
 export type TransactionFormValues = Values;
-type Values = { type: TxnType; amount: string; categoryId: string; accountId: string; toAccountId: string; date: string; time: string; title: string; note: string; loan?: '' | 'lent' | 'borrowed'; person?: string };
+type Values = { type: TxnType; amount: string; categoryId: string; accountId: string; toAccountId: string; date: string; time: string; title: string; note: string; loan?: '' | 'lent' | 'borrowed'; person?: string; /** Editing a loan or repayment: no category and no type switch. */ fixed?: boolean };
 type Kind = TxnType | 'lent' | 'borrowed';
 const TABS: { key: Kind; label: string }[] = [{ key: 'expense', label: 'Expense' }, { key: 'income', label: 'Income' }, { key: 'transfer', label: 'Transfer' }, { key: 'lent', label: 'Lent' }, { key: 'borrowed', label: 'Borrowed' }];
 type Open = 'date' | 'time' | null;
@@ -119,7 +120,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastAddedCategory]);
   // If the selected category is removed in the Manage screen, clear the selection.
-  useEffect(() => { if (v.categoryId && !categories.some(c => c.id === v.categoryId)) set('categoryId', ''); // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (v.categoryId && !v.fixed && !categories.some(c => c.id === v.categoryId)) set('categoryId', ''); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories]);
   const input = { fontFamily: t.font.medium, fontSize: 16, color: t.text, paddingVertical: 8, paddingHorizontal: 0, ...noOutline } as const;
   const divider = <View style={{ height: 1, backgroundColor: t.line }} />;
