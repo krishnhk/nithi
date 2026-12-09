@@ -86,13 +86,6 @@ export default function AccountDetail() {
           <View style={{ height: 1, backgroundColor: t.line }} />
           {sumRow('Balance', bal, true, true)}
         </Card>
-        {empty && (
-          <View style={{ alignItems: 'center', gap: 8, paddingTop: 36, paddingHorizontal: 12 }}>
-            <View style={{ width: 64, height: 64, borderRadius: 22, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="list" size={26} color={t.muted} /></View>
-            <Txt v="title" style={{ fontSize: 19 }}>No activity yet</Txt>
-            <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Add what you spend or receive in {a.name} and it will show up here.</Txt>
-          </View>
-        )}
       </>
     </Screen>
   );
