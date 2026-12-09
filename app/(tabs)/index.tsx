@@ -23,7 +23,7 @@ export default function Home() {
   const T = totals(list);
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
-  const R = 46, SW = 14, CIRC = 2 * Math.PI * (R - SW / 2); // donut: outer radius, ring width, ring length
+  const R = 54, SW = 15, CIRC = 2 * Math.PI * (R - SW / 2); // donut: outer radius, ring width, ring length
   const top = cats.slice(0, 4), rest = cats.slice(4).reduce((n, c) => n + c.value, 0);
   const slices = rest > 0 ? [...top, { id: '_other', name: 'Other', color: t.muted, value: rest }] : top;
   const owedAll = ledgerTotals(ledger, people).owed;
@@ -107,13 +107,15 @@ export default function Home() {
               <Txt v="caption" color="muted" style={{ fontSize: 10.5 }}>Spent</Txt>
               <Amt value={T.expense} v="semi" style={{ fontSize: 13 }} />
             </View>
-            <View style={{ flex: 1, gap: 10, justifyContent: 'center' }}>
+            <View style={{ flex: 1, gap: 9, justifyContent: 'center' }}>
               {slices.map(c => (
-                <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} />
-                  <Txt v="semi" style={{ flex: 1, fontSize: 13 }} numberOfLines={1}>{c.name}</Txt>
-                  <Txt v="caption" color="muted" style={{ width: 30, textAlign: 'right' }}>{Math.round((c.value / T.expense) * 100)}%</Txt>
-                  <Amt value={c.value} v="semi" style={{ fontSize: 13, width: 58, textAlign: 'right' }} />
+                <View key={c.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                  <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color, marginTop: 6 }} />
+                  <View style={{ flex: 1 }}>
+                    <Txt v="semi" style={{ fontSize: 13.5 }} numberOfLines={1}>{c.name}</Txt>
+                    <Txt v="caption" color="muted" style={{ fontSize: 11 }}>{Math.round((c.value / T.expense) * 100)}%</Txt>
+                  </View>
+                  <Amt value={c.value} v="semi" style={{ fontSize: 13.5, textAlign: 'right', marginTop: 1 }} />
                 </View>
               ))}
             </View>
