@@ -6,7 +6,7 @@ import { TODAY } from '../../src/domain/clock';
 import { monthBounds, mLabel, monthOf } from '../../src/domain/dates';
 import { byCategory, totalBalance, totals, txnsIn } from '../../src/domain/calc';
 import { Screen } from '../../src/ui/Screen';
-import Svg, { Circle, Defs, G, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
@@ -23,7 +23,7 @@ export default function Home() {
   const T = totals(list);
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
-  const R = 54, SW = 15, CIRC = 2 * Math.PI * (R - SW / 2); // donut: outer radius, ring width, ring length
+  const HW = 220, HS = 18, HR = HW / 2 - HS / 2 - 1; // half ring: width, ring width, radius
   const top = cats.slice(0, 4), rest = cats.slice(4).reduce((n, c) => n + c.value, 0);
   const slices = rest > 0 ? [...top, { id: '_other', name: 'Other', color: t.muted, value: rest }] : top;
   const owedAll = ledgerTotals(ledger, people).owed;
@@ -97,28 +97,26 @@ export default function Home() {
       </View>
       {cats.length ? (
         <View style={{ gap: 6 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 }}>
-            <View style={{ width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' }}>
-              <Svg width={R * 2} height={R * 2} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-                <G>
-                  {slices.map((c, i) => { const len = (c.value / T.expense) * CIRC, off = slices.slice(0, i).reduce((n, x) => n + (x.value / T.expense) * CIRC, 0); return <Circle key={c.id} cx={R} cy={R} r={R - SW / 2} stroke={c.color} strokeWidth={SW} fill="none" strokeDasharray={`${Math.max(len - 2, 0.5)} ${CIRC}`} strokeDashoffset={-off} />; })}
-                </G>
-              </Svg>
-              <Txt v="caption" color="muted" style={{ fontSize: 10.5 }}>Spent</Txt>
-              <Amt value={T.expense} v="semi" style={{ fontSize: 13 }} />
-            </View>
-            <View style={{ flex: 1, gap: 9, justifyContent: 'center' }}>
-              {slices.map(c => (
-                <View key={c.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-                  <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color, marginTop: 6 }} />
-                  <View style={{ flex: 1 }}>
-                    <Txt v="semi" style={{ fontSize: 13.5 }} numberOfLines={1}>{c.name}</Txt>
-                    <Txt v="caption" color="muted" style={{ fontSize: 11 }}>{Math.round((c.value / T.expense) * 100)}%</Txt>
-                  </View>
-                  <Amt value={c.value} v="semi" style={{ fontSize: 13.5, textAlign: 'right', marginTop: 1 }} />
-                </View>
-              ))}
-            </View>
+          <View style={{ width: HW, height: HR + HS / 2 + 4, alignSelf: 'center', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 }}>
+            <Svg width={HW} height={HR + HS / 2 + 4} style={{ position: 'absolute' }}>
+              {slices.map((c, i) => {
+                const gap = slices.length > 1 ? 0.012 : 0, from = slices.slice(0, i).reduce((n, x) => n + x.value / T.expense, 0), to = from + c.value / T.expense - gap;
+                const pt = (f: number) => { const ang = Math.PI + f * Math.PI; return `${HW / 2 + HR * Math.cos(ang)},${HR + HS / 2 + HR * Math.sin(ang)}`; };
+                return <Path key={c.id} d={`M${pt(from)} A${HR},${HR} 0 0 1 ${pt(Math.max(to, from + 0.002))}`} stroke={c.color} strokeWidth={HS} fill="none" />;
+              })}
+            </Svg>
+            <Txt v="caption" color="muted" style={{ fontSize: 11 }}>Spent</Txt>
+            <Amt value={T.expense} v="display" style={{ fontSize: 24, lineHeight: 28 }} />
+          </View>
+          <View style={{ marginTop: 6 }}>
+            {slices.slice(0, 4).map((c, i) => (
+              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.color }} />
+                <Txt v="semi" style={{ flex: 1, fontSize: 14.5 }} numberOfLines={1}>{c.name}</Txt>
+                <Txt v="caption" color="muted" style={{ width: 38, textAlign: 'right' }}>{Math.round((c.value / T.expense) * 100)}%</Txt>
+                <Amt value={c.value} v="semi" style={{ fontSize: 14.5, width: 78, textAlign: 'right' }} />
+              </View>
+            ))}
           </View>
           <Pressable onPress={() => router.push('/insights')} accessibilityRole="button" accessibilityLabel="See all categories" style={({ pressed }) => ({ alignItems: 'center', paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}><Txt v="semi" color="accent" style={{ fontSize: 13 }}>See all categories ›</Txt></Pressable>
         </View>
