@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
@@ -13,8 +13,6 @@ import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
-import { PeriodStepper } from '../../src/ui/PeriodStepper';
-import { inr } from '../../src/ui/format';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -43,41 +41,9 @@ function Trend({ values, color }: { values: number[]; color: string }) {
   );
 }
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const short = (n: number) => (n >= 1e7 ? `${+(n / 1e7).toFixed(1)}Cr` : n >= 1e5 ? `${+(n / 1e5).toFixed(1)}L` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : String(Math.round(n)));
-
-/** Money in and money out for each month of one year, as two smooth lines. Tap a month to read it. */
-function YearChart({ income, expense, last, sel, onSel }: { income: number[]; expense: number[]; last: number; sel: number; onSel: (m: number) => void }) {
-  const t = useTheme(), [w, setW] = useState(0), H = 150, L = 34, R = 10, T = 10, B = 8;
-  const max = Math.max(1, ...income.slice(0, last + 1), ...expense.slice(0, last + 1)) * 1.12;
-  const x = (m: number) => L + (m + 0.5) * ((w - L - R) / 12), y = (v: number) => T + (1 - v / max) * (H - T - B);
-  const curve = (v: number[]) => { let d = `M${x(0)},${y(v[0])}`; for (let m = 1; m <= last; m++) { const mx = (x(m - 1) + x(m)) / 2; d += ` C${mx},${y(v[m - 1])} ${mx},${y(v[m])} ${x(m)},${y(v[m])}`; } return d; };
-  const lines = [{ k: 'Income', v: income, c: t.income }, { k: 'Spent', v: expense, c: t.expense }];
-  return (
-    <View style={{ gap: 6 }}>
-      <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ height: H }}>
-        {w > 0 && (
-          <Svg width={w} height={H}>
-            {[0, 0.5, 1].map(f => <Line key={f} x1={L} x2={w - R} y1={T + (1 - f) * (H - T - B)} y2={T + (1 - f) * (H - T - B)} stroke={t.line} strokeWidth={1} strokeDasharray={f ? '3 5' : undefined} />)}
-            {[0.5, 1].map(f => <SvgText key={f} x={0} y={T + (1 - f) * (H - T - B) + 4} fontSize={10} fontFamily={t.font.body} fill={t.muted}>{short(max * f)}</SvgText>)}
-            <Line x1={x(sel)} x2={x(sel)} y1={T} y2={H - B} stroke={t.muted} strokeOpacity={0.45} strokeWidth={1} />
-            {lines.map(l => <Path key={l.k} d={curve(l.v)} fill="none" stroke={l.c} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />)}
-            {lines.map(l => sel <= last && <Circle key={l.k} cx={x(sel)} cy={y(l.v[sel])} r={4.5} fill={l.c} stroke={t.surface} strokeWidth={2} />)}
-          </Svg>
-        )}
-        {w > 0 && <View style={{ position: 'absolute', left: L, right: R, top: 0, bottom: 0, flexDirection: 'row' }}>{MON.map((m, i) => <Pressable key={m} onPress={() => onSel(i)} accessibilityLabel={m} style={{ flex: 1 }} />)}</View>}
-      </View>
-      <View style={{ flexDirection: 'row', paddingLeft: L, paddingRight: R }}>
-        {MON.map((m, i) => <View key={m} style={{ flex: 1, alignItems: 'center' }}><Txt v="caption" color={i === sel ? 'text' : 'muted'} style={{ fontSize: 9.5, width: 28, textAlign: 'center' }}>{m}</Txt></View>)}
-      </View>
-    </View>
-  );
-}
-
 export default function AccountDetail() {
   const t = useTheme(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
   const { accounts, txns, ledger, settings } = useStore(); const a = accounts.find(x => x.id === id);
-  const [year, setYear] = useState(+TODAY.slice(0, 4)), [picked, setPicked] = useState<number | null>(null);
   const trend = useMemo(() => {
     if (!a) return [0, 0];
     return Array.from({ length: 30 }, (_, i) => { const d = new Date(TODAY + 'T00:00:00'); d.setDate(d.getDate() - (29 - i)); const day = iso(d); return balanceOf(a, txns.filter(x => x.date <= day), ledger.filter(x => x.date <= day)); });
@@ -87,9 +53,6 @@ export default function AccountDetail() {
   const bal = balanceOf(a, txns, ledger), change = bal - trend[0];
   // Every movement of this account, loans and corrections included, so the figures add up to the balance.
   const own = txns.filter(x => x.accountId === a.id);
-  const thisYear = +TODAY.slice(0, 4), lastM = year === thisYear ? +TODAY.slice(5, 7) - 1 : year > thisYear ? -1 : 11;
-  const byMonth = (type: Txn['type']) => Array.from({ length: 12 }, (_, m) => own.filter(x => x.type === type && x.date.startsWith(`${year}-${String(m + 1).padStart(2, '0')}`)).reduce((n, x) => n + x.amount, 0));
-  const mIn = byMonth('income'), mOut = byMonth('expense'), sel = Math.min(picked ?? lastM, lastM);
   const sumOf = (l: Txn[], type: Txn['type']) => l.filter(x => x.type === type).reduce((n, x) => n + x.amount, 0);
   const inAll = sumOf(own, 'income'), outAll = sumOf(own, 'expense');
   const transfers = txns.filter(x => x.toAccountId === a.id).reduce((n, x) => n + x.amount, 0) - sumOf(own, 'transfer');
@@ -118,20 +81,6 @@ export default function AccountDetail() {
         </View>
       </View>
       <Card style={{ paddingVertical: 14, paddingHorizontal: 14, gap: 10 }}><Txt v="semi">Balance, last 30 days</Txt><Trend values={trend} color={accountStyle(a.type).color} /></Card>
-
-      <Card style={{ paddingVertical: 14, paddingHorizontal: 14, gap: 10 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Txt v="semi">Income and spending</Txt>
-          <PeriodStepper minWidth={44} label={String(year)} onPrev={() => { setYear(year - 1); setPicked(null); }} onNext={() => { setYear(year + 1); setPicked(null); }} nextDisabled={year >= +TODAY.slice(0, 4)} />
-        </View>
-        <View style={{ flexDirection: 'row', gap: 16 }}>
-          {([['Income', t.income, mIn[sel]], ['Spent', t.expense, mOut[sel]]] as const).map(([k, c, v]) => (
-            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><Txt v="caption" color="muted">{k}</Txt><Txt v="semi" style={{ fontSize: 14 }}>{inr(v)}</Txt></View>
-          ))}
-          <Txt v="caption" color="muted" style={{ marginLeft: 'auto' }}>{MON[sel]}</Txt>
-        </View>
-        <YearChart income={mIn} expense={mOut} last={lastM} sel={sel} onSel={setPicked} />
-      </Card>
 
       <>
         <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
