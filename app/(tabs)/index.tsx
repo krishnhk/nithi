@@ -53,6 +53,7 @@ export default function Home() {
 
   return (
     <Screen header={header}>
+      <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 30 }} />
       <View style={{ alignItems: 'center', gap: 6, paddingTop: 10, paddingBottom: 0 }}>
         <View pointerEvents="none" style={{ position: 'absolute', top: -10, left: -16, right: -16, height: 190 }}>
           <Svg width="100%" height="100%" preserveAspectRatio="none">
@@ -75,6 +76,7 @@ export default function Home() {
         {owedAll > 0 && <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Owed to you {inr(owedAll)}, not counted here</Txt>}
       </View>
 
+      <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 30 }} />
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 8, marginTop: 10 }}>
         {([['Income', <Amt key="i" value={T.income} sign v="value" color="income" />], ['Expenses', <Amt key="e" value={-T.expense} sign v="value" color="expense" />]] as const).map(([label, val], i) => (
           <View key={label} style={{ flex: 1, alignItems: 'center', gap: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line }}>
@@ -83,6 +85,7 @@ export default function Home() {
         ))}
       </View>
 
+      <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 30 }} />
       <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ alignItems: 'center', gap: 2, paddingVertical: 4, opacity: pressed ? 0.6 : 1 })}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="trending-up" size={16} color={t.accent} />
@@ -92,7 +95,8 @@ export default function Home() {
         <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Or turn your phone sideways</Txt>
       </Pressable>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 2 }}>
+      <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 30 }} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Txt v="h">Spending mix</Txt><Pressable onPress={() => router.push('/insights')} accessibilityRole="button" accessibilityLabel="See all categories" hitSlop={10}><Txt v="semi" color="accent" style={{ fontSize: 13 }}>See all ›</Txt></Pressable>
       </View>
       {cats.length ? (
@@ -121,6 +125,7 @@ export default function Home() {
         </View>
       ) : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>No expenses in {mLabel(month)}.</Txt>}
 
+      <View style={{ height: 22 }} />
     </Screen>
   );
 }
