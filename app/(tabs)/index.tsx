@@ -80,10 +80,13 @@ export default function Home() {
         ))}
       </View>
 
-      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 13, paddingHorizontal: 16, opacity: pressed ? 0.7 : 1 })}>
-        <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="trending-up" size={18} color={t.accent} /></View>
-        <View style={{ flex: 1, gap: 1 }}><Txt v="semi">Year at a glance</Txt><Txt v="caption" color="accent">Or turn your phone sideways</Txt></View>
-        <Icon name="chevron-right" size={18} color={t.muted} />
+      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ alignItems: 'center', gap: 2, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name="trending-up" size={16} color={t.accent} />
+          <Txt v="semi" color="accent">Year at a glance</Txt>
+          <Icon name="chevron-right" size={16} color={t.accent} />
+        </View>
+        <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Or turn your phone sideways</Txt>
       </Pressable>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8 }}>
