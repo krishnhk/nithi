@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { ToastHost } from '../src/ui/Toast';
-import { Stack, useRouter } from 'expo-router';
+import { Redirect, Stack, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { syncOweAlerts } from '../src/lib/oweAlerts';
 import * as SplashScreen from 'expo-splash-screen';
@@ -40,6 +40,7 @@ export default function Root() {
   const [hydrated, setHydrated] = useState(useStore.persist.hasHydrated()); // saved data is read from the phone before any screen shows
   useEffect(() => { if (!hydrated) return useStore.persist.onFinishHydration(() => setHydrated(true)); }, [hydrated]);
   const ready = loaded && hydrated;
+  const onboarded = useStore(s => s.settings.onboarded);
   const t = useTheme(); const [intro, setIntro] = useState(true); const done = useCallback(() => setIntro(false), []);
   useEffect(() => {
     if (!ready) return;
@@ -57,6 +58,7 @@ export default function Root() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }} />
         <ToastHost />
         <OweAlerts />
+        {!onboarded && <Redirect href="/welcome" />}
         {intro && <AnimatedSplash onDone={done} />}
       </View>
     </SafeAreaProvider>
