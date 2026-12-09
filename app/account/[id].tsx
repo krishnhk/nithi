@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
@@ -16,20 +16,27 @@ import { Card } from '../../src/ui/Card';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** Balance at the end of each of the last 30 days, drawn as a soft area line. */
+/** Balance at the end of each of the last 30 days: a stepped line (the balance holds until something changes), with faint guides and the dates at each end. */
 function Trend({ values, color }: { values: number[]; color: string }) {
-  const [w, setW] = useState(0), H = 46;
-  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * w},${hi === lo ? H / 2 : H - 5 - ((v - lo) / span) * (H - 12)}`);
-  const line = 'M' + pts.join(' L'), area = `${line} L${w},${H} L0,${H} Z`;
+  const t = useTheme(), [w, setW] = useState(0), H = 96, PAD = 8, n = values.length;
+  const lo = Math.min(...values), hi = Math.max(...values), pad = (hi - lo) * 0.18 || Math.max(1, Math.abs(hi) * 0.1), top = hi + pad, bot = lo - pad;
+  const x = (i: number) => PAD + (i / (n - 1)) * Math.max(0, w - PAD * 2), y = (v: number) => 6 + (1 - (v - bot) / (top - bot)) * (H - 12);
+  let line = `M${x(0)},${y(values[0])}`;
+  for (let i = 1; i < n; i++) line += ` L${x(i)},${y(values[i - 1])} L${x(i)},${y(values[i])}`; // hold the old balance, then step to the new one
+  const area = `${line} L${x(n - 1)},${H} L${x(0)},${H} Z`;
   return (
-    <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ height: H }}>
-      {w > 0 && (
-        <Svg width={w} height={H}>
-          <Defs><LinearGradient id="trend" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={color} stopOpacity={0.35} /><Stop offset="1" stopColor={color} stopOpacity={0} /></LinearGradient></Defs>
-          <Path d={area} fill="url(#trend)" /><Path d={line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-        </Svg>
-      )}
+    <View style={{ gap: 6 }}>
+      <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ height: H }}>
+        {w > 0 && (
+          <Svg width={w} height={H}>
+            <Defs><LinearGradient id="trend" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={color} stopOpacity={0.3} /><Stop offset="1" stopColor={color} stopOpacity={0} /></LinearGradient></Defs>
+            {[0.25, 0.5, 0.75].map(f => <Line key={f} x1={0} x2={w} y1={H * f} y2={H * f} stroke={t.line} strokeWidth={1} strokeDasharray="3 5" />)}
+            <Path d={area} fill="url(#trend)" /><Path d={line} fill="none" stroke={color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
+            <Circle cx={x(n - 1)} cy={y(values[n - 1])} r={4.5} fill={color} stroke={t.surface} strokeWidth={2} />
+          </Svg>
+        )}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Txt v="caption" color="muted" style={{ fontSize: 11 }}>30 days ago</Txt><Txt v="caption" color="muted" style={{ fontSize: 11 }}>Today</Txt></View>
     </View>
   );
 }
@@ -73,7 +80,7 @@ export default function AccountDetail() {
           <Txt v="caption" color="muted">in the last 30 days</Txt>
         </View>
       </View>
-      <Card style={{ paddingVertical: 12, paddingHorizontal: 14 }}><Trend values={trend} color={st.color} /></Card>
+      <Card style={{ paddingVertical: 14, paddingHorizontal: 14, gap: 10 }}><Txt v="semi">Balance, last 30 days</Txt><Trend values={trend} color={st.color} /></Card>
 
       <>
         <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
