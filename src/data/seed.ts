@@ -1,4 +1,4 @@
-import type { Category } from '../domain/types';
+import type { Account, Category } from '../domain/types';
 
 /** Default categories a new install starts with. */
 export const SEED_CATEGORIES: Category[] = [
@@ -15,3 +15,8 @@ export const SEED_CATEGORIES: Category[] = [
 
 /** Lent / Borrowed categories were removed (no longer used): drop them from older saved data and backups. */
 export const dropLoanCategories = (cats: Category[]): Category[] => cats.filter(c => !c.loan);
+
+/** Every install starts with a Cash account so a transaction can be logged straight away. Its opening balance can be edited like any account. */
+export const CASH_ACCOUNT: Account = { id: 'a-cash', name: 'Cash', type: 'Cash', institution: '', icon: 'dollar-sign', color: '#D08A2E', opening: 0, archived: false };
+/** Older data and backups with no account at all get the Cash account too. */
+export const withCash = (accts: Account[]): Account[] => (accts.length ? accts : [CASH_ACCOUNT]);

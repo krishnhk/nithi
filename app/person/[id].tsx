@@ -8,12 +8,12 @@ import { fdate } from '../../src/domain/dates';
 import { oldestOwedDays, owedItems, personBalance } from '../../src/domain/people';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
+import { inr } from '../../src/ui/format';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Avatar } from '../../src/ui/Avatar';
 import { Button } from '../../src/ui/Button';
-import { inr } from '../../src/ui/format';
 
 export default function Person() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const p = useLocalSearchParams<{ id: string }>();
@@ -21,7 +21,9 @@ export default function Person() {
   const person = people.find(x => x.id === p.id);
   if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Person</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
   const bal = personBalance(ledger, person.id), owes = bal > 0, owe = bal < 0, abs = Math.abs(bal);
-  const entries = ledger.filter(e => e.personId === person.id).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  // Oldest first to work out what they owed after each line, then shown newest first.
+  const entries = ledger.map((e, n) => ({ e, n })).filter(x => x.e.personId === person.id).sort((a, b) => a.e.date.localeCompare(b.e.date) || a.n - b.n).map(x => x.e)
+    .reduce<{ e: (typeof ledger)[number]; after: number }[]>((acc, e) => [...acc, { e, after: (acc.at(-1)?.after ?? 0) + e.amount }], []).reverse();
   const items = owedItems(ledger, person.id), days = oldestOwedDays(ledger, person.id, TODAY);
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
@@ -39,23 +41,34 @@ export default function Person() {
           <Amt value={abs} v="display" color="heroFg" style={{ fontSize: 40, letterSpacing: -1.2 }} />
           {owes && <Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>{items.length} item{items.length === 1 ? '' : 's'}, oldest {days} day{days === 1 ? '' : 's'}</Txt>}
         </Card>
-        <Txt v="h" style={{ marginTop: 6 }}>History</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
+          <Txt v="h">History</Txt>
+          <Pressable onPress={() => router.push({ pathname: '/transaction/new', params: { loan: 'lent', person: person.id } })} hitSlop={10} accessibilityRole="button" accessibilityLabel="Lent or borrowed" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Lent or borrowed</Txt></Pressable>
+        </View>
         {entries.length ? (
-          <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
-            {entries.map((e, i) => {
-              const settle = e.kind === 'settle', gets = e.amount > 0;
+          <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
+            {entries.map(({ e, after }, i) => {
+              const closed = i >= entries.findIndex(x => x.after === 0) && entries.some(x => x.after === 0); // everything up to the last time the balance hit zero is done
+              const settle = e.kind === 'settle', gets = e.amount > 0, loan = e.kind === 'loan', last = i === entries.length - 1;
+              const tone = settle ? t.muted : gets ? t.accent : t.warn, soft = settle ? t.surface2 : gets ? t.accentSoft : t.warnSoft;
+              const day = fdate(e.date), when = day.slice(-4) === TODAY.slice(0, 4) ? day.slice(0, 6) : day;
+              const what = settle ? (gets ? 'Paid' : 'Received') : e.meta;
+              const owed = after === 0 ? 'All settled' : after > 0 ? `Owes ${inr(after)}` : `You owe ${inr(-after)}`;
               return (
-                <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: i === entries.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
-                  <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: settle ? t.surface2 : gets ? t.accentSoft : t.warnSoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name={settle ? 'check' : gets ? 'arrow-up-right' : 'arrow-down-left'} size={17} color={settle ? t.muted : gets ? t.accent : t.warn} />
+                <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
+                  <View style={{ width: 38, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ position: 'absolute', left: 18, width: 2, top: i === 0 ? '50%' : -14, bottom: last ? '50%' : -14, backgroundColor: t.line }} />
+                    <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: soft, borderWidth: 3, borderColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name={settle ? 'check' : loan ? (gets ? 'arrow-up-right' : 'arrow-down-left') : 'users'} size={16} color={tone} />
+                    </View>
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Txt v="h" numberOfLines={1} style={{ color: settle ? t.muted : t.text }}>{e.label}</Txt>
-                    <Txt v="caption" color="muted" numberOfLines={1}>{fdate(e.date)}{e.meta ? ` · ${e.meta}` : ''}</Txt>
+                    <Txt v="h" numberOfLines={1}>{settle ? what : e.label}</Txt>
+                    <Txt v="caption" color="muted" numberOfLines={1}>{when}{!settle && what ? ` · ${what}` : ''}</Txt>
                   </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Amt value={Math.abs(e.amount)} v="h" color={settle ? 'muted' : gets ? 'accent' : 'warn'} />
-                    <Txt v="caption" color="muted" style={{ fontSize: 11 }}>{settle ? 'settled' : gets ? 'owes you' : 'you owe'}</Txt>
+                  <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                    <Txt v="h" style={{ color: closed ? t.muted : tone, textDecorationLine: closed ? 'line-through' : 'none' }}>{e.amount > 0 ? '+' : '−'}{inr(Math.abs(e.amount))}</Txt>
+                    <Txt v="caption" color="muted" style={{ fontSize: 11 }}>{owed}</Txt>
                   </View>
                 </View>
               );

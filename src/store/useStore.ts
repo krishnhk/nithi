@@ -3,7 +3,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { deviceStorage } from './storage';
 import type { Account, Category, Goal, LedgerEntry, Person, Settings, Txn } from '../domain/types';
 import type { Snapshot } from '../lib/dataIO';
-import { dropLoanCategories, SEED_CATEGORIES } from '../data/seed';
+import { CASH_ACCOUNT, dropLoanCategories, SEED_CATEGORIES, withCash } from '../data/seed';
+import { nowHHmm } from '../domain/dates';
 
 interface State {
   accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[];
@@ -17,6 +18,7 @@ interface State {
   eraseAll: () => void;
   setTheme: (theme: Settings['theme']) => void;
   setUpiId: (upiId: string) => void;
+  finishOnboarding: () => void;
   lastAddedCategory: { id: string; kind: "income" | "expense" } | null;
   addCategory: (c: Omit<Category, "id" | "custom">) => string;
   updateCategory: (id: string, patch: Partial<Omit<Category, "id">>) => void;
@@ -35,16 +37,19 @@ interface State {
   saveSplitExpense: (a: { txn: Omit<Txn, 'id' | 'myShare' | 'paidBy'>; payerId: string | null; myShare: number; others: { personId: string; amount: number }[] }) => void;
   /** Money lent to (expense) or borrowed from (income) a friend. Moves an account but stays out of reports. */
   /** Records money received from (or paid to) a friend. Moves an account balance but is not income or expense. */
+  /** Money handed to a friend (an Expense-type entry) or received from one (Income-type): moves the account and shows in their balance. Marked as a loan, so it stays out of reports and is drawn neutral in the list. */
+  saveLoan: (a: { txn: Omit<Txn, 'id' | 'loanWith' | 'myShare' | 'paidBy'>; personId: string }) => void;
   settleUp: (a: { personId: string; amount: number; accountId: string; date: string }) => void;
   updateAccount: (id: string, patch: Partial<Omit<Account, "id" | "archived">>) => void;
 }
 /** The app starts empty (only the default categories). Everything is saved on the device and reloaded on launch. */
 export const useStore = create<State>()(persist((set, get) => ({
-  accounts: [], categories: SEED_CATEGORIES, txns: [], goals: [],
-  settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: '', reminderOn: false, reminderTime: '21:00' },
+  accounts: [CASH_ACCOUNT], categories: SEED_CATEGORIES, txns: [], goals: [],
+  settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: CASH_ACCOUNT.id, reminderOn: false, reminderTime: '21:00', onboarded: false },
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
-  restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: d.accounts, categories: dropLoanCategories(d.categories), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime } })),
-  eraseAll: () => set(s => ({ people: [], ledger: [], accounts: [], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: '', upiId: '' } })),
+  restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: dropLoanCategories(d.categories), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, onboarded: true } })),
+  eraseAll: () => set(s => ({ people: [], ledger: [], accounts: [CASH_ACCOUNT], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: CASH_ACCOUNT.id, upiId: '' } })),
+  finishOnboarding: () => set(s => ({ settings: { ...s.settings, onboarded: true } })),
   setUpiId: upiId => set(s => ({ settings: { ...s.settings, upiId } })),
   setTheme: theme => set(s => ({ settings: { ...s.settings, theme } })),
   setDefaultAccount: id => set(s => ({ settings: { ...s.settings, defaultAccountId: id } })),
@@ -75,9 +80,18 @@ export const useStore = create<State>()(persist((set, get) => ({
     const entries = payerId ? (myShare > 0 ? [row(payerId, -myShare)] : []) : others.filter(o => o.amount > 0).map(o => row(o.personId, o.amount));
     set(s => ({ txns: [...s.txns, { ...txn, id: txId, myShare, ...(payerId ? { paidBy: payerId, accountId: '' } : {}) }], ledger: [...s.ledger, ...entries] }));
   },
+  saveLoan: ({ txn, personId }) => {
+    const rid = Math.random().toString(36).slice(2, 8), txId = 't-' + rid;
+    set(s => ({ txns: [...s.txns, { ...txn, id: txId, loanWith: personId }], ledger: [...s.ledger, { id: 'l-' + rid, personId, amount: txn.type === 'expense' ? txn.amount : -txn.amount, label: txn.title, date: txn.date, kind: 'loan', meta: txn.type === 'expense' ? 'Lent' : 'Borrowed', txId }] }));
+  },
   settleUp: ({ personId, amount, accountId, date }) => set(s => {
     const bal = s.ledger.filter(e => e.personId === personId).reduce((b, e) => b + e.amount, 0), got = bal > 0;
-    return { ledger: [...s.ledger, { id: 'l-' + Math.random().toString(36).slice(2, 8), personId, amount: got ? -amount : amount, label: got ? 'Received' : 'Paid', date, kind: 'settle', meta: '', accountId }] };
+    const rid = Math.random().toString(36).slice(2, 8), txId = 't-' + rid, name = s.people.find(p => p.id === personId)?.name ?? 'friend', title = got ? `Received from ${name}` : `Paid to ${name}`;
+    // The repayment is a Transactions row that moves the account; its ledger entry carries no accountId so the balance is not applied twice.
+    return {
+      txns: [...s.txns, { id: txId, type: got ? 'income' : 'expense', amount, date, time: nowHHmm(), title, categoryId: null, accountId, toAccountId: null, note: '', loanWith: personId, settled: true }],
+      ledger: [...s.ledger, { id: 'l-' + rid, personId, amount: got ? -amount : amount, label: got ? 'Received' : 'Paid', date, kind: 'settle', meta: '', txId }],
+    };
   }),
   deleteTxn: id => set(s => ({ txns: s.txns.filter(x => x.id !== id), ledger: s.ledger.filter(e => e.txId !== id) })),
   updateAccount: (id, patch) => set(s => ({ accounts: s.accounts.map(a => (a.id === id ? { ...a, ...patch } : a)) })),
@@ -90,7 +104,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     return id;
   },
 }), {
-  name: 'nithi-data', version: 3, migrate: (p) => { const d = p as { categories?: Category[] }; if (Array.isArray(d.categories)) d.categories = dropLoanCategories(d.categories); return d as never; }, storage: createJSONStorage(() => deviceStorage),
+  name: 'nithi-data', version: 5, migrate: (p) => { const d = p as { categories?: Category[]; accounts?: Account[]; settings?: Settings }; if (d.settings) d.settings.onboarded = true; /* anyone with saved data has already set up the app */ if (Array.isArray(d.categories)) d.categories = dropLoanCategories(d.categories); if (Array.isArray(d.accounts) && !d.accounts.length) { d.accounts = [CASH_ACCOUNT]; if (d.settings) d.settings.defaultAccountId = CASH_ACCOUNT.id; } return d as never; }, storage: createJSONStorage(() => deviceStorage),
   partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings }),
 }));
 

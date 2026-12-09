@@ -42,7 +42,11 @@ export function AccountForm({ mode, initial, alreadyDefault, onSubmit }: { mode:
           )} />
         </View>
         <View style={{ height: 1, backgroundColor: t.line }} />
-        <Controller control={control} name="type" render={({ field }) => <Select row label="Type" value={field.value} options={ACC_TYPES} onChange={field.onChange} />} />
+        {edit && initial.type === 'Cash' ? (
+          <View accessibilityLabel="Type, Cash, cannot be changed" style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Txt v="label" color="muted" style={{ fontSize: 14 }}>Type</Txt><Txt v="semi" color="muted">Cash</Txt>
+          </View>
+        ) : <Controller control={control} name="type" render={({ field }) => <Select row label="Type" value={field.value} options={ACC_TYPES} onChange={field.onChange} />} />}
       </Card>
       {err(errors.name?.message)}
 
