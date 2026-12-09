@@ -73,7 +73,7 @@ export default function AccountDetail() {
           <Txt v="caption" color="muted">in the last 30 days</Txt>
         </View>
       </View>
-      <Trend values={trend} color={st.color} />
+      <Card style={{ paddingVertical: 12, paddingHorizontal: 14 }}><Trend values={trend} color={st.color} /></Card>
 
       <>
         <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
