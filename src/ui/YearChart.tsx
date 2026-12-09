@@ -8,8 +8,8 @@ export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep
 const short = (n: number) => (n >= 1e7 ? `${+(n / 1e7).toFixed(1)}Cr` : n >= 1e5 ? `${+(n / 1e5).toFixed(1)}L` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : String(Math.round(n)));
 
 /** Money in and money out for each month of one year, as two smooth lines. Tap a month to read it. */
-export function YearChart({ income, expense, last, sel, onSel }: { income: number[]; expense: number[]; last: number; sel: number; onSel: (m: number) => void }) {
-  const t = useTheme(), [w, setW] = useState(0), H = 150, L = 34, R = 10, T = 10, B = 8;
+export function YearChart({ income, expense, last, sel, onSel, height = 150 }: { income: number[]; expense: number[]; last: number; sel: number; onSel: (m: number) => void; height?: number }) {
+  const t = useTheme(), [w, setW] = useState(0), H = height, L = 34, R = 10, T = 10, B = 8;
   const max = Math.max(1, ...income.slice(0, last + 1), ...expense.slice(0, last + 1)) * 1.12;
   const x = (m: number) => L + (m + 0.5) * ((w - L - R) / 12), y = (v: number) => T + (1 - v / max) * (H - T - B);
   const curve = (v: number[]) => { let d = `M${x(0)},${y(v[0])}`; for (let m = 1; m <= last; m++) { const mx = (x(m - 1) + x(m)) / 2; d += ` C${mx},${y(v[m - 1])} ${mx},${y(v[m])} ${x(m)},${y(v[m])}`; } return d; };

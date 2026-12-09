@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { useStore } from '../src/store/useStore';
 import { useTheme } from '../src/theme/tokens';
 import { TODAY } from '../src/domain/clock';
@@ -15,7 +15,7 @@ import { inr } from '../src/ui/format';
 
 /** Income and spending for every month of a year, across all accounts. Counted like Home and Insights (your share of splits, no loans). */
 export default function Yearly() {
-  const t = useTheme(); const { txns } = useStore();
+  const t = useTheme(); const { txns } = useStore(); const { width, height } = useWindowDimensions(), wide = width > height; // sideways: chart and totals sit next to each other
   const thisYear = +TODAY.slice(0, 4), [year, setYear] = useState(thisYear), [picked, setPicked] = useState<number | null>(null);
   const last = year === thisYear ? +TODAY.slice(5, 7) - 1 : 11;
   const months = useMemo(() => Array.from({ length: 12 }, (_, m) => { const [a, z] = monthBounds(`${year}-${String(m + 1).padStart(2, '0')}`); return totals(txnsIn(txns, a, z)); }), [txns, year]);
@@ -28,6 +28,9 @@ export default function Yearly() {
         <Txt v="caption" color="muted">All accounts, month by month</Txt>
         <PeriodStepper minWidth={44} label={String(year)} onPrev={() => { setYear(year - 1); setPicked(null); }} onNext={() => { setYear(year + 1); setPicked(null); }} nextDisabled={year >= thisYear} />
       </View>
+      {wide ? (
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+          <View style={{ flex: 2 }}>
       <Card style={{ paddingVertical: 14, paddingHorizontal: 14, gap: 10 }}>
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
           {([['Income', t.income, inc[sel]], ['Spent', t.expense, exp[sel]]] as const).map(([k, c, v]) => (
@@ -35,7 +38,28 @@ export default function Yearly() {
           ))}
           <Txt v="caption" color="muted" style={{ marginLeft: 'auto' }}>{MON[sel]}</Txt>
         </View>
-        <YearChart income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} />
+        <YearChart income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={wide ? Math.max(150, height - 190) : 150} />
+      </Card>
+          </View>
+          <View style={{ flex: 1 }}>
+      <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
+        {([['Income', sumIn, 'income'], ['Spent', -sumOut, 'expense'], [saved >= 0 ? 'Saved' : 'Overspent', saved, saved >= 0 ? 'income' : 'expense']] as const).map(([k, v, c], i) => (
+          <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+            <Txt color="muted">{k} in {year}</Txt><Amt value={v} sign v="semi" color={c} />
+          </View>
+        ))}
+      </Card>
+          </View>
+        </View>
+      ) : <>
+      <Card style={{ paddingVertical: 14, paddingHorizontal: 14, gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+          {([['Income', t.income, inc[sel]], ['Spent', t.expense, exp[sel]]] as const).map(([k, c, v]) => (
+            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><Txt v="caption" color="muted">{k}</Txt><Txt v="semi" style={{ fontSize: 14 }}>{inr(v)}</Txt></View>
+          ))}
+          <Txt v="caption" color="muted" style={{ marginLeft: 'auto' }}>{MON[sel]}</Txt>
+        </View>
+        <YearChart income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={wide ? Math.max(150, height - 190) : 150} />
       </Card>
       <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
         {([['Income', sumIn, 'income'], ['Spent', -sumOut, 'expense'], [saved >= 0 ? 'Saved' : 'Overspent', saved, saved >= 0 ? 'income' : 'expense']] as const).map(([k, v, c], i) => (
@@ -44,6 +68,7 @@ export default function Yearly() {
           </View>
         ))}
       </Card>
+      </>}
       {rows.length > 0 && (
         <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
           <View style={{ flexDirection: 'row', paddingTop: 10, paddingBottom: 2 }}>

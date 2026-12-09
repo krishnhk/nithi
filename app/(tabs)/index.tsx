@@ -80,7 +80,7 @@ export default function Home() {
 
       <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 13, paddingHorizontal: 16, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="trending-up" size={18} color={t.accent} /></View>
-        <View style={{ flex: 1, gap: 1 }}><Txt v="semi">Year at a glance</Txt><Txt v="caption" color="muted">Income and spending, month by month</Txt></View>
+        <View style={{ flex: 1, gap: 1 }}><Txt v="semi">Year at a glance</Txt><Txt v="caption" color="muted">Every month on a graph</Txt><Txt v="caption" color="accent" style={{ marginTop: 2 }}>Or turn your phone sideways</Txt></View>
         <Icon name="chevron-right" size={18} color={t.muted} />
       </Pressable>
 

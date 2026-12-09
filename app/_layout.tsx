@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { ToastHost } from '../src/ui/Toast';
-import { Redirect, Stack, useRouter } from 'expo-router';
+import { Redirect, Stack, usePathname, useRouter } from 'expo-router';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import * as Notifications from 'expo-notifications';
 import { syncOweAlerts } from '../src/lib/oweAlerts';
 import * as SplashScreen from 'expo-splash-screen';
@@ -32,6 +33,26 @@ function OweAlerts() {
   return null;
 }
 
+const ROTATABLE = ['/', '/transactions', '/insights', '/accounts', '/settings', '/yearly'];
+
+/** The app stays upright, except on the main tabs: turning the phone sideways there opens the yearly graph, and turning it back returns. */
+function RotateToGraph() {
+  const router = useRouter(), path = usePathname(), { width, height } = useWindowDimensions(), landscape = width > height;
+  const auto = useRef(false), muted = useRef(false), prev = useRef(path);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    (ROTATABLE.includes(path) ? ScreenOrientation.unlockAsync() : ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)).catch(() => {});
+  }, [path]);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const left = prev.current === '/yearly' && path !== '/yearly'; prev.current = path;
+    if (!landscape) { muted.current = false; if (path === '/yearly' && auto.current) { auto.current = false; if (router.canGoBack()) router.back(); else router.replace('/'); } return; }
+    if (left) { muted.current = true; auto.current = false; return; } // backed out of the graph while still sideways: stay put until the phone is turned back
+    if (!muted.current && ROTATABLE.includes(path) && path !== '/yearly') { auto.current = true; router.push('/yearly'); }
+  }, [landscape, path, router]);
+  return null;
+}
+
 SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ duration: 400, fade: true });
 
@@ -58,6 +79,7 @@ export default function Root() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }} />
         <ToastHost />
         <OweAlerts />
+        <RotateToGraph />
         {!onboarded && <Redirect href="/welcome" />}
         {intro && <AnimatedSplash onDone={done} />}
       </View>

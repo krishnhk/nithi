@@ -3,7 +3,7 @@
     "name": "Nithi",
     "slug": "nithi",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {
