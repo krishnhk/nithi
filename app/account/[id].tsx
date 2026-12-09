@@ -20,7 +20,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 function Trend({ values, color }: { values: number[]; color: string }) {
   const [w, setW] = useState(0), H = 46;
   const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * w},${H - 5 - ((v - lo) / span) * (H - 12)}`);
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * w},${hi === lo ? H / 2 : H - 5 - ((v - lo) / span) * (H - 12)}`);
   const line = 'M' + pts.join(' L'), area = `${line} L${w},${H} L0,${H} Z`;
   return (
     <View onLayout={e => setW(e.nativeEvent.layout.width)} style={{ height: H }}>
@@ -43,7 +43,7 @@ export default function AccountDetail() {
   }, [a, txns, ledger]);
   if (!a) return <Screen header={<Txt v="title">Account</Txt>}><Txt v="caption" color="muted">This account could not be found.</Txt></Screen>;
 
-  const empty = !txns.some(x => x.accountId === a.id || x.toAccountId === a.id), st = accountStyle(a.type), bal = balanceOf(a, txns, ledger), change = bal - trend[0];
+  const st = accountStyle(a.type), bal = balanceOf(a, txns, ledger), change = bal - trend[0];
   // Every movement of this account, loans and corrections included, so the figures add up to the balance.
   const own = txns.filter(x => x.accountId === a.id);
   const sumOf = (l: Txn[], type: Txn['type']) => l.filter(x => x.type === type).reduce((n, x) => n + x.amount, 0);
@@ -73,7 +73,7 @@ export default function AccountDetail() {
           <Txt v="caption" color="muted">in the last 30 days</Txt>
         </View>
       </View>
-      {!empty && <Trend values={trend} color={st.color} />}
+      <Trend values={trend} color={st.color} />
 
       <>
         <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
