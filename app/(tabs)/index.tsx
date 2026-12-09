@@ -6,7 +6,8 @@ import { TODAY } from '../../src/domain/clock';
 import { monthBounds, mLabel, monthOf } from '../../src/domain/dates';
 import { byCategory, totalBalance, totals, txnsIn } from '../../src/domain/calc';
 import { Screen } from '../../src/ui/Screen';
-import { Card } from '../../src/ui/Card';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { YearChart } from '../../src/ui/YearChart';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
@@ -23,6 +24,9 @@ export default function Home() {
   const T = totals(list);
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
+  const yr = TODAY.slice(0, 4), yLast = +TODAY.slice(5, 7) - 1;
+  const yMonths = useMemo(() => Array.from({ length: 12 }, (_, m) => { const [x, y] = monthBounds(`${yr}-${String(m + 1).padStart(2, '0')}`); return totals(txnsIn(txns, x, y)); }), [txns, yr]);
+  const yInc = yMonths.map(m => m.income), yExp = yMonths.map(m => m.expense);
   const owedAll = ledgerTotals(ledger, people).owed;
 
   const d = new Date(TODAY + 'T00:00:00');
@@ -50,58 +54,60 @@ export default function Home() {
 
   return (
     <Screen header={header}>
-      <Card hero style={{ alignItems: 'center', gap: 10, paddingVertical: 20 }}>
-        <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>Total available balance</Txt>
-          <Amt value={totalBalance(accounts, txns, ledger)} v="display" color="heroFg" style={{ fontSize: 46, lineHeight: 54 }} />
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.heroSoft, paddingLeft: 14, paddingRight: 5, paddingVertical: 5, borderRadius: 999 }}>
+      <View style={{ alignItems: 'center', gap: 10, paddingTop: 14, paddingBottom: 6 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: -30, left: 0, right: 0, height: 210 }}>
+          <Svg width="100%" height="100%" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice">
+            <Defs><RadialGradient id="glow" cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor={t.accent} stopOpacity={t.dark ? 0.2 : 0.14} /><Stop offset="1" stopColor={t.accent} stopOpacity={0} /></RadialGradient></Defs>
+            <Rect width="300" height="210" fill="url(#glow)" />
+          </Svg>
+        </View>
+        <Txt v="label" color="muted">Total available balance</Txt>
+        <Amt value={totalBalance(accounts, txns, ledger)} v="display" style={{ fontSize: 46, lineHeight: 54 }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, paddingLeft: 14, paddingRight: 5, paddingVertical: 5, borderRadius: 999 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
             <Amt value={Math.abs(T.savings)} v="display" color={saved ? 'income' : 'danger'} style={{ fontSize: 15 }} />
-            <Txt v="caption" color="heroFg" style={{ fontSize: 12.5, opacity: 0.7 }}>{saved ? 'saved' : 'overspent'} this month</Txt>
+            <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{saved ? 'saved' : 'overspent'} this month</Txt>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: saved ? t.income : t.danger, paddingHorizontal: 9, height: 24, borderRadius: 999 }}>
             <Icon name={saved ? 'arrow-up-right' : 'arrow-down-right'} size={12} color={t.dark ? t.onAccent : '#FFFFFF'} />
             <Txt v="semi" style={{ fontSize: 12.5, color: t.dark ? t.onAccent : '#FFFFFF' }}>{T.rate}%</Txt>
           </View>
         </View>
-        {owedAll > 0 && <Txt v="caption" color="heroFg" style={{ opacity: 0.6, fontSize: 12 }}>Owed to you {inr(owedAll)}, not counted here</Txt>}
-      </Card>
-
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 4 }}>
-        <Txt v="h">This month</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>
+        {owedAll > 0 && <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Owed to you {inr(owedAll)}, not counted here</Txt>}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {([['Income', <Amt key="i" value={T.income} sign v="value" color="income" />], ['Expenses', <Amt key="e" value={-T.expense} sign v="value" color="expense" />]] as const).map(([label, val]) => (
-          <View key={label} style={{ width: '48%', flexGrow: 1, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 14, paddingHorizontal: 16, gap: 6 }}>
+
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 14, marginTop: 4 }}>
+        {([['Income', <Amt key="i" value={T.income} sign v="value" color="income" />], ['Expenses', <Amt key="e" value={-T.expense} sign v="value" color="expense" />]] as const).map(([label, val], i) => (
+          <View key={label} style={{ flex: 1, alignItems: 'center', gap: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line }}>
             <Txt v="label" color="muted">{label}</Txt>{val}
           </View>
         ))}
       </View>
 
-      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 13, paddingHorizontal: 16, opacity: pressed ? 0.7 : 1 })}>
-        <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="trending-up" size={18} color={t.accent} /></View>
-        <View style={{ flex: 1, gap: 1 }}><Txt v="semi">Year at a glance</Txt><Txt v="caption" color="muted">Every month on a graph</Txt><Txt v="caption" color="accent" style={{ marginTop: 2 }}>Or turn your phone sideways</Txt></View>
-        <Icon name="chevron-right" size={18} color={t.muted} />
+      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 14, paddingHorizontal: 14, gap: 8, opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ gap: 1 }}><Txt v="semi">Year at a glance</Txt><Txt v="caption" color="muted">Every month on a graph</Txt></View>
+          <Icon name="chevron-right" size={18} color={t.muted} />
+        </View>
+        <View pointerEvents="none"><YearChart income={yInc} expense={yExp} last={yLast} sel={yLast} onSel={() => {}} height={96} /></View>
+        <Txt v="caption" color="accent">Or turn your phone sideways</Txt>
       </Pressable>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8 }}>
-        <Txt v="h">Spending mix</Txt>
+        <Txt v="h">Spending mix</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>
       </View>
       {cats.length ? (
-        <View style={{ gap: 14, paddingTop: 4 }}>
-          <View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 2 }}>
-            {cats.map(c => <View key={c.id} style={{ flex: c.value, backgroundColor: c.color }} />)}
-          </View>
-          <View>
-            {cats.slice(0, 5).map((c, i) => (
-              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.color }} />
+        <View style={{ gap: 14, paddingHorizontal: 2 }}>
+          {cats.slice(0, 5).map(c => (
+            <View key={c.id} style={{ gap: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
                 <Txt v="semi" style={{ flex: 1, fontSize: 14.5 }} numberOfLines={1}>{c.name}</Txt>
-                <Txt v="caption" color="muted" style={{ width: 40, textAlign: 'right' }}>{Math.round((c.value / T.expense) * 100)}%</Txt>
+                <Txt v="caption" color="muted">{Math.round((c.value / T.expense) * 100)}%</Txt>
                 <Amt value={c.value} v="semi" style={{ fontSize: 14.5, minWidth: 72, textAlign: 'right' }} />
               </View>
-            ))}
-          </View>
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: t.surface2, overflow: 'hidden' }}><View style={{ width: `${Math.max(3, (c.value / cats[0].value) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: c.color }} /></View>
+            </View>
+          ))}
         </View>
       ) : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>No expenses in {mLabel(month)}.</Txt>}
 
