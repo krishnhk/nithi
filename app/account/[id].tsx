@@ -13,7 +13,6 @@ import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
-import { Button } from '../../src/ui/Button';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -92,7 +91,6 @@ export default function AccountDetail() {
             <View style={{ width: 64, height: 64, borderRadius: 22, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="list" size={26} color={t.muted} /></View>
             <Txt v="title" style={{ fontSize: 19 }}>No activity yet</Txt>
             <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Add what you spend or receive in {a.name} and it will show up here.</Txt>
-            <View style={{ alignSelf: 'stretch', marginTop: 8 }}><Button label="Add a transaction" onPress={() => router.push({ pathname: '/transaction/new', params: { account: a.id } })} /></View>
           </View>
         )}
       </>
