@@ -1,8 +1,7 @@
 import { fdate } from '../domain/dates';
 import { inr } from '../ui/format';
 
-/** `amount` is what is still owed; `of` is the original amount when part of it has been paid. */
-export interface RemindItem { label: string; amount: number; date: string; of?: number }
+export interface RemindItem { label: string; amount: number; date: string }
 
 /** UPI payment link. Tapping it on a phone lets the user pick any UPI app they have installed. */
 export const upiLink = (upi: string, amount: number) => `upi://pay?pa=${upi.trim()}&am=${amount}&cu=INR&tn=${encodeURIComponent('Shared expenses')}`;
@@ -20,7 +19,7 @@ type Args = { name: string; balance: number; items: RemindItem[]; upi?: string }
 export function remindParts({ name, balance, items }: Args) {
   const amt = inr(balance);
   const head = `Hi ${name} 👋 Just a gentle reminder about the ${amt} you owe me.`;
-  const lines = items.slice(0, 3).map(i => `${i.label} (${fdate(i.date).slice(0, 6)}): ${inr(i.amount)}${i.of ? ` left of ${inr(i.of)}` : ''}`);
+  const lines = items.slice(0, 3).map(i => `${i.label} (${fdate(i.date).slice(0, 6)}): ${inr(i.amount)}`);
   if (items.length > 3) lines.push(`and ${items.length - 3} more`);
   const listed = items.reduce((s, i) => s + i.amount, 0);
   if (items.length && listed !== balance) lines.push(`Already adjusted: ${listed > balance ? '−' : '+'}${inr(Math.abs(listed - balance))}`);

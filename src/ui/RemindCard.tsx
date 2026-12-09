@@ -39,7 +39,7 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
       <View style={{ marginTop: 26 }}>
         {shown.map((i, k) => (
           <View key={k} style={{ ...row, borderTopWidth: 1 }}>
-            <View style={{ flex: 1 }}><Text style={{ color: INK, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>{i.label}</Text><Text style={{ color: MUTED, fontSize: 12 }}>{fdate(i.date).slice(0, 6)}{i.of ? ` · ${inr(i.of - i.amount)} of ${inr(i.of)} received` : ''}</Text></View>
+            <View style={{ flex: 1 }}><Text style={{ color: INK, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>{i.label}</Text><Text style={{ color: MUTED, fontSize: 12 }}>{fdate(i.date).slice(0, 6)}</Text></View>
             <Text style={{ color: INK, fontSize: 15, fontWeight: '700' }}>{inr(i.amount)}</Text>
           </View>
         ))}

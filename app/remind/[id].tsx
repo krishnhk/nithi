@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { fdate } from '../../src/domain/dates';
-import { dueRows, owedItems, personBalance } from '../../src/domain/people';
+import { owedItems, personBalance } from '../../src/domain/people';
 import { remindMessage, upiCaption } from '../../src/lib/remind';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
@@ -27,9 +27,8 @@ export default function Remind() {
   const person = people.find(x => x.id === id);
   if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Remind</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
   const bal = personBalance(ledger, person.id), items = owedItems(ledger, person.id);
-  const whole = new Map(dueRows(ledger, person.id).map(r => [r.due.id, Math.abs(r.due.amount)]));
   const ticked = items.filter(e => !off.includes(e.id)), allTicked = ticked.length === items.length;
-  const list = ticked.map(e => ({ label: e.label, amount: e.amount, date: e.date, of: (whole.get(e.id) ?? 0) > e.amount ? whole.get(e.id) : undefined }));
+  const list = ticked.map(e => ({ label: e.label, amount: e.amount, date: e.date }));
   const total = allTicked ? bal : ticked.reduce((s, e) => s + e.amount, 0);
   const msg = remindMessage({ name: person.name, balance: total, items: list, upi: settings.upiId });
   const preview = remindMessage({ name: person.name, balance: total, items: list });
@@ -53,13 +52,13 @@ export default function Remind() {
         {items.length ? (
           <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
             {items.map((e, i) => {
-              const on = !off.includes(e.id), o = whole.get(e.id);
+              const on = !off.includes(e.id);
               return (
                 <Pressable key={e.id} onPress={() => setOff(x => (on ? [...x, e.id] : x.filter(y => y !== e.id)))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: i === items.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
                   <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on && <Icon name="check" size={14} color={t.onAccent} />}</View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Txt v="h" numberOfLines={1}>{e.label}</Txt>
-                    <Txt v="caption" color="muted" numberOfLines={1}>{fdate(e.date)}{o && o > e.amount ? ` · ${inr(o - e.amount)} of ${inr(o)} received` : ''}</Txt>
+                    <Txt v="caption" color="muted" numberOfLines={1}>{fdate(e.date)}</Txt>
                   </View>
                   <Txt v="h">{inr(e.amount)}</Txt>
                 </Pressable>

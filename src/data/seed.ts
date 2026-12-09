@@ -13,5 +13,5 @@ export const SEED_CATEGORIES: Category[] = [
   { id: 'c-ent', kind: 'expense', name: 'Entertainment', icon: 'film', color: '#2A9D8F', parentId: null },
 ];
 
-/** Lent / Borrowed categories were removed (dues replace them): drop them from older saved data and backups. */
+/** Lent / Borrowed categories were removed (no longer used): drop them from older saved data and backups. */
 export const dropLoanCategories = (cats: Category[]): Category[] => cats.filter(c => !c.loan);
