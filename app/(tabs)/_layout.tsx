@@ -18,7 +18,7 @@ export default function TabsLayout() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const hasAccount = useStore(s => s.accounts.some(a => !a.archived));
   const [need, setNeed] = useState(false);
   // Logging a transaction belongs where you review money (Home, Transactions). Insights is read-only; Accounts has its own add action.
-  const path = usePathname(), showAdd = ['/', '/transactions'].includes(path);
+  const path = usePathname(), showAdd = path === '/transactions';
   const hidden = useFab(s => s.hidden), setHidden = useFab(s => s.setHidden), [slide] = useState(() => new Animated.Value(0));
   useEffect(() => { setHidden(false); }, [path, setHidden]);
   useEffect(() => { Animated.timing(slide, { toValue: hidden ? 1 : 0, duration: 180, useNativeDriver: true }).start(); }, [hidden, slide]);

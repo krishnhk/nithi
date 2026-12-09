@@ -23,7 +23,7 @@ export default function Home() {
   const T = totals(list);
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
-  const HW = 220, HS = 18, HR = HW / 2 - HS / 2 - 1; // half ring: width, ring width, radius
+  const HW = 164, HS = 18, HR = HW / 2 - HS / 2 - 1; // half ring: width, ring width, radius
   const top = cats.slice(0, 4), rest = cats.slice(4).reduce((n, c) => n + c.value, 0);
   const slices = rest > 0 ? [...top, { id: '_other', name: 'Other', color: t.muted, value: rest }] : top;
   const owedAll = ledgerTotals(ledger, people).owed;
@@ -53,7 +53,7 @@ export default function Home() {
 
   return (
     <Screen header={header}>
-      <View style={{ alignItems: 'center', gap: 10, paddingTop: 34, paddingBottom: 6 }}>
+      <View style={{ alignItems: 'center', gap: 6, paddingTop: 10, paddingBottom: 0 }}>
         <View pointerEvents="none" style={{ position: 'absolute', top: -10, left: -16, right: -16, height: 190 }}>
           <Svg width="100%" height="100%" preserveAspectRatio="none">
             <Defs><RadialGradient id="glow" cx="50%" cy="50%" rx="50%" ry="50%"><Stop offset="0" stopColor={t.accent} stopOpacity={t.dark ? 0.16 : 0.1} /><Stop offset="0.55" stopColor={t.accent} stopOpacity={t.dark ? 0.05 : 0.03} /><Stop offset="1" stopColor={t.accent} stopOpacity={0} /></RadialGradient></Defs>
@@ -61,7 +61,7 @@ export default function Home() {
           </Svg>
         </View>
         <Txt v="label" color="muted">Total available balance</Txt>
-        <Amt value={totalBalance(accounts, txns, ledger)} v="display" style={{ fontSize: 46, lineHeight: 54 }} />
+        <Amt value={totalBalance(accounts, txns, ledger)} v="display" style={{ fontSize: 42, lineHeight: 48 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, paddingLeft: 14, paddingRight: 5, paddingVertical: 5, borderRadius: 999 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
             <Amt value={Math.abs(T.savings)} v="display" color={saved ? 'income' : 'danger'} style={{ fontSize: 15 }} />
@@ -75,7 +75,7 @@ export default function Home() {
         {owedAll > 0 && <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Owed to you {inr(owedAll)}, not counted here</Txt>}
       </View>
 
-      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 14, marginTop: 22 }}>
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 8, marginTop: 10 }}>
         {([['Income', <Amt key="i" value={T.income} sign v="value" color="income" />], ['Expenses', <Amt key="e" value={-T.expense} sign v="value" color="expense" />]] as const).map(([label, val], i) => (
           <View key={label} style={{ flex: 1, alignItems: 'center', gap: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line }}>
             <Txt v="label" color="muted">{label}</Txt>{val}
@@ -83,7 +83,7 @@ export default function Home() {
         ))}
       </View>
 
-      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ alignItems: 'center', gap: 2, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
+      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ alignItems: 'center', gap: 2, paddingVertical: 4, opacity: pressed ? 0.6 : 1 })}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="trending-up" size={16} color={t.accent} />
           <Txt v="semi" color="accent">Year at a glance</Txt>
@@ -92,8 +92,8 @@ export default function Home() {
         <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Or turn your phone sideways</Txt>
       </Pressable>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8 }}>
-        <Txt v="h">Spending mix</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 2 }}>
+        <Txt v="h">Spending mix</Txt><Pressable onPress={() => router.push('/insights')} accessibilityRole="button" accessibilityLabel="See all categories" hitSlop={10}><Txt v="semi" color="accent" style={{ fontSize: 13 }}>See all ›</Txt></Pressable>
       </View>
       {cats.length ? (
         <View style={{ gap: 6 }}>
@@ -106,11 +106,11 @@ export default function Home() {
               })}
             </Svg>
             <Txt v="caption" color="muted" style={{ fontSize: 11 }}>Spent</Txt>
-            <Amt value={T.expense} v="display" style={{ fontSize: 24, lineHeight: 28 }} />
+            <Amt value={T.expense} v="display" style={{ fontSize: 22, lineHeight: 26 }} />
           </View>
           <View style={{ marginTop: 6 }}>
             {slices.slice(0, 4).map((c, i) => (
-              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.color }} />
                 <Txt v="semi" style={{ flex: 1, fontSize: 14.5 }} numberOfLines={1}>{c.name}</Txt>
                 <Txt v="caption" color="muted" style={{ width: 38, textAlign: 'right' }}>{Math.round((c.value / T.expense) * 100)}%</Txt>
@@ -118,7 +118,6 @@ export default function Home() {
               </View>
             ))}
           </View>
-          <Pressable onPress={() => router.push('/insights')} accessibilityRole="button" accessibilityLabel="See all categories" style={({ pressed }) => ({ alignItems: 'center', paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}><Txt v="semi" color="accent" style={{ fontSize: 13 }}>See all categories ›</Txt></Pressable>
         </View>
       ) : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>No expenses in {mLabel(month)}.</Txt>}
 
