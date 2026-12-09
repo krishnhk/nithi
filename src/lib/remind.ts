@@ -3,7 +3,8 @@ import { inr } from '../ui/format';
 
 export type Tone = 'Friendly' | 'Neutral' | 'Firm';
 export const TONES: Tone[] = ['Friendly', 'Neutral', 'Firm'];
-export interface RemindItem { label: string; amount: number; date: string }
+/** `amount` is what is still owed; `of` is the original amount when part of it has been paid. */
+export interface RemindItem { label: string; amount: number; date: string; of?: number }
 
 /** UPI payment link. Tapping it on a phone lets the user pick any UPI app they have installed. */
 export const upiLink = (upi: string, amount: number) => `upi://pay?pa=${upi.trim()}&am=${amount}&cu=INR&tn=${encodeURIComponent('Shared expenses')}`;
@@ -25,7 +26,7 @@ export function remindParts({ name, balance, items, tone, days }: Args) {
     Neutral: `Hi ${name}, this is a reminder that you owe me ${amt}.`,
     Firm: `Hi ${name}, the ${amt} you owe me has been pending${since}. Please pay it back today.`,
   }[tone];
-  const lines = items.slice(0, 3).map(i => `${i.label} (${fdate(i.date).slice(0, 6)}): ${inr(i.amount)}`);
+  const lines = items.slice(0, 3).map(i => `${i.label} (${fdate(i.date).slice(0, 6)}): ${inr(i.amount)}${i.of ? ` left of ${inr(i.of)}` : ''}`);
   if (items.length > 3) lines.push(`and ${items.length - 3} more`);
   const listed = items.reduce((s, i) => s + i.amount, 0);
   if (items.length && listed !== balance) lines.push(`Already adjusted: ${listed > balance ? '−' : '+'}${inr(Math.abs(listed - balance))}`);

@@ -27,7 +27,7 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
       <View style={{ alignItems: 'center', marginTop: 22 }}>
         <Text style={{ color: '#FFFFFFD9', fontSize: 14 }}>Please pay</Text>
         <Text style={{ color: '#FFFFFF', fontSize: 50, fontWeight: '800', letterSpacing: -2, lineHeight: 58 }}>{inr(balance)}</Text>
-        <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>{items.length} shared expense{items.length === 1 ? '' : 's'}</Text>
+        <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>{items.length} item{items.length === 1 ? '' : 's'}</Text>
       </View>
       {id ? (
         <View style={{ alignItems: 'center', marginTop: 22 }}>
@@ -39,7 +39,7 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
       <View style={{ marginTop: 26 }}>
         {shown.map((i, k) => (
           <View key={k} style={{ ...row, borderTopWidth: 1 }}>
-            <View style={{ flex: 1 }}><Text style={{ color: INK, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>{i.label}</Text><Text style={{ color: MUTED, fontSize: 12 }}>{fdate(i.date).slice(0, 6)}</Text></View>
+            <View style={{ flex: 1 }}><Text style={{ color: INK, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>{i.label}</Text><Text style={{ color: MUTED, fontSize: 12 }}>{fdate(i.date).slice(0, 6)}{i.of ? ` · ${inr(i.of - i.amount)} of ${inr(i.of)} received` : ''}</Text></View>
             <Text style={{ color: INK, fontSize: 15, fontWeight: '700' }}>{inr(i.amount)}</Text>
           </View>
         ))}
