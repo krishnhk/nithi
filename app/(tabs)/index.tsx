@@ -7,7 +7,6 @@ import { monthBounds, mLabel, monthOf } from '../../src/domain/dates';
 import { byCategory, totalBalance, totals, txnsIn } from '../../src/domain/calc';
 import { Screen } from '../../src/ui/Screen';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { YearChart } from '../../src/ui/YearChart';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
@@ -24,9 +23,6 @@ export default function Home() {
   const T = totals(list);
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
-  const yr = TODAY.slice(0, 4), yLast = +TODAY.slice(5, 7) - 1;
-  const yMonths = useMemo(() => Array.from({ length: 12 }, (_, m) => { const [x, y] = monthBounds(`${yr}-${String(m + 1).padStart(2, '0')}`); return totals(txnsIn(txns, x, y)); }), [txns, yr]);
-  const yInc = yMonths.map(m => m.income), yExp = yMonths.map(m => m.expense);
   const owedAll = ledgerTotals(ledger, people).owed;
 
   const d = new Date(TODAY + 'T00:00:00');
@@ -55,10 +51,10 @@ export default function Home() {
   return (
     <Screen header={header}>
       <View style={{ alignItems: 'center', gap: 10, paddingTop: 14, paddingBottom: 6 }}>
-        <View pointerEvents="none" style={{ position: 'absolute', top: -30, left: 0, right: 0, height: 210 }}>
-          <Svg width="100%" height="100%" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice">
-            <Defs><RadialGradient id="glow" cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor={t.accent} stopOpacity={t.dark ? 0.2 : 0.14} /><Stop offset="1" stopColor={t.accent} stopOpacity={0} /></RadialGradient></Defs>
-            <Rect width="300" height="210" fill="url(#glow)" />
+        <View pointerEvents="none" style={{ position: 'absolute', top: -10, left: -16, right: -16, height: 190 }}>
+          <Svg width="100%" height="100%" preserveAspectRatio="none">
+            <Defs><RadialGradient id="glow" cx="50%" cy="50%" rx="50%" ry="50%"><Stop offset="0" stopColor={t.accent} stopOpacity={t.dark ? 0.16 : 0.1} /><Stop offset="0.55" stopColor={t.accent} stopOpacity={t.dark ? 0.05 : 0.03} /><Stop offset="1" stopColor={t.accent} stopOpacity={0} /></RadialGradient></Defs>
+            <Rect width="100%" height="100%" fill="url(#glow)" />
           </Svg>
         </View>
         <Txt v="label" color="muted">Total available balance</Txt>
@@ -84,13 +80,10 @@ export default function Home() {
         ))}
       </View>
 
-      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 14, paddingHorizontal: 14, gap: 8, opacity: pressed ? 0.7 : 1 })}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ gap: 1 }}><Txt v="semi">Year at a glance</Txt><Txt v="caption" color="muted">Every month on a graph</Txt></View>
-          <Icon name="chevron-right" size={18} color={t.muted} />
-        </View>
-        <View pointerEvents="none"><YearChart income={yInc} expense={yExp} last={yLast} sel={yLast} onSel={() => {}} height={96} /></View>
-        <Txt v="caption" color="accent">Or turn your phone sideways</Txt>
+      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 13, paddingHorizontal: 16, opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="trending-up" size={18} color={t.accent} /></View>
+        <View style={{ flex: 1, gap: 1 }}><Txt v="semi">Year at a glance</Txt><Txt v="caption" color="accent">Or turn your phone sideways</Txt></View>
+        <Icon name="chevron-right" size={18} color={t.muted} />
       </Pressable>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8 }}>
