@@ -24,7 +24,7 @@ export function BarChart({ data, color, labelEvery = 1 }: { data: Point[]; color
         ))}
       </View>
       <View style={{ flexDirection: 'row', gap, marginTop: 8, justifyContent: few ? 'center' : 'flex-start' }}>
-        {data.map((d, i) => <View key={d.key} style={{ ...cell, alignItems: 'center' }}>{i % labelEvery === 0 ? <Txt v="caption" color={i === active ? 'text' : 'muted'} style={{ fontSize: 10 }} numberOfLines={1}>{d.label}</Txt> : null}</View>)}
+        {data.map((d, i) => <View key={d.key} style={{ ...cell, alignItems: 'center' }}>{i % labelEvery === 0 ? <Txt v="caption" color={i === active ? 'text' : 'muted'} style={{ fontSize: 10, width: 40, textAlign: 'center' }}>{d.label}</Txt> : null}</View>)}
       </View>
     </View>
   );

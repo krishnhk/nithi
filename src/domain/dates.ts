@@ -21,6 +21,8 @@ export function fdate(iso: string, f = 'DD MMM YYYY') {
   if (f === 'YYYY-MM-DD') return iso;
   return `${pad(d)} ${MONTHS[m - 1].slice(0, 3)} ${y}`;
 }
+/** "09 Dec" for this year, "09 Dec 2025" for any other. */
+export function fdateShort(iso: string, thisYear: number = new Date().getFullYear()) { return +iso.slice(0, 4) === thisYear ? fdate(iso).slice(0, 6) : fdate(iso); }
 export const mShort = (key: string) => { const [y, m] = key.split('-').map(Number); return `${MONTHS[m - 1].slice(0, 3)} ${y}`; };
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** e.g. "Monday, 7 December" */

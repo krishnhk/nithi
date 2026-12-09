@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useStore } from '../store/useStore';
 import { rootOf } from '../domain/categories';
 import { useTheme } from '../theme/tokens';
-import { fdate } from '../domain/dates';
+import { fdateShort } from '../domain/dates';
 import type { Txn } from '../domain/types';
 import { Amt } from './Amt';
 import { Icon } from './Icon';
@@ -15,7 +15,7 @@ export function TxnRow({ tx, last, from, meta: mode = 'category-date' }: { tx: T
   const transfer = tx.type === 'transfer', own = categories.find(x => x.id === tx.categoryId), c = own ? rootOf(categories, own) : undefined, label = tx.loanWith ? `${tx.settled ? (tx.type === 'expense' ? 'Paid to' : 'Received from') : tx.type === 'expense' ? 'Lent to' : 'Borrowed from'} ${people.find(x => x.id === tx.loanWith)?.name ?? 'friend'}` : own?.name;
   const color = tx.loanWith ? t.muted : transfer ? t.accent : (c?.color ?? t.muted);
   const acct = accounts.find(a => a.id === tx.accountId)?.name;
-  const meta = transfer ? `${accounts.find(a => a.id === tx.accountId)?.name} → ${accounts.find(a => a.id === tx.toAccountId)?.name}` : mode === 'account-date' ? `${acct} · ${fdate(tx.date)}` : mode === 'category-account' ? `${label} · ${acct}` : `${label} · ${fdate(tx.date)}`;
+  const meta = transfer ? `${accounts.find(a => a.id === tx.accountId)?.name} → ${accounts.find(a => a.id === tx.toAccountId)?.name}` : mode === 'account-date' ? `${acct} · ${fdateShort(tx.date)}` : mode === 'category-account' ? `${label} · ${acct}` : `${label} · ${fdateShort(tx.date)}`;
   const payer = tx.paidBy ? people.find(p => p.id === tx.paidBy)?.name : undefined;
   const meta2 = payer ? `${label} · Paid by ${payer}` : tx.myShare !== undefined && tx.myShare < tx.amount ? `${meta} · Split` : meta;
   const incoming = transfer && from ? tx.toAccountId === from : tx.type === 'income';

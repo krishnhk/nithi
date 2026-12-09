@@ -23,7 +23,7 @@ function Row({ icon, title, value, onPress, last, danger, disabled, toggle }: { 
   const t = useTheme();
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole={toggle === undefined ? 'button' : 'switch'} accessibilityLabel={title} accessibilityState={toggle === undefined ? { disabled: !!disabled } : { disabled: !!disabled, checked: toggle }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 })}>
-      <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: danger ? t.danger + '22' : t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={18} color={danger ? t.danger : t.accent} /></View>
+      <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: danger ? t.danger + '22' : t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={18} color={danger ? t.danger : t.muted} /></View>
       <Txt v="semi" style={{ flex: 1, color: danger ? t.danger : t.text }}>{title}</Txt>
       {value ? <Txt v="caption" color="muted" numberOfLines={1} style={{ maxWidth: 140 }}>{value}</Txt> : null}
       {toggle === undefined ? <Icon name="chevron-right" size={18} color={t.muted} /> : (
@@ -69,23 +69,32 @@ export default function Settings() {
   const def = accounts.find(a => a.id === settings.defaultAccountId);
   return (
     <Screen rule header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
+      <Txt v="h">Appearance</Txt>
       <Card style={{ gap: 12 }}>
         <Txt v="semi">Theme</Txt>
         <Segmented<SettingsT['theme']> options={[{ key: 'system', label: 'System' }, { key: 'light', label: 'Light' }, { key: 'dark', label: 'Dark' }]} value={settings.theme} onChange={setTheme} />
       </Card>
 
-      <Txt v="h" style={{ marginTop: 10 }}>Preferences</Txt>
+      <Txt v="h" style={{ marginTop: 10 }}>Money</Txt>
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         <Row icon="credit-card" title="Default account" value={def?.name ?? (accounts.some(a => !a.archived) ? undefined : 'No accounts yet')} disabled={!accounts.some(a => !a.archived)} onPress={() => setPick(true)} />
-        <Row icon="bell" title="Daily reminder" toggle={settings.reminderOn} onPress={flipReminder} />
         <Row icon="at-sign" title="UPI ID" value={settings.upiId || 'Not set'} onPress={() => { setUpi(settings.upiId ?? ''); setDlg('upi'); }} />
         <Row icon="tag" title="Categories" onPress={() => router.push({ pathname: '/category/manage', params: { kind: 'expense' } })} last />
       </Card>
 
-      <Txt v="h" style={{ marginTop: 10 }}>Data</Txt>
+      <Txt v="h" style={{ marginTop: 10 }}>Reminders</Txt>
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
-        <Row icon="share" title="Export data" value="CSV or JSON" onPress={() => setDlg('export')} />
-        <Row icon="upload" title="Import data" value="JSON" onPress={chooseFile} />
+        <Row icon="bell" title="Daily reminder" toggle={settings.reminderOn} onPress={flipReminder} last />
+      </Card>
+
+      <Txt v="h" style={{ marginTop: 10 }}>Backup</Txt>
+      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+        <Row icon="download" title="Export data" value="CSV or JSON" onPress={() => setDlg('export')} />
+        <Row icon="upload" title="Import data" value="JSON" onPress={chooseFile} last />
+      </Card>
+
+      <Txt v="h" style={{ marginTop: 10, color: t.danger }}>Danger zone</Txt>
+      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         <Row icon="trash-2" title="Erase all data" danger onPress={() => setDlg('erase')} last />
       </Card>
 
