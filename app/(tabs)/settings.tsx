@@ -9,7 +9,6 @@ import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { Icon } from '../../src/ui/Icon';
-import { Segmented } from '../../src/ui/Segmented';
 import { AccountSheet } from '../../src/ui/Pickers';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
@@ -44,11 +43,13 @@ const Fact = ({ k, v, last }: { k: string; v: string; last?: boolean }) => {
   );
 };
 
+const THEMES: { key: SettingsT['theme']; label: string; hint: string }[] = [{ key: 'system', label: 'System', hint: 'Follows your phone' }, { key: 'light', label: 'Light', hint: 'Always light' }, { key: 'dark', label: 'Dark', hint: 'Always dark' }];
+
 export default function Settings() {
   const t = useTheme(); const router = useRouter();
   const { accounts, categories, txns, goals, people, ledger, settings, setUpiId, setTheme, setDefaultAccount, setReminder, restore, eraseAll } = useStore();
   const [pick, setPick] = useState(false);
-  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'upi'>(null);
+  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'upi' | 'theme'>(null);
   const [notice, setNotice] = useState<null | { title: string; body: string }>(null);
   const [upi, setUpi] = useState('');
   const [pending, setPending] = useState<Snapshot | null>(null);
@@ -70,9 +71,8 @@ export default function Settings() {
   return (
     <Screen rule header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
       <Txt v="h">Appearance</Txt>
-      <Card style={{ gap: 12 }}>
-        <Txt v="semi">Theme</Txt>
-        <Segmented<SettingsT['theme']> options={[{ key: 'system', label: 'System' }, { key: 'light', label: 'Light' }, { key: 'dark', label: 'Dark' }]} value={settings.theme} onChange={setTheme} />
+      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+        <Row icon={settings.theme === 'light' ? 'sun' : settings.theme === 'dark' ? 'moon' : 'smartphone'} title="Theme" value={THEMES.find(x => x.key === settings.theme)?.label} onPress={() => setDlg('theme')} last />
       </Card>
 
       <Txt v="h" style={{ marginTop: 10 }}>Money</Txt>
@@ -128,6 +128,16 @@ export default function Settings() {
         <View style={{ gap: 10, paddingBottom: 8 }}>
           <Button label="Erase everything" variant="danger" onPress={() => run(async () => { eraseAll(); await cancelDaily(); setReminder(false); setNotice({ title: 'Data erased', body: 'nithi is now empty. Add an account to start again.' }); })} />
           <Button label="Cancel" variant="secondary" onPress={() => setDlg(null)} />
+        </View>
+      </Popup>
+      <Popup visible={dlg === 'theme'} onClose={() => setDlg(null)} title="Theme">
+        <View style={{ paddingBottom: 8 }}>
+          {THEMES.map((o, k) => (
+            <Pressable key={o.key} onPress={() => { setTheme(o.key); setDlg(null); }} accessibilityRole="radio" accessibilityState={{ selected: settings.theme === o.key }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: k ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+              <View style={{ flex: 1 }}><Txt v="semi">{o.label}</Txt><Txt v="caption" color="muted">{o.hint}</Txt></View>
+              {settings.theme === o.key && <Icon name="check" size={20} color={t.accent} />}
+            </Pressable>
+          ))}
         </View>
       </Popup>
       <Popup visible={dlg === 'upi'} onClose={() => setDlg(null)} title="UPI ID">
