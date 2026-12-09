@@ -13,6 +13,7 @@ import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
+import { Button } from '../../src/ui/Button';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -43,7 +44,7 @@ export default function AccountDetail() {
   }, [a, txns, ledger]);
   if (!a) return <Screen header={<Txt v="title">Account</Txt>}><Txt v="caption" color="muted">This account could not be found.</Txt></Screen>;
 
-  const st = accountStyle(a.type), bal = balanceOf(a, txns, ledger), change = bal - trend[0];
+  const empty = !txns.some(x => x.accountId === a.id || x.toAccountId === a.id), st = accountStyle(a.type), bal = balanceOf(a, txns, ledger), change = bal - trend[0];
   // Every movement of this account, loans and corrections included, so the figures add up to the balance.
   const own = txns.filter(x => x.accountId === a.id);
   const sumOf = (l: Txn[], type: Txn['type']) => l.filter(x => x.type === type).reduce((n, x) => n + x.amount, 0);
@@ -73,19 +74,27 @@ export default function AccountDetail() {
           <Txt v="caption" color="muted">in the last 30 days</Txt>
         </View>
       </View>
-      <Trend values={trend} color={st.color} />
+      {!empty && <Trend values={trend} color={st.color} />}
 
       <>
         <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
           <Txt v="semi" style={{ paddingTop: 12 }}>How the balance adds up</Txt>
           {sumRow('Opening balance', a.opening)}
-          {sumRow('Money in', inAll, false, false, 'income')}
-          {sumRow('Money out', -outAll, false, false, 'expense')}
+          {sumRow('Money in', inAll, false, false, inAll ? 'income' : undefined)}
+          {sumRow('Money out', -outAll, false, false, outAll ? 'expense' : undefined)}
           {sumRow('Transfers', transfers, !other, false, transfers === 0 ? undefined : transfers > 0 ? 'income' : 'expense')}
           {other !== 0 && sumRow('Earlier settle-ups', other, true, false, other > 0 ? 'income' : 'expense')}
           <View style={{ height: 1, backgroundColor: t.line }} />
           {sumRow('Balance', bal, true, true)}
         </Card>
+        {empty && (
+          <View style={{ alignItems: 'center', gap: 8, paddingTop: 36, paddingHorizontal: 12 }}>
+            <View style={{ width: 64, height: 64, borderRadius: 22, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="list" size={26} color={t.muted} /></View>
+            <Txt v="title" style={{ fontSize: 19 }}>No activity yet</Txt>
+            <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Add what you spend or receive in {a.name} and it will show up here.</Txt>
+            <View style={{ alignSelf: 'stretch', marginTop: 8 }}><Button label="Add a transaction" onPress={() => router.push({ pathname: '/transaction/new', params: { account: a.id } })} /></View>
+          </View>
+        )}
       </>
     </Screen>
   );
