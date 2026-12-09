@@ -16,17 +16,21 @@ import { Button } from '../../src/ui/Button';
 import { TextField } from '../../src/ui/TextField';
 import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../../src/lib/dataIO';
 import { inr } from '../../src/ui/format';
-import { cancelDaily, REMINDER_LABEL, remindersScheduled, scheduleDaily } from '../../src/lib/reminder';
+import { cancelDaily, remindersScheduled, scheduleDaily } from '../../src/lib/reminder';
 
 /** One row: icon tile, title, value on the right, chevron. */
-function Row({ icon, title, value, onPress, last, danger, disabled }: { icon: string; title: string; value?: string; onPress: () => void; last?: boolean; danger?: boolean; disabled?: boolean }) {
+function Row({ icon, title, value, onPress, last, danger, disabled, toggle }: { icon: string; title: string; value?: string; onPress: () => void; last?: boolean; danger?: boolean; disabled?: boolean; toggle?: boolean }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 })}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole={toggle === undefined ? 'button' : 'switch'} accessibilityLabel={title} accessibilityState={toggle === undefined ? { disabled: !!disabled } : { disabled: !!disabled, checked: toggle }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 })}>
       <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: danger ? t.danger + '22' : t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={18} color={danger ? t.danger : t.accent} /></View>
       <Txt v="semi" style={{ flex: 1, color: danger ? t.danger : t.text }}>{title}</Txt>
       {value ? <Txt v="caption" color="muted" numberOfLines={1} style={{ maxWidth: 140 }}>{value}</Txt> : null}
-      <Icon name="chevron-right" size={18} color={t.muted} />
+      {toggle === undefined ? <Icon name="chevron-right" size={18} color={t.muted} /> : (
+        <View style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: toggle ? t.accent : t.surface2, borderWidth: 1, borderColor: toggle ? t.accent : t.line, justifyContent: 'center', paddingHorizontal: 3, alignItems: toggle ? 'flex-end' : 'flex-start' }}>
+          <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: toggle ? t.onAccent : t.muted }} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -44,23 +48,21 @@ export default function Settings() {
   const t = useTheme(); const router = useRouter();
   const { accounts, categories, txns, goals, people, ledger, settings, setUpiId, setTheme, setDefaultAccount, setReminder, restore, eraseAll } = useStore();
   const [pick, setPick] = useState(false);
-  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'reminder' | 'upi'>(null);
+  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'upi'>(null);
   const [notice, setNotice] = useState<null | { title: string; body: string }>(null);
   const [upi, setUpi] = useState('');
   const [pending, setPending] = useState<Snapshot | null>(null);
-  const [rOn, setROn] = useState(false);
-  const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings, people, ledger });
+    const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings, people, ledger });
   const fail = (e: unknown) => setNotice({ title: 'Something went wrong', body: e instanceof Error ? e.message : 'Please try again.' });
   const run = async (fn: () => Promise<void>) => { setDlg(null); try { await fn(); } catch (e) { fail(e); } };
 
   // The store is in memory, so pick up a reminder that is already scheduled on the device.
   useEffect(() => { remindersScheduled().then(on => { if (on) setReminder(true); }).catch(() => {}); }, [setReminder]);
 
-  const openReminder = () => { setROn(settings.reminderOn); setDlg('reminder'); };
-  const saveReminder = () => run(async () => {
-    if (!rOn) { await cancelDaily(); setReminder(false); return; }
-    if (await scheduleDaily()) { setReminder(true); setNotice({ title: 'Reminders on', body: `You will be reminded every day at ${REMINDER_LABEL}.` }); }
-    else { setReminder(false); setNotice({ title: 'Notifications are off', body: 'Allow notifications for nithi in your phone settings to get daily reminders.' }); }
+  const flipReminder = () => run(async () => {
+    if (settings.reminderOn) { await cancelDaily(); setReminder(false); return; }
+    if (await scheduleDaily()) setReminder(true);
+    else setNotice({ title: 'Notifications are off', body: 'Allow notifications for nithi in your phone settings to get daily reminders.' });
   });
   const doRestore = () => run(async () => { if (pending) { restore(pending); setPending(null); setNotice({ title: 'Data imported', body: 'Your accounts, categories and transactions were replaced with the imported file.' }); } });
   const chooseFile = () => run(async () => { const d = await pickBackup(); if (d) { setPending(d); setDlg('restore'); } });
@@ -75,7 +77,7 @@ export default function Settings() {
       <Txt v="h" style={{ marginTop: 10 }}>Preferences</Txt>
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         <Row icon="credit-card" title="Default account" value={def?.name ?? (accounts.some(a => !a.archived) ? undefined : 'No accounts yet')} disabled={!accounts.some(a => !a.archived)} onPress={() => setPick(true)} />
-        <Row icon="bell" title="Daily reminder" value={settings.reminderOn ? '4 times a day' : 'Off'} onPress={openReminder} />
+        <Row icon="bell" title="Daily reminder" toggle={settings.reminderOn} onPress={flipReminder} />
         <Row icon="at-sign" title="UPI ID" value={settings.upiId || 'Not set'} onPress={() => { setUpi(settings.upiId ?? ''); setDlg('upi'); }} />
         <Row icon="tag" title="Categories" onPress={() => router.push({ pathname: '/category/manage', params: { kind: 'expense' } })} last />
       </Card>
@@ -118,11 +120,6 @@ export default function Settings() {
           <Button label="Erase everything" variant="danger" onPress={() => run(async () => { eraseAll(); await cancelDaily(); setReminder(false); setNotice({ title: 'Data erased', body: 'nithi is now empty. Add an account to start again.' }); })} />
           <Button label="Cancel" variant="secondary" onPress={() => setDlg(null)} />
         </View>
-      </Popup>
-      <Popup visible={dlg === 'reminder'} onClose={() => setDlg(null)} title="Daily reminder">
-        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 12 }}>A gentle nudge to log your spending, four times a day: 10 AM, 2 PM, 6 PM and 10 PM.</Txt>
-        <Segmented options={[{ key: 'off', label: 'Off' }, { key: 'on', label: 'On' }]} value={rOn ? 'on' : 'off'} onChange={k => setROn(k === 'on')} />
-        <View style={{ paddingTop: 14, paddingBottom: 8 }}><Button label="Save" onPress={saveReminder} /></View>
       </Popup>
       <Popup visible={dlg === 'upi'} onClose={() => setDlg(null)} title="UPI ID">
         <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 12 }}>Added to payment reminders you send to friends, so they can pay you back in one tap.</Txt>
