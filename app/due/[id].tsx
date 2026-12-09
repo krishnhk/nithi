@@ -20,13 +20,13 @@ import { inr } from '../../src/ui/format';
 /** One due: how much is paid, every payment (each can be undone), and edit / delete. */
 export default function Due() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const { id } = useLocalSearchParams<{ id: string }>();
-  const { people, ledger, accounts, receivePayment, undoPayment, deleteDue } = useStore();
+  const { people, ledger, accounts, closeDue, undoPayment, deleteDue } = useStore();
   const [dlg, setDlg] = useState<null | 'edit' | 'delete'>(null);
   const entry = ledger.find(e => e.id === id && e.kind === 'due');
   if (!entry) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Due</Txt>}><Txt v="caption" color="muted">This due could not be found.</Txt></Screen>;
   const r = dueRows(ledger, entry.personId).find(x => x.due.id === id)!, person = people.find(p => p.id === entry.personId), mine = entry.amount > 0, total = Math.abs(entry.amount);
   const fromBook = !!entry.txId;
-  const markPaid = () => { receivePayment({ personId: entry.personId, amount: r.left, accountId: '', date: TODAY, allocations: [{ dueId: entry.id, amount: r.left }] }); toast('Marked as paid'); };
+  const markPaid = () => { closeDue(entry.id, TODAY); toast('Marked as paid'); };
   const del = () => { deleteDue(entry.id); setDlg(null); router.back(); };
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -42,10 +42,10 @@ export default function Due() {
             {r.payments.map((e, i) => (
               <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: i === r.payments.length - 1 ? 0 : 1, borderBottomColor: t.line }}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Txt v="h">{inr(Math.abs(e.amount))}</Txt>
-                  <Txt v="caption" color="muted" numberOfLines={1}>{fdate(e.date)} · {e.accountId ? accounts.find(a => a.id === e.accountId)?.name ?? 'Account' : 'Not in an account'}</Txt>
+                  <Txt v="h">{inr(Math.abs(e.amount))}{e.label === 'Netted' ? ' netted' : ''}</Txt>
+                  <Txt v="caption" color="muted" numberOfLines={1}>{fdate(e.date)} · {e.label === 'Netted' ? 'Netted against what you owe each other' : e.accountId ? accounts.find(a => a.id === e.accountId)?.name ?? 'Account' : 'Not in an account'}</Txt>
                 </View>
-                <Pressable onPress={() => { undoPayment(e.id); toast('Payment undone'); }} hitSlop={8} accessibilityRole="button" accessibilityLabel="Undo payment"><Txt v="semi" color="danger">Undo</Txt></Pressable>
+                {(e.label !== 'Netted' || e.group) && <Pressable onPress={() => { undoPayment(e.id); toast(e.group ? 'Payment undone, with everything it settled' : 'Payment undone'); }} hitSlop={8} accessibilityRole="button" accessibilityLabel="Undo payment"><Txt v="semi" color="danger">Undo</Txt></Pressable>}
               </View>
             ))}
           </Card>
@@ -58,7 +58,12 @@ export default function Due() {
           </View>
         )}
       </Screen>
-      {!r.done && <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.line }}><Button label={`Mark rest ${inr(r.left)} as paid`} onPress={markPaid} /></View>}
+      {!r.done && (
+        <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.line, gap: 6 }}>
+          <Button label={mine ? `Receive for this due` : `Pay this due`} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: entry.personId, due: entry.id } })} />
+          <Pressable onPress={markPaid} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'center', paddingVertical: 8 }}><Txt v="semi" color="muted">Mark as paid, no money moved</Txt></Pressable>
+        </View>
+      )}
       <AddDuePopup visible={dlg === 'edit'} onClose={() => setDlg(null)} personId={entry.personId} editId={entry.id} />
       <Popup visible={dlg === 'delete'} onClose={() => setDlg(null)} title="Delete this due?">
         <Txt v="caption" color="muted" style={{ fontSize: 14, marginBottom: 12 }}>It has {r.payments.length} payment{r.payments.length === 1 ? '' : 's'}. Deleting the due removes them too.</Txt>

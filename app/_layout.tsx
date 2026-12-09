@@ -13,17 +13,21 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } f
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme/tokens';
 import { AnimatedSplash } from '../src/ui/AnimatedSplash';
+import { TODAY } from '../src/domain/clock';
 import { useStore } from '../src/store/useStore';
 
 /** Keeps "X owes you" notifications in step with the ledger, and opens the person's reminder when one is tapped. */
 function OweAlerts() {
   const router = useRouter(), people = useStore(s => s.people), ledger = useStore(s => s.ledger);
+  const netDues = useStore(s => s.netDues);
   useEffect(() => { syncOweAlerts(people, ledger).catch(() => {}); }, [people, ledger]);
+  // Someone whose balance is zero keeps no open dues: close any that run against each other.
+  useEffect(() => { people.forEach(p => netDues(p.id, TODAY)); }, [people, ledger, netDues]);
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const open = (r: Notifications.NotificationResponse | null) => {
       const id = r?.notification.request.content.data?.personId;
-      if (typeof id === 'string') router.push({ pathname: '/person/[id]', params: { id, remind: '1' } });
+      if (typeof id === 'string') router.push({ pathname: '/remind/[id]', params: { id } });
     };
     Notifications.getLastNotificationResponseAsync().then(open).catch(() => {});
     const sub = Notifications.addNotificationResponseReceivedListener(open);

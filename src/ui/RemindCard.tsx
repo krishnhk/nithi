@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { fdate } from '../domain/dates';
-import { RemindItem, Tone, upiLink } from '../lib/remind';
+import { RemindItem, upiLink } from '../lib/remind';
 import { inr } from './format';
 
 const INK = '#111412', MUTED = '#6B6E69', LINE = '#E3E1DA', W = 360;
@@ -11,7 +11,7 @@ export const REMIND_CARD_WIDTH = W;
 
 /** The reminder as a phone-screen sized picture to share: curved green hero, a small QR on the seam, then the items. Captured with captureRef. */
 export type CardRef = ComponentRef<typeof View>;
-export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Ref<CardRef>; name: string; balance: number; items: RemindItem[]; tone: Tone; upi?: string; days?: number }) {
+export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Ref<CardRef>; name: string; balance: number; items: RemindItem[]; upi?: string }) {
   const id = upi?.trim(), shown = items.slice(0, 5), more = items.length - shown.length, listed = items.reduce((s, i) => s + i.amount, 0), adj = listed - balance;
   const row = { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: LINE } as const;
   return (

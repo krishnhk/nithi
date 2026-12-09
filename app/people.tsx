@@ -15,12 +15,11 @@ import { Avatar } from '../src/ui/Avatar';
 import { Button } from '../src/ui/Button';
 import { Popup } from '../src/ui/Popup';
 import { noOutline } from '../src/ui/TextField';
-import { AddDuePopup } from '../src/ui/DuePopups';
 
 /** Who owes you and whom you owe, from shared expenses. */
 export default function People() {
   const t = useTheme(); const router = useRouter(); const { people, ledger, addPerson } = useStore();
-  const [add, setAdd] = useState(false), [name, setName] = useState(''), [due, setDue] = useState(false);
+  const [add, setAdd] = useState(false), [name, setName] = useState('');
   const rows = people.map(p => ({ p, bal: personBalance(ledger, p.id) }));
   const owes = rows.filter(r => r.bal > 0).sort((a, b) => b.bal - a.bal), owe = rows.filter(r => r.bal < 0).sort((a, b) => a.bal - b.bal), settled = rows.filter(r => r.bal === 0);
   const tot = ledgerTotals(ledger, people);
@@ -52,8 +51,8 @@ export default function People() {
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={28} color={t.muted} /></View>
           <Txt v="title" style={{ fontSize: 19 }}>No one yet</Txt>
-          <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Split an expense or add a due to start tracking who owes you.</Txt>
-          <View style={{ alignSelf: 'stretch', marginTop: 10, gap: 10 }}><Button label="Add due" onPress={() => setDue(true)} /><Button label="Add person" variant="secondary" onPress={() => setAdd(true)} /></View>
+          <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Split an expense to start tracking who owes you.</Txt>
+          <View style={{ alignSelf: 'stretch', marginTop: 10 }}><Button label="Add person" onPress={() => setAdd(true)} /></View>
         </View>
       ) : (
         <>
@@ -81,14 +80,9 @@ export default function People() {
           )}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
             <Txt v="h">{active.length ? 'Pending' : 'People'}</Txt>
-            <View style={{ flexDirection: 'row', gap: 16 }}>
-              <Pressable onPress={() => setDue(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add due" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add due</Txt>
-              </Pressable>
-              <Pressable onPress={() => setAdd(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add person" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add person</Txt>
-              </Pressable>
-            </View>
+            <Pressable onPress={() => setAdd(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add person" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add person</Txt>
+            </Pressable>
           </View>
           {active.length > 0 && <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>{active.map((r, i) => row(r, i, active.length))}</Card>}
           {settled.length > 0 && (
@@ -109,7 +103,6 @@ export default function People() {
           )}
         </>
       )}
-      <AddDuePopup visible={due} onClose={() => setDue(false)} />
       <Popup visible={add} onClose={() => setAdd(false)} title="Add person">
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
           <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={save} returnKeyType="done"

@@ -1,15 +1,12 @@
-import { useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
 import { fdate } from '../../src/domain/dates';
 import { dueRows, oldestOwedDays, owedItems, personBalance } from '../../src/domain/people';
-import { remindMessage, upiCaption, TONES, Tone } from '../../src/lib/remind';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
@@ -17,41 +14,19 @@ import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Avatar } from '../../src/ui/Avatar';
 import { Button } from '../../src/ui/Button';
-import { Popup } from '../../src/ui/Popup';
-import { AddDuePopup, Chip, ReceivePopup } from '../../src/ui/DuePopups';
-import { CardRef, RemindCard } from '../../src/ui/RemindCard';
-import { toast } from '../../src/ui/Toast';
+import { AddDuePopup } from '../../src/ui/DuePopups';
 import { inr } from '../../src/ui/format';
 
 export default function Person() {
-  const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const p = useLocalSearchParams<{ id: string; remind?: string }>();
-  const { people, ledger, settings, removePerson } = useStore();
+  const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const p = useLocalSearchParams<{ id: string }>();
+  const { people, ledger, removePerson } = useStore();
   const person = people.find(x => x.id === p.id);
-  const card = useRef<CardRef>(null);
-  const [dlg, setDlg] = useState<null | 'receive' | 'remind' | 'due'>(p.remind ? 'remind' : null);
-  const [tone, setTone] = useState<Tone>('Friendly'), [off, setOff] = useState<string[]>([]);
+  const [dlg, setDlg] = useState<null | 'due'>(null);
   if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Person</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
   const bal = personBalance(ledger, person.id), owes = bal > 0, owe = bal < 0, abs = Math.abs(bal);
   const rows = dueRows(ledger, person.id), openDues = rows.filter(r => !r.done), paidDues = rows.filter(r => r.done);
   const entries = ledger.filter(e => e.personId === person.id && e.kind !== 'due' && !e.applyTo).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const items = owedItems(ledger, person.id), days = oldestOwedDays(ledger, person.id, TODAY);
-  const whole = new Map(rows.map(r => [r.due.id, r.due.amount]));
-  const ticked = items.filter(e => !off.includes(e.id)), allTicked = ticked.length === items.length;
-  const remindItems = ticked.map(e => ({ label: e.label, amount: e.amount, date: e.date, of: whole.get(e.id) && whole.get(e.id)! > e.amount ? whole.get(e.id) : undefined }));
-  const remindTotal = allTicked ? bal : ticked.reduce((s, e) => s + e.amount, 0);
-  const msg = remindMessage({ name: person.name, balance: remindTotal, items: remindItems, days, tone, upi: settings.upiId });
-  const preview = remindMessage({ name: person.name, balance: remindTotal, items: remindItems, days, tone });
-  const shareImage = async () => {
-    try {
-      const uri = await captureRef(card, { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
-      if (Platform.OS === 'web') { const a = document.createElement('a'); a.href = uri; a.download = `reminder-${person.name}.png`; a.click(); setDlg(null); return; }
-      setDlg(null);
-      // Loaded only on a phone: the package needs native code and would crash the web build at startup.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const RNShare = (require('react-native-share') as typeof import('react-native-share')).default;
-      await RNShare.open({ url: uri, type: 'image/png', message: upiCaption(settings.upiId, remindTotal, person.name), title: `Remind ${person.name}`, failOnCancel: false });
-    } catch { toast('Could not create the image'); }
-  };
   const dueRow = (r: ReturnType<typeof dueRows>[number], i: number, n: number) => {
     const mine = r.due.amount > 0, c = r.done ? t.muted : mine ? t.accent : t.warn, total = Math.abs(r.due.amount);
     return (
@@ -126,28 +101,10 @@ export default function Person() {
         )}
       </Screen>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.line }}>
-        {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => { setOff([]); setDlg('remind'); }} /></View>}<View style={{ flex: 1 }}><Button label={owes ? 'Receive payment' : 'Pay'} onPress={() => setDlg('receive')} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>You&apos;re all settled with {person.name}.</Txt>}
+        {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => router.push({ pathname: '/remind/[id]', params: { id: person.id } })} /></View>}<View style={{ flex: 1 }}><Button label={owes ? 'Receive payment' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>You&apos;re all settled with {person.name}.</Txt>}
       </View>
 
-      <ReceivePopup visible={dlg === 'receive'} onClose={() => setDlg(null)} personId={person.id} />
       <AddDuePopup visible={dlg === 'due'} onClose={() => setDlg(null)} personId={person.id} />
-
-      {dlg === 'remind' && <View pointerEvents="none" style={{ position: 'absolute', left: -2000, top: 0, width: 360 }}><RemindCard cardRef={card} name={person.name} balance={remindTotal} items={remindItems} days={days} tone={tone} upi={settings.upiId} /></View>}
-      <Popup visible={dlg === 'remind'} onClose={() => setDlg(null)} title="Remind">
-        <Txt v="label" color="muted" style={{ marginBottom: 6 }}>Include</Txt>
-        <View style={{ marginBottom: 12 }}>{items.map(e => { const on = !off.includes(e.id); return (
-          <Pressable key={e.id} onPress={() => setOff(o => (on ? [...o, e.id] : o.filter(x => x !== e.id)))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 }}>
-            <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on && <Icon name="check" size={14} color={t.onAccent} />}</View>
-            <Txt v="body" numberOfLines={1} style={{ flex: 1 }}>{e.label}</Txt><Txt v="semi">{inr(e.amount)}</Txt>
-          </Pressable>); })}</View>
-        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>{TONES.map(x => <Chip key={x} label={x} on={tone === x} onPress={() => setTone(x)} />)}</View>
-        <View style={{ backgroundColor: t.surface2, borderRadius: 14, padding: 14 }}><Txt style={{ fontSize: 14, lineHeight: 20 }}>{preview}</Txt></View>
-        {!settings.upiId?.trim() && <Txt v="caption" color="muted" style={{ marginTop: 10 }}>Add your UPI ID in Settings to include it in the image.</Txt>}
-        <View style={{ gap: 10, paddingTop: 16, paddingBottom: 8 }}>
-          <Button label={`Share ${inr(remindTotal)} on WhatsApp`} disabled={!ticked.length} onPress={shareImage} />
-          <Button label="Copy text" variant="secondary" onPress={async () => { await Clipboard.setStringAsync(msg); setDlg(null); toast('Message copied'); }} />
-        </View>
-      </Popup>
     </View>
   );
 }
