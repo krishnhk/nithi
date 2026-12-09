@@ -14,11 +14,9 @@ import { AccountSheet } from '../../src/ui/Pickers';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
 import { TextField } from '../../src/ui/TextField';
-import { TimePanel } from '../../src/ui/TimePanel';
-import { fmtTime } from '../../src/domain/dates';
 import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../../src/lib/dataIO';
 import { inr } from '../../src/ui/format';
-import { cancelDaily, scheduledTime, scheduleDaily } from '../../src/lib/reminder';
+import { cancelDaily, REMINDER_LABEL, remindersScheduled, scheduleDaily } from '../../src/lib/reminder';
 
 /** One row: icon tile, title, value on the right, chevron. */
 function Row({ icon, title, value, onPress, last, danger, disabled }: { icon: string; title: string; value?: string; onPress: () => void; last?: boolean; danger?: boolean; disabled?: boolean }) {
@@ -50,19 +48,19 @@ export default function Settings() {
   const [notice, setNotice] = useState<null | { title: string; body: string }>(null);
   const [upi, setUpi] = useState('');
   const [pending, setPending] = useState<Snapshot | null>(null);
-  const [rOn, setROn] = useState(false), [rTime, setRTime] = useState('21:00');
+  const [rOn, setROn] = useState(false);
   const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings, people, ledger });
   const fail = (e: unknown) => setNotice({ title: 'Something went wrong', body: e instanceof Error ? e.message : 'Please try again.' });
   const run = async (fn: () => Promise<void>) => { setDlg(null); try { await fn(); } catch (e) { fail(e); } };
 
   // The store is in memory, so pick up a reminder that is already scheduled on the device.
-  useEffect(() => { scheduledTime().then(tm => { if (tm) setReminder(true, tm); }).catch(() => {}); }, [setReminder]);
+  useEffect(() => { remindersScheduled().then(on => { if (on) setReminder(true); }).catch(() => {}); }, [setReminder]);
 
-  const openReminder = () => { setROn(settings.reminderOn); setRTime(settings.reminderTime); setDlg('reminder'); };
+  const openReminder = () => { setROn(settings.reminderOn); setDlg('reminder'); };
   const saveReminder = () => run(async () => {
-    if (!rOn) { await cancelDaily(); setReminder(false, rTime); return; }
-    if (await scheduleDaily(rTime)) { setReminder(true, rTime); setNotice({ title: 'Reminder set', body: `You will be reminded every day at ${fmtTime(rTime)}.` }); }
-    else { setReminder(false, rTime); setNotice({ title: 'Notifications are off', body: 'Allow notifications for nithi in your phone settings to get a daily reminder.' }); }
+    if (!rOn) { await cancelDaily(); setReminder(false); return; }
+    if (await scheduleDaily()) { setReminder(true); setNotice({ title: 'Reminders on', body: `You will be reminded every day at ${REMINDER_LABEL}.` }); }
+    else { setReminder(false); setNotice({ title: 'Notifications are off', body: 'Allow notifications for nithi in your phone settings to get daily reminders.' }); }
   });
   const doRestore = () => run(async () => { if (pending) { restore(pending); setPending(null); setNotice({ title: 'Data imported', body: 'Your accounts, categories and transactions were replaced with the imported file.' }); } });
   const chooseFile = () => run(async () => { const d = await pickBackup(); if (d) { setPending(d); setDlg('restore'); } });
@@ -77,7 +75,7 @@ export default function Settings() {
       <Txt v="h" style={{ marginTop: 10 }}>Preferences</Txt>
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         <Row icon="credit-card" title="Default account" value={def?.name ?? (accounts.some(a => !a.archived) ? undefined : 'No accounts yet')} disabled={!accounts.some(a => !a.archived)} onPress={() => setPick(true)} />
-        <Row icon="bell" title="Daily reminder" value={settings.reminderOn ? fmtTime(settings.reminderTime) : 'Off'} onPress={openReminder} />
+        <Row icon="bell" title="Daily reminder" value={settings.reminderOn ? '4 times a day' : 'Off'} onPress={openReminder} />
         <Row icon="at-sign" title="UPI ID" value={settings.upiId || 'Not set'} onPress={() => { setUpi(settings.upiId ?? ''); setDlg('upi'); }} />
         <Row icon="tag" title="Categories" onPress={() => router.push({ pathname: '/category/manage', params: { kind: 'expense' } })} last />
       </Card>
@@ -122,9 +120,8 @@ export default function Settings() {
         </View>
       </Popup>
       <Popup visible={dlg === 'reminder'} onClose={() => setDlg(null)} title="Daily reminder">
-        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 12 }}>A gentle nudge each day to log your spending.</Txt>
+        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 12 }}>A gentle nudge to log your spending, four times a day: 10 AM, 2 PM, 6 PM and 10 PM.</Txt>
         <Segmented options={[{ key: 'off', label: 'Off' }, { key: 'on', label: 'On' }]} value={rOn ? 'on' : 'off'} onChange={k => setROn(k === 'on')} />
-        {rOn && <TimePanel value={rTime} onChange={setRTime} />}
         <View style={{ paddingTop: 14, paddingBottom: 8 }}><Button label="Save" onPress={saveReminder} /></View>
       </Popup>
       <Popup visible={dlg === 'upi'} onClose={() => setDlg(null)} title="UPI ID">
