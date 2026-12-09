@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../src/store/useStore';
@@ -63,7 +63,7 @@ export default function Welcome() {
   ];
   const s = slides[i];
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: t.bg }}>{/* lifts the field and the button above the keyboard (the window does not resize on edge-to-edge Android) */}
       <WelcomeBackdrop step={i} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: insets.top + 14, paddingHorizontal: 22, minHeight: 56 + insets.top }}>
         {i > 0 ? <Pressable onPress={() => setI(i - 1)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back"><Txt v="label" color="muted">‹ Back</Txt></Pressable> : <View />}
@@ -71,6 +71,6 @@ export default function Welcome() {
       </View>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 16, paddingHorizontal: 22, paddingVertical: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{s.body}</ScrollView>
       <View style={{ paddingHorizontal: 22, paddingTop: 8, paddingBottom: 16 + insets.bottom }}>{s.foot}</View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
