@@ -50,7 +50,7 @@ export default function Home() {
 
   return (
     <Screen header={header}>
-      <View style={{ alignItems: 'center', gap: 10, paddingTop: 14, paddingBottom: 6 }}>
+      <View style={{ alignItems: 'center', gap: 10, paddingTop: 34, paddingBottom: 6 }}>
         <View pointerEvents="none" style={{ position: 'absolute', top: -10, left: -16, right: -16, height: 190 }}>
           <Svg width="100%" height="100%" preserveAspectRatio="none">
             <Defs><RadialGradient id="glow" cx="50%" cy="50%" rx="50%" ry="50%"><Stop offset="0" stopColor={t.accent} stopOpacity={t.dark ? 0.16 : 0.1} /><Stop offset="0.55" stopColor={t.accent} stopOpacity={t.dark ? 0.05 : 0.03} /><Stop offset="1" stopColor={t.accent} stopOpacity={0} /></RadialGradient></Defs>
