@@ -95,14 +95,14 @@ export default function AccountDetail() {
           <View style={{ height: 1, backgroundColor: t.line }} />
           {sumRow('Balance', bal, true, true)}
         </Card>
-        <Pressable onPress={() => (a.archived ? setAccountArchived(a.id, false) : setAsk(true))} hitSlop={10} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={{ alignSelf: 'center', paddingVertical: 14 }}>
+        <Pressable onPress={() => setAsk(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={{ alignSelf: 'center', paddingVertical: 14 }}>
           <Txt v="semi" color={a.archived ? 'accent' : 'muted'}>{a.archived ? 'Restore account' : 'Archive account'}</Txt>
         </Pressable>
-        <Popup visible={ask} onClose={() => setAsk(false)} title={`Archive ${a.name}?`}>
-          <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 16 }}>It leaves your balance and the account pickers. Its transactions stay, and you can restore it any time from the Archived list.</Txt>
+        <Popup visible={ask} onClose={() => setAsk(false)} title={a.archived ? `Restore ${a.name}?` : `Archive ${a.name}?`}>
+          <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 16 }}>{a.archived ? 'It returns to your balance and the account pickers, with all its transactions.' : 'It leaves your balance and the account pickers. Its transactions stay, and you can restore it any time from the Archived list.'}</Txt>
           <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
             <View style={{ flex: 1 }}><Button label="Cancel" variant="secondary" onPress={() => setAsk(false)} /></View>
-            <View style={{ flex: 1 }}><Button label="Archive" onPress={() => { setAsk(false); setAccountArchived(a.id, true); router.back(); }} /></View>
+            <View style={{ flex: 1 }}><Button label={a.archived ? 'Restore' : 'Archive'} onPress={() => { setAsk(false); setAccountArchived(a.id, !a.archived); if (!a.archived) router.back(); }} /></View>
           </View>
         </Popup>
       </>
