@@ -40,7 +40,7 @@ export default function Yearly() {
     </View>
   );
   return (
-    <Screen rule header={<Txt v="title" numberOfLines={1} style={{ fontSize: 26, letterSpacing: -0.8 }}>Income and spending</Txt>}>
+    <Screen rule onSwipePrev={() => { setYear(year - 1); setPicked(null); }} onSwipeNext={year >= thisYear ? undefined : () => { setYear(year + 1); setPicked(null); }} header={<Txt v="title" numberOfLines={1} style={{ fontSize: 26, letterSpacing: -0.8 }}>Income and spending</Txt>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Txt v="caption" color="muted">All accounts, month by month</Txt>
         <PeriodStepper minWidth={44} label={String(year)} onPrev={() => { setYear(year - 1); setPicked(null); }} onNext={() => { setYear(year + 1); setPicked(null); }} nextDisabled={year >= thisYear} />

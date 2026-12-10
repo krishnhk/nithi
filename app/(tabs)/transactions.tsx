@@ -31,7 +31,7 @@ export default function Transactions() {
   const net = (items: Txn[]) => sum(items, 'income') - sum(items, 'expense');
 
   return (
-    <Screen rule ruleGap={4} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Transactions</Txt>}>
+    <Screen rule ruleGap={4} onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={shiftMonth(anchor, 1) > monthOf(TODAY) ? undefined : () => setAnchor(shiftMonth(anchor, 1))} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Transactions</Txt>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">In</Txt><Amt value={sum(month, 'income')} v="label" color="income" /></View>

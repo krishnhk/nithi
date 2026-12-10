@@ -7,7 +7,7 @@ import { useTheme } from '../../src/theme/tokens';
 import { byCategory, totals, txnsIn } from '../../src/domain/calc';
 import { rangeOf } from '../../src/domain/ranges';
 import { usePeriod } from '../../src/lib/usePeriod';
-import { PeriodBar } from '../../src/ui/PeriodBar';
+import { PeriodBar, periodSwipe } from '../../src/ui/PeriodBar';
 import { Screen } from '../../src/ui/Screen';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
@@ -26,7 +26,7 @@ export default function Insights() {
   const [only, setOnly] = useState<'income' | 'expense'>('expense'), shown = only === 'expense' ? exp : inc, shownTotal = (only === 'expense' ? T.expense : T.income) || 1;
 
   return (
-    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Insights</Txt>}>
+    <Screen {...periodSwipe(range, anchor, setAnchor)} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Insights</Txt>}>
       <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} choices={['month', 'year']} />
 
       {!list.length ? (

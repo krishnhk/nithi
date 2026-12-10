@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { PanResponder, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/tokens';
 import { Backdrop } from './Backdrop';
@@ -8,13 +8,18 @@ import { useFab } from '../store/fab';
 /** Scrolling screen. Bottom padding that keeps the last row clear of the + button is added only when the content
  *  is taller than the screen, so a short screen never scrolls (or bounces) for no reason. */
 /** `rule` and `ruleGap` are kept so existing screens compile, but no screen draws a divider under its title any more. */
-export function Screen({ header, children, lock, backdrop }: { header?: React.ReactNode; children: React.ReactNode; lock?: boolean; rule?: boolean; ruleGap?: number; backdrop?: boolean }) {
+export function Screen({ header, children, lock, backdrop, onSwipePrev, onSwipeNext }: { header?: React.ReactNode; children: React.ReactNode; lock?: boolean; rule?: boolean; ruleGap?: number; backdrop?: boolean; /** On a screen with a period stepper: swiping right goes to the previous period, swiping left to the next. Leave one out when there is nothing that way. */ onSwipePrev?: () => void; onSwipeNext?: () => void }) {
   const t = useTheme();
+  const pan = PanResponder.create({ // a horizontal drag that is clearly sideways; vertical scrolling and taps are left alone
+    onMoveShouldSetPanResponderCapture: (_, g) => (!!onSwipePrev || !!onSwipeNext) && Math.abs(g.dx) > 20 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) >= 50) (g.dx > 0 ? onSwipePrev : onSwipeNext)?.(); },
+  });
   const [viewH, setViewH] = useState(0), [innerH, setInnerH] = useState(0);
   const overflows = innerH > viewH && viewH > 0, last = useRef(0), setHidden = useFab(s => s.setHidden);
   const onScroll = (e: { nativeEvent: { contentOffset: { y: number } } }) => { const y = e.nativeEvent.contentOffset.y, dy = y - last.current; if (y < 24 || dy < -6) setHidden(false); else if (dy > 6) setHidden(true); last.current = y; };
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }} {...pan.panHandlers}>
       {backdrop && <Backdrop />}
       {header && <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 }}>{header}</View>}
       <ScrollView scrollEnabled={!lock && overflows} alwaysBounceVertical={false} overScrollMode="never" onLayout={e => setViewH(e.nativeEvent.layout.height)} onScroll={onScroll} scrollEventThrottle={32}

@@ -18,3 +18,11 @@ export function PeriodBar({ range, anchor, onRange, onAnchor, choices = RANGES.m
     </View>
   );
 }
+
+/** Swipe handlers for a Screen, matching the stepper: right goes back a month or year, left goes forward (not past today). Nothing for "all time". */
+export function periodSwipe(range: RangeKey, anchor: string, setAnchor: (a: string) => void) {
+  if (range === 'all') return {};
+  const step = range === 'year' ? 12 : 1;
+  const nextOk = range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) <= TODAY.slice(0, 4) : shiftMonth(anchor, 1) <= monthOf(TODAY);
+  return { onSwipePrev: () => setAnchor(shiftMonth(anchor, -step)), onSwipeNext: nextOk ? () => setAnchor(shiftMonth(anchor, step)) : undefined };
+}
