@@ -36,15 +36,28 @@ export default function Insights() {
         </View>
       ) : (
         <>
-          <View style={{ alignItems: 'center', gap: 8, paddingVertical: 18, marginTop: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
-            <Txt v="label" color="muted">Net savings</Txt>
-            <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 40, lineHeight: 46, letterSpacing: -1.5 }} />
-            {T.income <= 0 ? <Txt v="caption" color="muted">No income recorded</Txt> : (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: T.savings >= 0 ? t.income : t.danger, paddingHorizontal: 11, height: 26, borderRadius: 999 }}>
-                <Icon name={T.savings >= 0 ? 'arrow-up-right' : 'arrow-down-right'} size={13} color={t.dark ? t.onAccent : '#FFFFFF'} />
-                <Txt v="semi" style={{ fontSize: 12.5, color: t.dark ? t.onAccent : '#FFFFFF' }}>{T.savings >= 0 ? `${T.rate}% of income saved` : 'Spent more than you earned'}</Txt>
-              </View>
-            )}
+          <View style={{ gap: 4, marginTop: 10, paddingBottom: 4 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <Txt v="label" color="muted">Net savings</Txt>
+              <Txt v="semi" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 12.5 }}>{T.income <= 0 ? 'No income recorded' : T.savings < 0 ? 'Spent more than you earned' : `${T.rate}% of income`}</Txt>
+            </View>
+            <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 38, lineHeight: 44, letterSpacing: -1.5 }} />
+            {T.income > 0 && (() => {
+              const f = Math.min(1, Math.max(0, T.savings / T.income)), col = T.savings >= 0 ? t.income : t.danger;
+              return (
+                <View style={{ gap: 4, marginTop: 6 }}>
+                  <View style={{ height: 18, justifyContent: 'center' }}>
+                    <View style={{ height: 4, borderRadius: 2, backgroundColor: t.line }} />
+                    <View style={{ position: 'absolute', left: 0, width: `${f * 100}%`, height: 4, borderRadius: 2, backgroundColor: col }} />
+                    <View style={{ position: 'absolute', left: `${f * 100}%`, marginLeft: f * 100 > 96 ? -16 : f * 100 < 4 ? 0 : -8, width: 16, height: 16, borderRadius: 8, backgroundColor: col, borderWidth: 3, borderColor: t.bg }} />
+                  </View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <Txt v="caption" color="muted" style={{ fontSize: 11.5 }}>₹0</Txt>
+                    <Txt v="caption" color="muted" style={{ fontSize: 11.5 }}>Income {inr(T.income)}</Txt>
+                  </View>
+                </View>
+              );
+            })()}
           </View>
 
           <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 3, gap: 2, marginTop: 4 }}>
