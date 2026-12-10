@@ -119,14 +119,13 @@ export default function People() {
           )}
         </>
       )}
-      <Popup visible={add} onClose={() => setAdd(false)} title="Add person">
+      <Popup visible={add} onClose={() => setAdd(false)} title="Add person" action={<Pressable onPress={() => setAdd(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} color={t.muted} /></Pressable>}>
         <View style={{ alignItems: 'center', gap: 6, marginTop: 6, paddingBottom: 8 }}>
           {name.trim() ? <Avatar name={name.trim()} size={64} /> : <View style={{ width: 64, height: 64, borderRadius: 32, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.muted + '88', alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={24} color={t.muted} /></View>}
           <Txt v="caption" color="muted" style={{ marginBottom: 6 }}>Someone you split expenses with</Txt>
           <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={save} returnKeyType="done"
             style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: t.font.semi, fontSize: 18, color: t.text, backgroundColor: t.surface2, borderRadius: 14, paddingHorizontal: 14, height: 52, ...noOutline }} />
           <View style={{ alignSelf: 'stretch', marginTop: 10 }}><Button label="Add person" onPress={save} disabled={!name.trim()} /></View>
-          <Pressable onPress={() => setAdd(false)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Cancel" style={{ paddingVertical: 10 }}><Txt v="semi" color="muted">Cancel</Txt></Pressable>
         </View>
       </Popup>
     </Screen>
