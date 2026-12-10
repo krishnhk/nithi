@@ -10,15 +10,15 @@ import { Txt } from './Txt';
 
 function Row({ icon, color, label, sub, right, selected, disabled, indent, last, onPress }: { icon: string; color: string; label: string; sub?: string; right?: React.ReactNode; selected?: boolean; disabled?: boolean; indent?: boolean; last?: boolean; onPress: () => void }) {
   const t = useTheme();
-  const style = { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, marginHorizontal: -20, paddingLeft: indent ? 40 : 20, paddingRight: 20, backgroundColor: selected ? t.surface2 : "transparent", opacity: disabled ? 0.4 : 1 } as const;
+  const style = { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, marginHorizontal: -10, paddingLeft: indent ? 30 : 10, paddingRight: 10, borderRadius: 14, backgroundColor: selected ? t.surface2 : "transparent", opacity: disabled ? 0.4 : 1 } as const;
   const content = (
     <>
       {indent
         ? <View style={{ width: 38, alignItems: "center" }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: color }} /></View>
         : <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: color + "26", alignItems: "center", justifyContent: "center" }}><Icon name={icon as never} size={18} color={color} /></View>}
-      <View style={{ flex: 1, gap: 1 }}><Txt v={indent ? "body" : "h"}>{label}</Txt>{sub ? <Txt v="caption" color="muted">{sub}</Txt> : null}</View>
+      <View style={{ flex: 1, gap: 1 }}><Txt v={indent ? "body" : "h"} >{label}</Txt>{sub ? <Txt v="caption" color="muted">{sub}</Txt> : null}</View>
       {right}
-      {last || selected ? null : <View style={{ position: "absolute", left: indent ? 40 : 20, right: 20, bottom: 0, height: 1, backgroundColor: t.line }} />}
+      {last || selected ? null : <View style={{ position: "absolute", left: indent ? 30 : 10, right: 10, bottom: 0, height: 1, backgroundColor: t.line }} />}
     </>
   );
   return <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={style}>{content}</Pressable>;
