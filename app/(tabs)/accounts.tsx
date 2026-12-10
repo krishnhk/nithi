@@ -39,11 +39,11 @@ function AccountCard({ a, i }: { a: Account; i: number }) {
   const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type), gid = `ac-${a.id}`, base = GREENS[i % GREENS.length];
   return (
     <Pressable onPress={() => router.push({ pathname: '/account/[id]', params: { id: a.id } })} accessibilityRole="button" accessibilityLabel={a.name}
-      style={({ pressed }) => ({ height: 84, marginTop: i ? -24 : 0, zIndex: i, borderRadius: 22, backgroundColor: base, opacity: pressed ? 0.85 : 1, shadowColor: '#000', shadowOffset: { width: 0, height: -7 }, shadowOpacity: i ? 0.16 : 0, shadowRadius: 10, elevation: i * 2 })}>
+      style={({ pressed }) => ({ height: 84, marginTop: i ? -24 : 0, zIndex: i, borderRadius: 22, backgroundColor: base, opacity: pressed ? 0.85 : 1, shadowColor: '#000', shadowOffset: { width: 0, height: -3 }, shadowOpacity: i ? 0.35 : 0, shadowRadius: 6, elevation: i ? 3 : 0 })}>
       <View style={{ flex: 1, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderTopColor: 'rgba(255,255,255,0.5)' }}>
       <Svg style={{ position: 'absolute' }} width="100%" height="100%">
         <Defs>
-          <LinearGradient id={gid} x1="0" y1="0" x2="0.6" y2="1"><Stop offset="0" stopColor={mix(base, 255, 0.16)} /><Stop offset="0.5" stopColor={base} /><Stop offset="1" stopColor={mix(base, 0, 0.22)} /></LinearGradient>
+          <LinearGradient id={gid} x1="0" y1="0" x2="0.6" y2="1"><Stop offset="0" stopColor={mix(base, 255, 0.1)} /><Stop offset="1" stopColor={base} /></LinearGradient>
           <LinearGradient id={`${gid}-s`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.22} /><Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0} /></LinearGradient>
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${gid})`} />
