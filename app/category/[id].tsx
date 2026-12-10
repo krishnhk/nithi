@@ -74,23 +74,23 @@ export default function CategoryDetail() {
       </View>
 
       {kids.length > 0 && baseTotal > 0 && (
-        <View style={{ marginTop: 16, gap: 10 }}>
-          <View>
-            {[{ key: null as Sel, name: 'All', color: root?.color ?? color, value: baseTotal }, ...parts].map(x => {
-              const on = sel === x.key;
-              return (
-                <Pressable key={String(x.key)} onPress={() => setSel(x.key)} accessibilityRole="button" accessibilityLabel={x.name} accessibilityState={{ selected: on }}
-                  style={({ pressed }) => ({ paddingVertical: 12, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 14, backgroundColor: on ? t.text + '1F' : 'transparent', opacity: pressed ? 0.7 : 1 })}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: x.color }} />
-                    <Txt v="semi" style={{ flex: 1 }} numberOfLines={1}>{x.name}</Txt>
-                    <Amt value={x.value} v="semi" />
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+        <Card style={{ marginTop: 16, padding: 0, overflow: 'hidden' }}>
+          {[{ key: null as Sel, name: 'All', color: root?.color ?? color, value: baseTotal }, ...parts].map((x, i) => {
+            const on = sel === x.key;
+            return (
+              <Pressable key={String(x.key)} onPress={() => setSel(x.key)} accessibilityRole="button" accessibilityLabel={x.name} accessibilityState={{ selected: on }}
+                style={({ pressed }) => ({ paddingVertical: 14, paddingHorizontal: 16, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, backgroundColor: on ? t.text + '14' : 'transparent', opacity: pressed ? 0.7 : 1 })}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  {x.key === null
+                    ? <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: t.text }} />
+                    : <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: x.color }} />}
+                  <Txt v={on ? 'semi' : 'body'} color={on ? 'text' : 'muted'} style={{ flex: 1 }} numberOfLines={1}>{x.name}</Txt>
+                  <Amt value={x.value} v="semi" />
+                </View>
+              </Pressable>
+            );
+          })}
+        </Card>
       )}
 
       {trend.some(p => p.value > 0) && (
