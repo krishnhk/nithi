@@ -77,7 +77,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   const { accounts, categories, lastAddedCategory, clearLastAddedCategory } = useStore();
   const { saveSplitExpense, saveLoan, people, ledger, addPerson } = useStore(); const [newName, setNewName] = useState(''), [adding, setAdding] = useState(false); const router2 = router;
   const [sp, setSp] = useState<SplitState>(emptySplit);
-  const { control, handleSubmit, watch, setValue, setError, formState: { errors, isSubmitted, isDirty } } = useForm<Values>({ resolver: zodResolver<Values>(schema), defaultValues: initial });
+  const { control, handleSubmit, watch, setValue, setError, clearErrors, formState: { errors, isSubmitted, isDirty } } = useForm<Values>({ resolver: zodResolver<Values>(schema), defaultValues: initial });
   // After a failed submit, re-validate on every change so stale messages clear as soon as they are fixed.
   const set = (name: keyof Values, value: string) => setValue(name, value as never, { shouldValidate: isSubmitted, shouldDirty: true });
   const [sheet, setSheet] = useState<'category' | 'account' | 'to' | 'person' | 'date' | 'time' | 'delete' | null>(null);
@@ -131,9 +131,11 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
     <FormScreen title={edit ? 'Edit transaction' : 'New transaction'} footer={<Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
       {!shared?.loanWith && <Controller control={control} name="type" render={({ field }) => (
         <Segmented options={TABS} value={(loan ?? field.value) as Kind} onChange={k => {
-          setOpen(null); set('categoryId', '');
-          if (k === 'lent' || k === 'borrowed') { field.onChange(k === 'lent' ? 'expense' : 'income'); set('loan', k); setSp(emptySplit); }
-          else { field.onChange(k); set('loan', ''); }
+          const quiet = (n: keyof Values, val: string) => setValue(n, val as never, { shouldValidate: false, shouldDirty: true });
+          setOpen(null); quiet('categoryId', '');
+          if (k === 'lent' || k === 'borrowed') { quiet('type', k === 'lent' ? 'expense' : 'income'); quiet('loan', k); setSp(emptySplit); }
+          else { quiet('type', k); quiet('loan', ''); }
+          clearErrors(); // a new tab starts clean: warnings from the last tab don't carry over
         }} />
       )} />}
       <Controller control={control} name="amount" render={({ field }) => <AmountInput hero label="Amount" value={field.value} onChange={field.onChange} error={errors.amount?.message} />} />
