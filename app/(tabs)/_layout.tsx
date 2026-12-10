@@ -25,7 +25,7 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.muted,
-        tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.line, borderTopColor: t.line, borderRadius: 24, height: BAR_H, marginHorizontal: 10, marginBottom: BAR_GAP + insets.bottom, paddingTop: 0, paddingBottom: 0, elevation: 10, shadowColor: '#000', shadowOpacity: t.dark ? 0.4 : 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
+        tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderWidth: 0, borderTopWidth: 0, borderRadius: 24, height: BAR_H, marginHorizontal: 10, marginBottom: BAR_GAP + insets.bottom, paddingTop: 0, paddingBottom: 0, elevation: 10, shadowColor: '#000', shadowOpacity: t.dark ? 0.4 : 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
         tabBarButton: ({ children, style, onPress, onLongPress, accessibilityState, accessibilityLabel, testID }) => (
           <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel} testID={testID} android_ripple={{ color: 'transparent' }} style={[style, { justifyContent: 'center', alignItems: 'center' }]}>{children}</Pressable>
         ),
