@@ -48,11 +48,27 @@ export default function People() {
     <>
     <Screen rule header={header}>
       {!people.length ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
-          <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={28} color={t.muted} /></View>
-          <Txt v="title" style={{ fontSize: 19 }}>No one yet</Txt>
-          <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Split an expense to start tracking who owes you.</Txt>
-          <View style={{ alignSelf: 'stretch', marginTop: 10 }}><Button label="Add person" onPress={() => setAdd(true)} /></View>
+        <View style={{ flex: 1, paddingBottom: 12 }}>
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 8 }}>
+            <View style={{ flexDirection: 'row', marginBottom: 14 }}>
+              {[t.accent, t.warn, t.muted].map((c, i) => (
+                <View key={i} style={{ width: 64, height: 64, borderRadius: 32, marginLeft: i ? -16 : 0, zIndex: 3 - i, backgroundColor: c + '22', borderWidth: 1.5, borderColor: c + '88', borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={i === 1 ? 'plus' : 'users'} size={22} color={c} />
+                </View>
+              ))}
+            </View>
+            <Txt v="title" style={{ fontSize: 24, letterSpacing: -0.6, textAlign: 'center' }}>Split with friends</Txt>
+            <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14, maxWidth: 270 }}>Keep a running tally of who owes whom. No awkward reminders.</Txt>
+            <View style={{ alignSelf: 'stretch', marginTop: 22, gap: 14 }}>
+              {['Add a friend', 'Split an expense with them', 'Settle up when they pay you back'].map((s, i) => (
+                <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" color="accent" style={{ fontSize: 12.5 }}>{i + 1}</Txt></View>
+                  <Txt v="body" color="muted" style={{ flex: 1 }}>{s}</Txt>
+                </View>
+              ))}
+            </View>
+          </View>
+          <Button label="Add person" onPress={() => setAdd(true)} />
         </View>
       ) : (
         <>
@@ -104,15 +120,14 @@ export default function People() {
         </>
       )}
       <Popup visible={add} onClose={() => setAdd(false)} title="Add person">
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+        <View style={{ alignItems: 'center', gap: 6, marginTop: 6, paddingBottom: 8 }}>
+          {name.trim() ? <Avatar name={name.trim()} size={64} /> : <View style={{ width: 64, height: 64, borderRadius: 32, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.muted + '88', alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={24} color={t.muted} /></View>}
+          <Txt v="caption" color="muted" style={{ marginBottom: 6 }}>Someone you split expenses with</Txt>
           <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={save} returnKeyType="done"
-            style={{ flex: 1, minWidth: 0, fontFamily: t.font.medium, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 14, height: 48, ...noOutline }} />
-          <Pressable onPress={save} disabled={!name.trim()} accessibilityRole="button" accessibilityLabel="Add" accessibilityState={{ disabled: !name.trim() }}
-            style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: name.trim() ? t.accent : t.surface2, opacity: pressed ? 0.8 : 1 })}>
-            <Icon name="check" size={22} color={name.trim() ? t.onAccent : t.muted} />
-          </Pressable>
+            style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: t.font.semi, fontSize: 18, color: t.text, backgroundColor: t.surface2, borderRadius: 14, paddingHorizontal: 14, height: 52, ...noOutline }} />
+          <View style={{ alignSelf: 'stretch', marginTop: 10 }}><Button label="Add person" onPress={save} disabled={!name.trim()} /></View>
+          <Pressable onPress={() => setAdd(false)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Cancel" style={{ paddingVertical: 10 }}><Txt v="semi" color="muted">Cancel</Txt></Pressable>
         </View>
-        <Txt v="caption" color="muted" style={{ marginTop: 10, marginBottom: 8 }}>Tap the tick or press Done on the keyboard.</Txt>
       </Popup>
     </Screen>
     </>
