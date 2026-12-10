@@ -53,16 +53,14 @@ export default function Transactions() {
           <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>Step to another month to see more.</Txt>
         </View>
       ) : (
-        <View style={{ marginTop: 6 }}>
+        <View style={{ marginTop: 4 }}>
           {groups.map(([date, items]) => (
-            <View key={date} style={{ marginTop: 12 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, paddingBottom: 6 }}>
-                <Txt v="h">{dayLabel(date, TODAY)}</Txt>
+            <View key={date} style={{ marginTop: 14 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: t.surface2, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 2 }}>
+                <Txt v="h" style={{ fontSize: 14.5 }}>{dayLabel(date, TODAY)}</Txt>
                 <Amt value={net(items)} sign v="label" color="muted" />
               </View>
-              <View style={{ gap: 6 }}>
-                {items.map(x => <TxnRow key={x.id} tx={x} meta="category-account" card />)}
-              </View>
+              {items.map(x => <TxnRow key={x.id} tx={x} meta="category-account" receipt />)}
             </View>
           ))}
         </View>
