@@ -2,15 +2,15 @@ import type { Account, Category } from '../domain/types';
 
 /** Default categories a new install starts with. */
 export const SEED_CATEGORIES: Category[] = [
-  { id: 'c-salary', kind: 'income', name: 'Salary', icon: 'briefcase', color: '#1B7F47', parentId: null },
-  { id: 'c-freelance', kind: 'income', name: 'Freelance', icon: 'monitor', color: '#5C8F3A', parentId: null },
-  { id: 'c-food', kind: 'expense', name: 'Food', icon: 'coffee', color: '#D08A2E', parentId: null },
-  { id: 'c-food-groc', kind: 'expense', name: 'Groceries', icon: 'shopping-bag', color: '#D08A2E', parentId: 'c-food' },
-  { id: 'c-food-dine', kind: 'expense', name: 'Dining out', icon: 'coffee', color: '#D08A2E', parentId: 'c-food' },
-  { id: 'c-transport', kind: 'expense', name: 'Transportation', icon: 'truck', color: '#2B6CB0', parentId: null },
-  { id: 'c-shopping', kind: 'expense', name: 'Shopping', icon: 'shopping-bag', color: '#9B5DB0', parentId: null },
-  { id: 'c-bills', kind: 'expense', name: 'Bills', icon: 'zap', color: '#8A7A2E', parentId: null },
-  { id: 'c-ent', kind: 'expense', name: 'Entertainment', icon: 'film', color: '#2A9D8F', parentId: null },
+  { id: 'c-salary', kind: 'income', name: 'Salary', icon: 'briefcase', color: '#5FA320', parentId: null },
+  { id: 'c-freelance', kind: 'income', name: 'Freelance', icon: 'monitor', color: '#0FA597', parentId: null },
+  { id: 'c-food', kind: 'expense', name: 'Food', icon: 'coffee', color: '#E3920F', parentId: null },
+  { id: 'c-food-groc', kind: 'expense', name: 'Groceries', icon: 'shopping-bag', color: '#E3920F', parentId: 'c-food' },
+  { id: 'c-food-dine', kind: 'expense', name: 'Dining out', icon: 'coffee', color: '#E3920F', parentId: 'c-food' },
+  { id: 'c-transport', kind: 'expense', name: 'Transportation', icon: 'truck', color: '#3B82E8', parentId: null },
+  { id: 'c-shopping', kind: 'expense', name: 'Shopping', icon: 'shopping-bag', color: '#8B5CF6', parentId: null },
+  { id: 'c-bills', kind: 'expense', name: 'Bills', icon: 'zap', color: '#DB4F83', parentId: null },
+  { id: 'c-ent', kind: 'expense', name: 'Entertainment', icon: 'film', color: '#0FA597', parentId: null },
 ];
 
 /** Lent / Borrowed categories were removed (no longer used): drop them from older saved data and backups. */

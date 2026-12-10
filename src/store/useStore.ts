@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { deviceStorage } from './storage';
 import type { Account, Category, Goal, LedgerEntry, Person, Settings, Txn } from '../domain/types';
 import type { Snapshot } from '../lib/dataIO';
+import { refreshCategoryColors } from '../domain/categories';
 import { CASH_ACCOUNT, dropLoanCategories, SEED_CATEGORIES, withCash } from '../data/seed';
 import { nowHHmm } from '../domain/dates';
 
@@ -47,7 +48,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   accounts: [CASH_ACCOUNT], categories: SEED_CATEGORIES, txns: [], goals: [],
   settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: CASH_ACCOUNT.id, reminderOn: false, reminderTime: '21:00', onboarded: false },
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
-  restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: dropLoanCategories(d.categories), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, onboarded: true } })),
+  restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, onboarded: true } })),
   eraseAll: () => set(s => ({ people: [], ledger: [], accounts: [CASH_ACCOUNT], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: CASH_ACCOUNT.id, upiId: '' } })),
   finishOnboarding: () => set(s => ({ settings: { ...s.settings, onboarded: true } })),
   setUpiId: upiId => set(s => ({ settings: { ...s.settings, upiId } })),
@@ -104,7 +105,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     return id;
   },
 }), {
-  name: 'nithi-data', version: 5, migrate: (p) => { const d = p as { categories?: Category[]; accounts?: Account[]; settings?: Settings }; if (d.settings) d.settings.onboarded = true; /* anyone with saved data has already set up the app */ if (Array.isArray(d.categories)) d.categories = dropLoanCategories(d.categories); if (Array.isArray(d.accounts) && !d.accounts.length) { d.accounts = [CASH_ACCOUNT]; if (d.settings) d.settings.defaultAccountId = CASH_ACCOUNT.id; } return d as never; }, storage: createJSONStorage(() => deviceStorage),
+  name: 'nithi-data', version: 6, migrate: (p) => { const d = p as { categories?: Category[]; accounts?: Account[]; settings?: Settings }; if (d.settings) d.settings.onboarded = true; /* anyone with saved data has already set up the app */ if (Array.isArray(d.categories)) d.categories = refreshCategoryColors(dropLoanCategories(d.categories)); if (Array.isArray(d.accounts) && !d.accounts.length) { d.accounts = [CASH_ACCOUNT]; if (d.settings) d.settings.defaultAccountId = CASH_ACCOUNT.id; } return d as never; }, storage: createJSONStorage(() => deviceStorage),
   partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings }),
 }));
 
