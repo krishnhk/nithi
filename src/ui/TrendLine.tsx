@@ -28,9 +28,9 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
         <View style={{ width: GUT }}>
           {[1, 0.5, 0].map(f => <Txt key={f} v="caption" color="muted" style={{ position: 'absolute', left: 0, top: y(max * f) - 8, fontSize: 10.5 }}>{short(max * f)}</Txt>)}
         </View>
-        <View style={{ flex: 1 }} onLayout={e => setW(e.nativeEvent.layout.width)}>
+        <View style={{ flex: 1, minWidth: 0, overflow: 'hidden' }} onLayout={e => setW(Math.floor(e.nativeEvent.layout.width))}>
           {w > 0 && (
-            <Svg width={w} height={H}>
+            <Svg width={w} height={H} style={{ position: 'absolute', top: 0, left: 0 }}>
               {[0, 0.5, 1].map(f => <Line key={f} x1={0} x2={w} y1={y(max * f)} y2={y(max * f)} stroke={t.line} strokeWidth={1} strokeDasharray="3 5" />)}
               <Polyline points={data.map((d, i) => `${x(i)},${y(d.value)}`).join(' ')} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="miter" strokeLinecap="butt" />
               {data.map((d, i) => <Circle key={d.key} cx={x(i)} cy={y(d.value)} r={i === active ? 5.5 : 3.5} fill={i === active ? color : t.bg} stroke={color} strokeWidth={2} />)}
