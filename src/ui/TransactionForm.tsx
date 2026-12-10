@@ -14,6 +14,7 @@ import { FormScreen } from './FormScreen';
 import { Txt } from './Txt';
 import { Card } from './Card';
 import { Icon } from './Icon';
+import { Avatar } from './Avatar';
 import { Button } from './Button';
 import { AmountInput } from './AmountInput';
 import { FormRow } from './FormRow';
@@ -22,7 +23,6 @@ import { TimePanel } from './TimePanel';
 import { AccountSheet, CategorySheet } from './Pickers';
 import { Popup } from './Popup';
 import { Segmented } from './Segmented';
-import { Chip } from './Chip';
 import { inr } from './format';
 import { noOutline } from './TextField';
 import { SplitSection, SplitState, emptySplit, splitAmounts, splitValid } from './SplitSection';
@@ -154,13 +154,27 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         {!DATE_TIME_AS_POPUP && open === 'time' && <>{divider}<TimePanel value={v.time} onChange={tm => set('time', tm)} /></>}
       </Card>
       {v.type === 'expense' && !loan && !edit && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
-      {loan && <View style={{ gap: 8 }}>
-        <Txt v="h">{loan === 'lent' ? 'Lent to' : 'Borrowed from'}</Txt>
-        {people.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{people.map(p => <Chip key={p.id} label={p.name} on={v.person === p.id} onPress={() => set('person', p.id)} />)}</View>
+      {loan && <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
+        <Txt v="label" color="muted">{loan === 'lent' ? 'Lent to' : 'Borrowed from'}</Txt>
+        {people.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{people.map(p => {
+          const on = v.person === p.id;
+          return (
+            <Pressable key={p.id} onPress={() => set('person', p.id)} accessibilityRole="button" accessibilityLabel={p.name} accessibilityState={{ selected: on }}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, paddingLeft: 5, paddingRight: 14, borderRadius: 999, borderWidth: 1.5, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accentSoft : 'transparent', opacity: pressed ? 0.7 : 1 })}>
+              <Avatar name={p.name} size={30} /><Txt v="semi" color={on ? 'accent' : 'text'}>{p.name}</Txt>
+            </Pressable>
+          );
+        })}</View>
           : <Txt v="caption" color="muted">Add a person in People first.</Txt>}
         {errors.person?.message ? err(errors.person.message) : null}
-        <Txt v="caption" color="muted">{who ? (loan === 'lent' ? `${who} will owe you this. ` : `You will owe ${who} this. `) : ''}Your account balance changes. It isn&apos;t counted as income or expense.</Txt>
-      </View>}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: t.surface2, borderRadius: 12, padding: 12 }}>
+          <Icon name={loan === 'lent' ? 'arrow-up-right' : 'arrow-down-left'} size={16} color={loan === 'lent' ? t.accent : t.warn} />
+          <View style={{ flex: 1, gap: 2 }}>
+            {who ? <Txt v="semi" style={{ fontSize: 13.5 }}>{loan === 'lent' ? `${who} will owe you this` : `You will owe ${who} this`}</Txt> : null}
+            <Txt v="caption" color="muted">Changes your account balance. Not counted as income or expense.</Txt>
+          </View>
+        </View>
+      </Card>}
       {err(errors.title?.message ?? errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
       {edit && shared?.loanWith && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{shared.settled ? (v.type === 'expense' ? 'Paid to' : 'Received from') : v.type === 'expense' ? 'Lent to' : 'Borrowed from'} {people.find(p => p.id === shared.loanWith)?.name ?? 'a friend'}. Not counted in your reports. Their balance updates when you change the amount or date.</Txt>}
