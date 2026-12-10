@@ -7,6 +7,7 @@ import { Screen } from '../src/ui/Screen';
 import { Card } from '../src/ui/Card';
 import { Txt } from '../src/ui/Txt';
 import { Icon } from '../src/ui/Icon';
+import { NavIcon, type NavIconName } from '../src/ui/NavIcon';
 import { SwipeRow } from '../src/ui/SwipeRow';
 import { inr } from '../src/ui/format';
 import { owedItems, personBalance } from '../src/domain/people';
@@ -42,7 +43,7 @@ export default function Notifications() {
 
   const owed = people.map(p => ({ p, bal: personBalance(ledger, p.id), oldest: owedItems(ledger, p.id).map(e => e.date).sort()[0] })).filter(x => x.bal > 0 && x.oldest);
   const open = (personId?: string) => { if (personId) router.push({ pathname: '/remind/[id]', params: { id: personId } }); };
-  const tile = (icon: string, tint = t.accent) => <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: tint + '1F', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={18} color={tint} /></View>;
+  const tile = (icon: NavIconName, tint = t.accent) => <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: tint + '1F', alignItems: 'center', justifyContent: 'center' }}><NavIcon name={icon} size={19} duo color={tint} /></View>;
 
   return (
     <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Notifications</Txt>}>
@@ -50,7 +51,7 @@ export default function Notifications() {
       {owed.length > 0 && <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
         {owed.map(({ p, bal, oldest }, i) => (
           <Pressable key={p.id} onPress={() => open(p.id)} accessibilityRole="button" accessibilityLabel={`${p.name} owes you ${inr(bal)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-            {tile('users', t.income)}
+            {tile('inb', t.income)}
             <View style={{ flex: 1, minWidth: 0 }}>
               <Txt v="semi" numberOfLines={1}>{p.name} owes you {inr(bal)}</Txt>
               <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>Reminder on {when(nextAlertAt(oldest))}</Txt>
@@ -74,8 +75,8 @@ export default function Notifications() {
             <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 18, overflow: 'hidden' }}>
               {!n.read && <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: t.accent }} />}
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingLeft: 14, paddingTop: 12, paddingBottom: menu === n.id ? 8 : 12 }}>
-                <Pressable onPress={() => { if (!n.read) toggleNotice(n.id); open(n.personId); }} accessibilityRole="button" accessibilityLabel={n.title} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-                  {tile(n.kind === 'owed' ? 'users' : 'bell', n.kind === 'owed' ? t.income : t.accent)}
+                <Pressable onPress={() => { if (!n.read) toggleNotice(n.id); if (n.kind === 'budget') router.push('/budgets'); else open(n.personId); }} accessibilityRole="button" accessibilityLabel={n.title} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+                  {n.kind === 'budget' ? tile('alert', n.level === 'over' ? t.danger : t.warn) : tile(n.kind === 'owed' ? 'inb' : 'bell', n.kind === 'owed' ? t.income : t.accent)}
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Txt v="semi">{n.title}</Txt>
                     {!!n.body && <Txt v="caption" color="muted" style={{ fontSize: 13, lineHeight: 18 }}>{n.body}</Txt>}

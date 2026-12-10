@@ -11,7 +11,7 @@ import { Select } from './SelectSheet';
 import { Button } from './Button';
 import { Card } from './Card';
 import { noOutline } from './TextField';
-import { inr } from './format';
+import { currencySymbol, inr } from './format';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter an account name.'),
@@ -54,7 +54,7 @@ export function AccountForm({ mode, initial, alreadyDefault, onSubmit }: { mode:
       <Card style={{ gap: 4 }}>
         <Txt v="label" color="muted">{label}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Txt style={{ fontFamily: t.font.title, fontSize: 26, color: t.muted }}>₹</Txt>
+          <Txt style={{ fontFamily: t.font.title, fontSize: 26, color: t.muted }}>{currencySymbol()}</Txt>
           <Controller control={control} name="opening" render={({ field }) => (
             <TextInput value={field.value} onChangeText={v => field.onChange(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel={label}
               style={[input, { flex: 1, fontFamily: t.font.title, fontSize: 30, letterSpacing: -0.8, paddingVertical: 4 }]} />

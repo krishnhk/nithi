@@ -1,19 +1,19 @@
 import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useRouter } from 'expo-router';
-import { useStore } from '../../src/store/useStore';
-import { useTheme } from '../../src/theme/tokens';
-import { ACC_TYPES, accountStyle } from '../../src/domain/accounts';
-import { balanceOf, totalBalance } from '../../src/domain/calc';
-import { ledgerTotals } from '../../src/domain/people';
-import type { Account } from '../../src/domain/types';
-import { Screen } from '../../src/ui/Screen';
-import { Txt } from '../../src/ui/Txt';
-import { Amt } from '../../src/ui/Amt';
-import { Icon } from '../../src/ui/Icon';
-import { Card } from '../../src/ui/Card';
-import { Button } from '../../src/ui/Button';
-import { inr } from '../../src/ui/format';
+import { useStore } from '../src/store/useStore';
+import { useTheme } from '../src/theme/tokens';
+import { ACC_TYPES, accountStyle } from '../src/domain/accounts';
+import { balanceOf, totalBalance, txnsIn } from '../src/domain/calc';
+import { TODAY } from '../src/domain/clock';
+import { monthBounds, monthOf } from '../src/domain/dates';
+import type { Account } from '../src/domain/types';
+import { Screen } from '../src/ui/Screen';
+import { Txt } from '../src/ui/Txt';
+import { Amt } from '../src/ui/Amt';
+import { Icon } from '../src/ui/Icon';
+import { Card } from '../src/ui/Card';
+import { Button } from '../src/ui/Button';
 
 function AccountRow({ a, last }: { a: Account; last: boolean }) {
   const t = useTheme(); const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type);
@@ -36,12 +36,13 @@ const GREENS = ['#0E5A4B', '#17705E', '#238571', '#329A85'];
 /** The light theme flips it: pale green tints with dark green text. */
 const GREENS_LIGHT = ['#9CCBBE', '#B3D8CD', '#C8E3DA', '#DCEEE8'];
 
-/** One account as a coloured card. Cards overlap in a stack, so each shows its top strip and the last one shows in full. */
+/** One account as a coloured card, with what came in and went out of it this month. */
 function AccountCard({ a, i }: { a: Account; i: number }) {
-  const router = useRouter(); const { txns, ledger, settings } = useStore(); const t = useTheme(), st = accountStyle(a.type), gid = `ac-${a.id}`, light = !t.dark, base = (light ? GREENS_LIGHT : GREENS)[i % GREENS.length], ink = light ? '#0B2F27' : '#FFFFFF', inkSoft = light ? 'rgba(11,47,39,0.7)' : 'rgba(255,255,255,0.78)';
+  const router = useRouter(); const { txns, ledger, settings } = useStore(); const t = useTheme(), st = accountStyle(a.type), [ma, mz] = monthBounds(monthOf(TODAY)), month = txnsIn(txns, ma, mz),
+    inn = month.reduce((n, x) => n + (x.type === 'income' && x.accountId === a.id ? x.amount : x.type === 'transfer' && x.toAccountId === a.id ? x.amount : 0), 0), out = month.reduce((n, x) => n + ((x.type === 'expense' || x.type === 'transfer') && x.accountId === a.id ? x.amount : 0), 0), gid = `ac-${a.id}`, light = !t.dark, base = (light ? GREENS_LIGHT : GREENS)[i % GREENS.length], ink = light ? '#0B2F27' : '#FFFFFF', inkSoft = light ? 'rgba(11,47,39,0.7)' : 'rgba(255,255,255,0.78)';
   return (
     <Pressable onPress={() => router.push({ pathname: '/account/[id]', params: { id: a.id } })} accessibilityRole="button" accessibilityLabel={a.name}
-      style={({ pressed }) => ({ height: 84, marginTop: i ? -24 : 0, zIndex: i, borderRadius: 22, backgroundColor: base, opacity: pressed ? 0.85 : 1, shadowColor: '#000', shadowOffset: { width: 0, height: -3 }, shadowOpacity: i ? (light ? 0.14 : 0.35) : 0, shadowRadius: 6, elevation: i ? 3 : 0 })}>
+      style={({ pressed }) => ({ height: 112, marginTop: i ? 12 : 0, borderRadius: 22, backgroundColor: base, opacity: pressed ? 0.85 : 1 })}>
       <View style={{ flex: 1, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: light ? 'rgba(14,90,75,0.12)' : 'rgba(255,255,255,0.14)', borderTopColor: light ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.5)' }}>
       <Svg style={{ position: 'absolute' }} width="100%" height="100%">
         <Defs>
@@ -59,13 +60,17 @@ function AccountCard({ a, i }: { a: Account; i: number }) {
         </View>
         <Amt value={balanceOf(a, txns, ledger)} v="h" style={{ color: ink }} />
       </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 16 }}>
+        <Txt v="caption" style={{ color: inkSoft }}>In <Amt value={inn} v="caption" style={{ color: ink, fontFamily: t.font.semi }} /></Txt>
+        <Txt v="caption" style={{ color: inkSoft }}>Out <Amt value={out} v="caption" style={{ color: ink, fontFamily: t.font.semi }} /></Txt>
+      </View>
       </View>
     </Pressable>
   );
 }
 
 export default function Accounts() {
-  const t = useTheme(); const router = useRouter(); const { accounts, txns, ledger, people } = useStore(); const tot = ledgerTotals(ledger, people);
+  const t = useTheme(); const router = useRouter(); const { accounts, txns, ledger } = useStore();
   const active = accounts.filter(a => !a.archived), archived = accounts.filter(a => a.archived);
   const header = <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Accounts</Txt>;
   if (!active.length) {
@@ -95,21 +100,6 @@ export default function Accounts() {
       </View>
 
       <View style={{ marginTop: 4 }}>{ordered.map((a, i) => <AccountCard key={a.id} a={a} i={i} />)}</View>
-
-      <Pressable onPress={() => router.push('/people')} accessibilityRole="button" accessibilityLabel="Shared with friends"
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 12, paddingHorizontal: 14, opacity: pressed ? 0.7 : 1 })}>
-        <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={19} color={t.accent} /></View>
-        <View style={{ flex: 1, gap: 3 }}>
-          <Txt v="semi">Shared with friends</Txt>
-          {tot.owed || tot.owe ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              {tot.owed > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: t.accent }} /><Txt v="caption" color="muted">Owed <Txt v="caption" color="accent" style={{ fontFamily: t.font.semi }}>{inr(tot.owed)}</Txt></Txt></View>}
-              {tot.owe > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: t.warn }} /><Txt v="caption" color="muted">You owe <Txt v="caption" color="warn" style={{ fontFamily: t.font.semi }}>{inr(tot.owe)}</Txt></Txt></View>}
-            </View>
-          ) : <Txt v="caption" color="muted">All square. Split an expense to start.</Txt>}
-        </View>
-        <Icon name="chevron-right" size={18} color={t.muted} />
-      </Pressable>
 
       {archived.length > 0 && (
         <>

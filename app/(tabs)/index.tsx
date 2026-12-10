@@ -1,17 +1,19 @@
-import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
-import { monthBounds, mLabel, monthOf } from '../../src/domain/dates';
+import { MONTHS, monthBounds, monthOf, shiftMonth } from '../../src/domain/dates';
 import { byCategory, totalBalance, totals, txnsIn } from '../../src/domain/calc';
+import { RotateHint } from '../../src/ui/RotateHint';
+import { HomeAnimation } from '../../src/ui/HomeAnimation';
 import { Screen } from '../../src/ui/Screen';
-import Svg, { Defs, Line, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
-import { Icon } from '../../src/ui/Icon';
+import { Icon, type IconName } from '../../src/ui/Icon';
+import { NavIcon } from '../../src/ui/NavIcon';
 import { Button } from '../../src/ui/Button';
-import { ledgerTotals } from '../../src/domain/people';
+import { ledgerTotals, oldestOwedDays, personBalance } from '../../src/domain/people';
 import { inr } from '../../src/ui/format';
 import { useRouter } from 'expo-router';
 
@@ -20,26 +22,31 @@ export default function Home() {
   const { txns, categories, accounts, ledger, people } = useStore(); const month = monthOf(TODAY); // Home always shows the current month; history lives in Insights
   const unread = useStore(s => s.notices.reduce((n, x) => n + (x.read || x.kind === 'daily' ? 0 : 1), 0));
   const [a, z] = monthBounds(month);
-  const list = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
+  const list = txnsIn(txns, a, z);
   const T = totals(list);
-  const cats = byCategory(list, categories, 'expense');
+  // Last month over the same number of days, so a part-finished month isn't compared with a whole one.
+  const prevM = shiftMonth(month, -1), [pa, pz] = monthBounds(prevM), pEnd = pz.slice(0, 8) + String(Math.min(+TODAY.slice(8), +pz.slice(8))).padStart(2, '0');
   const saved = T.savings >= 0;
-  const HW = 188, HL = 15, HR = HW / 2 - 3, TICKS = 60; // tick gauge: width, tick length, outer radius, tick count
-  const top = cats.slice(0, 4), rest = cats.slice(4).reduce((n, c) => n + c.value, 0);
-  const slices = rest > 0 ? [...top, { id: '_other', name: 'Other', color: t.muted, value: rest }] : top;
+  // The three spending categories that moved most against last month: it adds to the totals above instead of repeating them.
+  const was = new Map(byCategory(txnsIn(txns, pa, pEnd), categories, 'expense').map(c => [c.id, c.value]));
+  const movers = byCategory(list, categories, 'expense').map(c => ({ id: c.id, name: c.name, color: c.color, now: c.value, was: was.get(c.id) ?? 0, d: c.value - (was.get(c.id) ?? 0), pct: was.get(c.id) ? Math.round((Math.abs(c.value - (was.get(c.id) ?? 0)) / (was.get(c.id) ?? 1)) * 100) : null }))
+    .concat([...was].filter(([id]) => !byCategory(list, categories, 'expense').some(c => c.id === id)).map(([id, v]) => { const c = categories.find(x => x.id === id); return { id, name: c?.name ?? 'Removed category', color: c?.color ?? t.muted, now: 0, was: v, d: -v, pct: 100 }; }))
+    .filter(m => m.d !== 0).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 3);
+  // Things that need you, friends who owe you, then friends you owe. (Budget warnings arrive as notifications.)
+  type Alert = { key: string; icon: IconName; color: string; soft: string; title: string; sub: string; go: () => void };
+  const alerts: Alert[] = [
+    ...people.map(p => ({ p, b: personBalance(ledger, p.id) })).filter(x => x.b > 0).sort((x, y) => oldestOwedDays(ledger, y.p.id, TODAY) - oldestOwedDays(ledger, x.p.id, TODAY)).map(({ p, b }): Alert => { const d = oldestOwedDays(ledger, p.id, TODAY); return { key: 'o' + p.id, icon: 'arrow-down-left', color: t.accent, soft: t.accentSoft, title: `${p.name} owes you ${inr(b)}`, sub: d > 0 ? `For ${d} day${d === 1 ? '' : 's'}. Send a reminder` : 'Send a reminder', go: () => router.push({ pathname: '/person/[id]', params: { id: p.id } }) }; }),
+    ...people.map(p => ({ p, b: personBalance(ledger, p.id) })).filter(x => x.b < 0).map(({ p, b }): Alert => ({ key: 'w' + p.id, icon: 'arrow-up-right', color: t.warn, soft: t.warnSoft, title: `You owe ${p.name} ${inr(-b)}`, sub: 'Settle up when you can', go: () => router.push({ pathname: '/person/[id]', params: { id: p.id } }) })),
+  ].slice(0, 3);
   const owedAll = ledgerTotals(ledger, people).owed;
-
-  const d = new Date(TODAY + 'T00:00:00');
-  const dateChip = `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]}, ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
 
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, paddingBottom: 14 }}>
       <Txt accessibilityRole="header" style={{ fontFamily: t.font.brand, fontSize: 38, lineHeight: 44, color: t.brand }}>nithi</Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}><Txt v="label" color="muted" style={{ fontSize: 12 }}>{dateChip}</Txt></View>
         <Pressable onPress={() => router.push('/notifications')} hitSlop={6} accessibilityRole="button" accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}
           style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="bell" size={17} color={t.text} />
+          <NavIcon name="bell" size={19} duo={unread > 0} color={t.text} />
           {unread > 0 && <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: t.danger, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 10, lineHeight: 13, color: '#FFFFFF' }}>{unread > 9 ? '9+' : unread}</Txt></View>}
         </Pressable>
       </View>
@@ -61,7 +68,7 @@ export default function Home() {
 
   return (
     <Screen header={header}>
-      <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 14 }} />
+      <HomeAnimation height={104} />
       <View style={{ alignItems: 'center', gap: 6, paddingTop: 10, paddingBottom: 0 }}>
         <View pointerEvents="none" style={{ position: 'absolute', top: -10, left: -16, right: -16, height: 190 }}>
           <Svg width="100%" height="100%" preserveAspectRatio="none">
@@ -84,7 +91,8 @@ export default function Home() {
         {owedAll > 0 && <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Owed to you {inr(owedAll)}, not counted here</Txt>}
       </View>
 
-      <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 14 }} />
+      <RotateHint />
+      <Txt v="label" color="muted" style={{ marginBottom: -4 }}>This month · {MONTHS[+month.slice(5) - 1]}</Txt>
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 8, marginTop: 0 }}>
         {([['Income', <Amt key="i" value={T.income} sign v="value" color="income" />], ['Expenses', <Amt key="e" value={-T.expense} sign v="value" color="expense" />]] as const).map(([label, val], i) => (
           <View key={label} style={{ flex: 1, alignItems: 'center', gap: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line }}>
@@ -93,48 +101,48 @@ export default function Home() {
         ))}
       </View>
 
-      <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 14 }} />
-      <Pressable onPress={() => router.push('/yearly')} accessibilityRole="button" accessibilityLabel="Yearly income and spending" style={({ pressed }) => ({ alignItems: 'center', gap: 2, paddingVertical: 4, opacity: pressed ? 0.6 : 1 })}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Icon name="trending-up" size={16} color={t.accent} />
-          <Txt v="semi" color="accent">Year at a glance</Txt>
-          <Icon name="chevron-right" size={16} color={t.accent} />
-        </View>
-        <Txt v="caption" color="muted" style={{ fontSize: 12 }}>Or turn your phone sideways</Txt>
-      </Pressable>
 
-      <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 14 }} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Txt v="h">Spending mix</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>
-      </View>
-      {cats.length ? (
-        <View style={{ gap: 6 }}>
-          <View style={{ width: HW, height: HR + 8, alignSelf: 'center', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 }}>
-            <Svg width={HW} height={HR + 8} style={{ position: 'absolute' }}>
-              {Array.from({ length: TICKS + 1 }, (_, i) => {
-                const f = i / TICKS, ang = Math.PI + f * Math.PI; let acc = 0, color = slices[slices.length - 1].color;
-                for (const c of slices) { acc += c.value / T.expense; if (f <= acc + 1e-6) { color = c.color; break; } }
-                return <Line key={i} x1={HW / 2 + (HR - HL) * Math.cos(ang)} y1={HR + 4 + (HR - HL) * Math.sin(ang)} x2={HW / 2 + HR * Math.cos(ang)} y2={HR + 4 + HR * Math.sin(ang)} stroke={color} strokeWidth={3} strokeLinecap="round" />;
-              })}
-            </Svg>
-            <Txt v="caption" color="muted" style={{ fontSize: 11 }}>Spent</Txt>
-            <Amt value={T.expense} v="display" style={{ fontSize: 22, lineHeight: 26 }} />
+      {movers.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Txt v="label" color="muted">Biggest changes since {MONTHS[+prevM.slice(5) - 1]}</Txt>
+          <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 20, paddingHorizontal: 16 }}>
+            {movers.map((m, i) => {
+              const fresh = m.was === 0, tone = fresh ? t.muted : m.d > 0 ? t.danger : t.income;
+              return (
+                <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                  <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: m.color + '26', alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: m.color }} /></View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Txt v="semi" numberOfLines={1}>{m.name}</Txt>
+                    <Txt v="caption" color="muted" style={{ fontSize: 12.5 }} numberOfLines={1}>{fresh ? `Nothing in ${MONTHS[+prevM.slice(5) - 1]}` : `was ${inr(m.was)} in ${MONTHS[+prevM.slice(5) - 1]}`}</Txt>
+                  </View>
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Amt value={m.now} v="semi" />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                      {!fresh && <Icon name={m.d > 0 ? 'arrow-up-right' : 'arrow-down-right'} size={12} color={tone} />}
+                      <Txt v="semi" style={{ fontSize: 12.5, color: tone }}>{fresh ? 'New' : `${m.pct}%`}</Txt>
+                    </View>
+                  </View>
+                </View>
+              );
+            })}
           </View>
-          <View style={{ marginTop: 6 }}>
-            {slices.slice(0, 4).map((c, i) => (
-              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.color }} />
-                <Txt v="semi" style={{ flex: 1, fontSize: 14.5 }} numberOfLines={1}>{c.name}</Txt>
-                <Txt v="caption" color="muted" style={{ width: 38, textAlign: 'right' }}>{Math.round((c.value / T.expense) * 100)}%</Txt>
-                <Amt value={c.value} v="semi" style={{ fontSize: 14.5, width: 78, textAlign: 'right' }} />
-              </View>
+        </View>
+      )}
+      {alerts.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Txt v="label" color="muted">Needs your attention</Txt>
+          <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 20, paddingHorizontal: 16 }}>
+            {alerts.map((al, i) => (
+              <Pressable key={al.key} onPress={al.go} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+                <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: al.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name={al.icon} size={18} color={al.color} /></View>
+                <View style={{ flex: 1, minWidth: 0 }}><Txt v="semi" numberOfLines={1}>{al.title}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{al.sub}</Txt></View>
+                <Icon name="chevron-right" size={18} color={t.muted} />
+              </Pressable>
             ))}
           </View>
-          <Pressable onPress={() => router.push('/insights')} accessibilityRole="button" accessibilityLabel="See all categories" style={({ pressed }) => ({ alignItems: 'center', paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}><Txt v="semi" color="accent" style={{ fontSize: 13 }}>See all categories ›</Txt></Pressable>
         </View>
-      ) : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>No expenses in {mLabel(month)}.</Txt>}
-
-      <View style={{ height: 12 }} />
+      )}
+      <View style={{ height: 32 }} />
     </Screen>
   );
 }

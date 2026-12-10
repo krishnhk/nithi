@@ -29,3 +29,11 @@ export function byCategory(l: Txn[], cats: Category[], type: 'income' | 'expense
   return Object.entries(m).map(([id, value]) => ({ id, value, name: cats.find(c => c.id === id)?.name ?? '', color: cats.find(c => c.id === id)?.color ?? '#5B6770' }))
     .sort((a, b) => b.value - a.value);
 }
+
+/** What was spent in `list` (already limited to one month) against a budget: everything for the overall one, otherwise that category and its subcategories. Your share of splits, no loans. */
+export const budgetSpent = (list: Txn[], cats: Category[], categoryId: string | null) =>
+  list.filter(t => t.type === 'expense' && !t.loanWith && (categoryId === null || catMatch(cats, t.categoryId, categoryId))).reduce((n, t) => n + myShare(t), 0);
+
+export type BudgetState = 'ok' | 'near' | 'over';
+/** Over at 100%, near at 80%. */
+export const budgetState = (spent: number, limit: number): BudgetState => (limit > 0 && spent >= limit ? 'over' : limit > 0 && spent >= limit * 0.8 ? 'near' : 'ok');

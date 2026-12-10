@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../src/ui/Icon';
 import { useStore } from '../src/store/useStore';
@@ -8,23 +8,21 @@ import { useTheme } from '../src/theme/tokens';
 import { TODAY } from '../src/domain/clock';
 import { totals, txnsIn } from '../src/domain/calc';
 import { monthBounds } from '../src/domain/dates';
-import { Screen } from '../src/ui/Screen';
-import { Card } from '../src/ui/Card';
 import { Txt } from '../src/ui/Txt';
-import { Amt } from '../src/ui/Amt';
 import { PeriodStepper } from '../src/ui/PeriodStepper';
 import { MON, YearChart } from '../src/ui/YearChart';
 import { inr } from '../src/ui/format';
 
-/** Income and spending for every month of a year, across all accounts. Counted like Home and Insights (your share of splits, no loans). */
+/** The yearly graph: income and spending for every month, across all accounts, counted like Home and Insights (your share of splits, no loans).
+ *  It only exists sideways. Turning the phone sideways on a main tab opens it, and turning it back closes it. */
 export default function Yearly() {
-  const t = useTheme(); const router = useRouter(), insets = useSafeAreaInsets(); const { txns } = useStore(); const { width, height } = useWindowDimensions(), wide = width > height; // sideways: chart and totals sit next to each other
+  const t = useTheme(); const router = useRouter(), insets = useSafeAreaInsets(); const { txns } = useStore(); const { width, height } = useWindowDimensions(), wide = width > height;
   const [chartH, setChartH] = useState(0), thisYear = +TODAY.slice(0, 4), [year, setYear] = useState(thisYear), [picked, setPicked] = useState<number | null>(null);
   const last = year === thisYear ? +TODAY.slice(5, 7) - 1 : 11;
   const months = useMemo(() => Array.from({ length: 12 }, (_, m) => { const [a, z] = monthBounds(`${year}-${String(m + 1).padStart(2, '0')}`); return totals(txnsIn(txns, a, z)); }), [txns, year]);
   const inc = months.map(m => m.income), exp = months.map(m => m.expense), sel = Math.min(picked ?? last, last);
-  const sumIn = inc.reduce((n, v) => n + v, 0), sumOut = exp.reduce((n, v) => n + v, 0), saved = sumIn - sumOut;
-  if (wide) return ( // sideways: the graph and nothing else
+  if (!wide) return router.canGoBack() ? null : <Redirect href="/" />; // upright there is nothing to show: the rotation handler is already closing it, or it was opened directly
+  return ( // the graph and nothing else
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: Math.max(insets.top, 10), paddingBottom: Math.max(insets.bottom, 8), paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16), gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
         <PeriodStepper minWidth={44} label={String(year)} onPrev={() => { setYear(year - 1); setPicked(null); }} onNext={() => { setYear(year + 1); setPicked(null); }} nextDisabled={year >= thisYear} />
@@ -38,28 +36,5 @@ export default function Yearly() {
         <YearChart income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={Math.max(90, (chartH || height - 80 - Math.max(insets.top, 10) - Math.max(insets.bottom, 8)) - 24)} initialWidth={width - Math.max(insets.left, 16) - Math.max(insets.right, 16)} />
       </View>
     </View>
-  );
-  return (
-    <Screen rule onSwipePrev={() => { setYear(year - 1); setPicked(null); }} onSwipeNext={year >= thisYear ? undefined : () => { setYear(year + 1); setPicked(null); }} header={<Txt v="title" numberOfLines={1} style={{ fontSize: 26, letterSpacing: -0.8 }}>Income and spending</Txt>}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Txt v="caption" color="muted">All accounts, month by month</Txt>
-        <PeriodStepper minWidth={44} label={String(year)} onPrev={() => { setYear(year - 1); setPicked(null); }} onNext={() => { setYear(year + 1); setPicked(null); }} nextDisabled={year >= thisYear} />
-      </View>
-      <View style={{ alignItems: 'center', gap: 6, paddingTop: 14, paddingBottom: 4 }}>
-        <Txt v="label" color="muted">{saved >= 0 ? 'Kept this year' : 'Overspent this year'}</Txt>
-        <Amt value={Math.abs(saved)} v="display" color={saved >= 0 ? 'income' : 'expense'} style={{ fontSize: 46, lineHeight: 52 }} />
-        {sumIn > 0 && <View style={{ backgroundColor: (saved >= 0 ? t.income : t.expense) + '26', paddingHorizontal: 11, height: 26, borderRadius: 13, justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 12.5, color: saved >= 0 ? t.income : t.expense }}>{Math.abs(Math.round((saved / sumIn) * 100))}% of income</Txt></View>}
-      </View>
-      <YearChart plain income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={130} />
-      <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>{MON[sel]} · Income <Txt v="caption" style={{ color: t.income }}>{inr(inc[sel])}</Txt> · Spent <Txt v="caption" style={{ color: t.expense }}>{inr(exp[sel])}</Txt></Txt>
-      <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
-        {([['Income', sumIn, t.income], ['Spent', sumOut, t.expense]] as const).map(([k, v, c], i) => (
-          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><Txt>{k} in {year}</Txt></View>
-            <Amt value={v} v="semi" />
-          </View>
-        ))}
-      </Card>
-    </Screen>
   );
 }

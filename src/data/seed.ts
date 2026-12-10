@@ -15,6 +15,6 @@ export const SEED_CATEGORIES: Category[] = [
 export const dropLoanCategories = (cats: Category[]): Category[] => cats.filter(c => !c.loan);
 
 /** Every install starts with a Cash account so a transaction can be logged straight away. Its opening balance can be edited like any account. */
-export const CASH_ACCOUNT: Account = { id: 'a-cash', name: 'Cash', type: 'Cash', institution: '', icon: 'mc:currency-inr', color: '#E3920F', opening: 0, archived: false };
+export const CASH_ACCOUNT: Account = { id: 'a-cash', name: 'Cash', type: 'Cash', institution: '', icon: 'mc:cash', color: '#E3920F', opening: 0, archived: false };
 /** Older data and backups with no account at all get the Cash account too. */
 export const withCash = (accts: Account[]): Account[] => (accts.length ? accts : [CASH_ACCOUNT]);

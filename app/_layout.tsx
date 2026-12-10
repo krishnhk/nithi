@@ -15,6 +15,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme/tokens';
 import { AnimatedSplash } from '../src/ui/AnimatedSplash';
 import { useStore } from '../src/store/useStore';
+import { budgetSpent, budgetState, txnsIn } from '../src/domain/calc';
+import { monthBounds, monthOf } from '../src/domain/dates';
+import { TODAY } from '../src/domain/clock';
+import { inr } from '../src/ui/format';
 import { BlurTargetView } from 'expo-blur';
 import { BlurTargetContext } from '../src/ui/Popup';
 
@@ -22,6 +26,20 @@ import { BlurTargetContext } from '../src/ui/Popup';
 function OweAlerts() {
   const router = useRouter(), people = useStore(s => s.people), ledger = useStore(s => s.ledger);
   useEffect(() => { syncOweAlerts(people, ledger).catch(() => {}); }, [people, ledger]);
+  const budgets = useStore(s => s.budgets), txns = useStore(s => s.txns), categories = useStore(s => s.categories);
+  useEffect(() => { // a budget that is close to its limit (80%) or past it adds one notification for that level, once
+    const run = () => {
+      const month = monthOf(TODAY), [a, z] = monthBounds(month), list = txnsIn(txns, a, z);
+      budgets.filter(b => b.month === month && b.categoryId).forEach(b => {
+        const spent = budgetSpent(list, categories, b.categoryId), st = budgetState(spent, b.amount), name = categories.find(c => c.id === b.categoryId)?.name ?? 'A budget';
+        if (st === 'ok') return;
+        useStore.getState().addNotice(st === 'over'
+          ? { id: `budget-${b.id}-over`, title: `${name} is ${inr(spent - b.amount)} over`, body: `${inr(spent)} of ${inr(b.amount)} budget`, at: new Date().toISOString(), kind: 'budget', level: 'over' }
+          : { id: `budget-${b.id}-near`, title: `${name} budget is ${Math.round((spent / b.amount) * 100)}% used`, body: `${inr(b.amount - spent)} left of ${inr(b.amount)}`, at: new Date().toISOString(), kind: 'budget', level: 'near' });
+      });
+    };
+    if (useStore.persist.hasHydrated()) run(); else return useStore.persist.onFinishHydration(run);
+  }, [budgets, txns, categories]);
   useEffect(() => { // old notifications go once the saved data is loaded
     const prune = () => useStore.getState().pruneNotices();
     if (useStore.persist.hasHydrated()) prune(); else return useStore.persist.onFinishHydration(prune);
@@ -51,7 +69,7 @@ function OweAlerts() {
   return null;
 }
 
-const ROTATABLE = ['/', '/transactions', '/insights', '/accounts', '/settings', '/yearly'];
+const ROTATABLE = ['/', '/transactions', '/insights', '/budgets', '/yearly'];
 
 /** The app stays upright, except on the main tabs: turning the phone sideways there opens the yearly graph, and turning it back returns. */
 function RotateToGraph() {
@@ -80,7 +98,7 @@ export default function Root() {
   useEffect(() => { if (!hydrated) return useStore.persist.onFinishHydration(() => setHydrated(true)); }, [hydrated]);
   const ready = loaded && hydrated;
   const onboarded = useStore(s => s.settings.onboarded);
-  const t = useTheme(); const [intro, setIntro] = useState(true); const done = useCallback(() => setIntro(false), []);
+  const t = useTheme(), currency = useStore(s => s.settings.currency ?? 'INR'); const [intro, setIntro] = useState(true); const done = useCallback(() => setIntro(false), []);
   useEffect(() => {
     if (!ready) return;
     SplashScreen.hideAsync().catch(() => {});
@@ -97,7 +115,7 @@ export default function Root() {
       <View style={{ flex: 1 }}>
         <BlurTargetContext.Provider value={blurTarget}>
         <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
+        <Stack key={currency} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>{/* a new currency rebuilds the screens so no amount keeps the old symbol */}
           <Stack.Screen name="yearly" options={{ animation: 'fade', animationDuration: 220 }} />{/* a fade, not a slide, so turning the phone sideways feels like one smooth change */}
         </Stack>
         </BlurTargetView>

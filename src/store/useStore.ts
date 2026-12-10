@@ -1,15 +1,21 @@
+import { money } from '../domain/currency';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { deviceStorage } from './storage';
-import type { Account, Category, Goal, LedgerEntry, Notice, Person, Settings, Txn } from '../domain/types';
+import type { Account, Budget, Category, Goal, LedgerEntry, Notice, Person, Settings, Txn } from '../domain/types';
 import type { Snapshot } from '../lib/dataIO';
 import { refreshCategoryColors } from '../domain/categories';
 import { CASH_ACCOUNT, dropLoanCategories, SEED_CATEGORIES, withCash } from '../data/seed';
 import { nowHHmm } from '../domain/dates';
 
 interface State {
-  accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[];
+  accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[]; budgets: Budget[];
   settings: Settings;
+  /** Sets the limit for a category (null = overall) in one month, adding it or changing the existing one. */
+  setBudget: (month: string, categoryId: string | null, amount: number) => void;
+  removeBudget: (id: string) => void;
+  /** Copies the budgets of one month into another, leaving any the target month already has. Returns how many were added. */
+  copyBudgets: (from: string, to: string) => number;
   /** Notifications received, newest first (kept to the latest 100). */
   notices: Notice[];
   /** Adds a notification unless one with the same id is already there. */
@@ -28,6 +34,7 @@ interface State {
   /** Remove all accounts, transactions and goals; categories return to the defaults. */
   eraseAll: () => void;
   setTheme: (theme: Settings['theme']) => void;
+  setCurrency: (code: string) => void;
   setUpiId: (upiId: string) => void;
   finishOnboarding: () => void;
   lastAddedCategory: { id: string; kind: "income" | "expense" } | null;
@@ -60,6 +67,14 @@ const NOTICE_DAYS = 15;
 /** The app starts empty (only the default categories). Everything is saved on the device and reloaded on launch. */
 export const useStore = create<State>()(persist((set, get) => ({
   accounts: [CASH_ACCOUNT], categories: SEED_CATEGORIES, txns: [], goals: [],
+  budgets: [],
+  setBudget: (month, categoryId, amount) => set(s => ({ budgets: s.budgets.some(b => b.month === month && b.categoryId === categoryId) ? s.budgets.map(b => (b.month === month && b.categoryId === categoryId ? { ...b, amount } : b)) : [...s.budgets, { id: 'b-' + Math.random().toString(36).slice(2, 8), month, categoryId, amount }] })),
+  removeBudget: id => set(s => ({ budgets: s.budgets.filter(b => b.id !== id) })),
+  copyBudgets: (from, to) => {
+    const have = new Set(get().budgets.filter(b => b.month === to).map(b => b.categoryId)), add = get().budgets.filter(b => b.month === from && !have.has(b.categoryId));
+    if (add.length) set(s => ({ budgets: [...s.budgets, ...add.map(b => ({ ...b, id: 'b-' + Math.random().toString(36).slice(2, 8), month: to }))] }));
+    return add.length;
+  },
   notices: [],
   addNotice: n => set(s => (s.notices.some(x => x.id === n.id) ? s : { notices: [{ read: false, ...n }, ...s.notices].filter(x => Date.now() - new Date(x.at).getTime() < NOTICE_DAYS * 864e5).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100) })),
   markNoticesRead: () => set(s => (s.notices.some(x => !x.read) ? { notices: s.notices.map(x => (x.read ? x : { ...x, read: true })) } : s)),
@@ -68,16 +83,17 @@ export const useStore = create<State>()(persist((set, get) => ({
   pruneNotices: () => set(s => { const keep = s.notices.filter(n => Date.now() - new Date(n.at).getTime() < NOTICE_DAYS * 864e5); return keep.length === s.notices.length ? s : { notices: keep }; }),
   settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: CASH_ACCOUNT.id, reminderOn: false, reminderTime: '21:00', onboarded: false },
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
-  restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, onboarded: true } })),
-  eraseAll: () => set(s => ({ people: [], ledger: [], accounts: [CASH_ACCOUNT], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: CASH_ACCOUNT.id, upiId: '' } })),
+  restore: d => set(s => ({ budgets: d.budgets ?? [], people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, onboarded: true } })),
+  eraseAll: () => set(s => ({ budgets: [], people: [], ledger: [], accounts: [CASH_ACCOUNT], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: CASH_ACCOUNT.id, upiId: '' } })),
   finishOnboarding: () => set(s => ({ settings: { ...s.settings, onboarded: true } })),
   setUpiId: upiId => set(s => ({ settings: { ...s.settings, upiId } })),
   setTheme: theme => set(s => ({ settings: { ...s.settings, theme } })),
+  setCurrency: currency => set(s => ({ settings: { ...s.settings, currency } })),
   setDefaultAccount: id => set(s => ({ settings: { ...s.settings, defaultAccountId: id } })),
   lastAddedCategory: null,
   addCategory: c => { const id = "c-" + Math.random().toString(36).slice(2, 8); set(s => ({ categories: [...s.categories, { ...c, id, custom: true }], lastAddedCategory: { id, kind: c.kind } })); return id; },
   updateCategory: (id, patch) => set(s => ({ categories: s.categories.map(c => (c.id === id ? { ...c, ...patch } : c)) })),
-  deleteCategory: id => set(s => ({ categories: s.categories.filter(c => c.id !== id) })),
+  deleteCategory: id => set(s => ({ categories: s.categories.filter(c => c.id !== id), budgets: s.budgets.filter(b => b.categoryId !== id) })),
   clearLastAddedCategory: () => set({ lastAddedCategory: null }),
   moveCategory: (id, dir) => set(s => {
     const me = s.categories.find(c => c.id === id); if (!me) return s;
@@ -97,7 +113,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   removePerson: id => set(s => (s.ledger.filter(e => e.personId === id).reduce((b, e) => b + e.amount, 0) !== 0 ? s : { people: s.people.filter(p => p.id !== id), ledger: s.ledger.filter(e => e.personId !== id) })),
   saveSplitExpense: ({ txn, payerId, myShare, others }) => {
     const rid = () => Math.random().toString(36).slice(2, 8), txId = 't-' + rid();
-    const row = (personId: string, amount: number): LedgerEntry => ({ id: 'l-' + rid(), personId, amount, label: txn.title, date: txn.date, kind: 'split', meta: `Total ₹${txn.amount.toLocaleString('en-IN')}`, txId });
+    const row = (personId: string, amount: number): LedgerEntry => ({ id: 'l-' + rid(), personId, amount, label: txn.title, date: txn.date, kind: 'split', meta: `Total ${money(txn.amount, get().settings.currency)}`, txId });
     const entries = payerId ? (myShare > 0 ? [row(payerId, -myShare)] : []) : others.filter(o => o.amount > 0).map(o => row(o.personId, o.amount));
     set(s => ({ txns: [...s.txns, { ...txn, id: txId, myShare, ...(payerId ? { paidBy: payerId, accountId: '' } : {}) }], ledger: [...s.ledger, ...entries] }));
   },
@@ -131,6 +147,6 @@ export const useStore = create<State>()(persist((set, get) => ({
     return id;
   },
 }), {
-  name: 'nithi-data', version: 6, migrate: (p) => { const d = p as { categories?: Category[]; accounts?: Account[]; settings?: Settings }; if (d.settings) d.settings.onboarded = true; /* anyone with saved data has already set up the app */ if (Array.isArray(d.categories)) d.categories = refreshCategoryColors(dropLoanCategories(d.categories)); if (Array.isArray(d.accounts) && !d.accounts.length) { d.accounts = [CASH_ACCOUNT]; if (d.settings) d.settings.defaultAccountId = CASH_ACCOUNT.id; } return d as never; }, storage: createJSONStorage(() => deviceStorage),
-  partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings, notices: s.notices }),
+  name: 'nithi-data', version: 7, migrate: (p) => { const d = p as { categories?: Category[]; accounts?: Account[]; settings?: Settings }; if (Array.isArray(d.accounts)) d.accounts = d.accounts.map(a => (a.icon === 'mc:currency-inr' ? { ...a, icon: 'mc:cash' } : a)); /* the cash icon is no longer a rupee sign */ if (d.settings) d.settings.onboarded = true; /* anyone with saved data has already set up the app */ if (Array.isArray(d.categories)) d.categories = refreshCategoryColors(dropLoanCategories(d.categories)); if (Array.isArray(d.accounts) && !d.accounts.length) { d.accounts = [CASH_ACCOUNT]; if (d.settings) d.settings.defaultAccountId = CASH_ACCOUNT.id; } return d as never; }, storage: createJSONStorage(() => deviceStorage),
+  partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, budgets: s.budgets, settings: s.settings, notices: s.notices }),
 }));

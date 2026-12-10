@@ -4,7 +4,7 @@ import { TODAY } from '../domain/clock';
 import { monthOf } from '../domain/dates';
 import type { RangeKey } from '../domain/ranges';
 
-const TAB_PATHS = ['/', '/transactions', '/insights', '/accounts'];
+const TAB_PATHS = ['/', '/transactions', '/insights', '/budgets', '/more'];
 
 /** Period state that starts on the current month and resets when the user moves to a different tab.
  *  Pushing a detail screen (e.g. a category page) keeps it, so coming back lands where you left off. */

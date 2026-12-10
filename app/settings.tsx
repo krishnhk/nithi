@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useStore } from '../../src/store/useStore';
-import { useTheme } from '../../src/theme/tokens';
-import type { Settings as SettingsT } from '../../src/domain/types';
-import { Screen } from '../../src/ui/Screen';
-import { Txt } from '../../src/ui/Txt';
-import { Icon } from '../../src/ui/Icon';
-import { AccountSheet } from '../../src/ui/Pickers';
-import { Popup } from '../../src/ui/Popup';
-import { Button } from '../../src/ui/Button';
-import { TextField } from '../../src/ui/TextField';
-import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../../src/lib/dataIO';
-import { cancelDaily, remindersScheduled, scheduleDaily } from '../../src/lib/reminder';
+import { useStore } from '../src/store/useStore';
+import { useTheme } from '../src/theme/tokens';
+import type { Settings as SettingsT } from '../src/domain/types';
+import { CURRENCIES, currencyOf } from '../src/domain/currency';
+import { Screen } from '../src/ui/Screen';
+import { Txt } from '../src/ui/Txt';
+import { Icon } from '../src/ui/Icon';
+import { AccountSheet } from '../src/ui/Pickers';
+import { Popup } from '../src/ui/Popup';
+import { Button } from '../src/ui/Button';
+import { TextField } from '../src/ui/TextField';
+import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../src/lib/dataIO';
+import { cancelDaily, remindersScheduled, scheduleDaily } from '../src/lib/reminder';
 
 /** One row: icon tile, title, value on the right, chevron. */
 function Row({ icon, title, value, onPress, last, danger, disabled, toggle }: { icon: string; title: string; value?: string; onPress: () => void; last?: boolean; danger?: boolean; disabled?: boolean; toggle?: boolean }) {
@@ -41,13 +42,13 @@ const THEMES: { key: SettingsT['theme']; label: string; hint: string }[] = [{ ke
 
 export default function Settings() {
   const t = useTheme(); const router = useRouter();
-  const { accounts, categories, txns, goals, people, ledger, settings, setUpiId, setTheme, setDefaultAccount, setReminder, restore, eraseAll } = useStore();
+  const { accounts, categories, txns, goals, people, ledger, budgets, settings, setUpiId, setTheme, setCurrency, setDefaultAccount, setReminder, restore, eraseAll } = useStore();
   const [pick, setPick] = useState(false);
-  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'upi'>(null);
+  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'upi' | 'currency'>(null);
   const [notice, setNotice] = useState<null | { title: string; body: string }>(null);
   const [upi, setUpi] = useState('');
   const [pending, setPending] = useState<Snapshot | null>(null);
-    const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings, people, ledger });
+    const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings, people, ledger, budgets });
   const fail = (e: unknown) => setNotice({ title: 'Something went wrong', body: e instanceof Error ? e.message : 'Please try again.' });
   const run = async (fn: () => Promise<void>) => { setDlg(null); try { await fn(); } catch (e) { fail(e); } };
 
@@ -80,6 +81,7 @@ export default function Settings() {
       <Label>Money</Label>
       <View>
         <Row icon="credit-card" title="Default account" value={def?.name ?? (accounts.some(a => !a.archived) ? undefined : 'No accounts yet')} disabled={!accounts.some(a => !a.archived)} onPress={() => setPick(true)} />
+        <Row icon="dollar-sign" title="Currency" value={`${currencyOf(settings.currency).name} (${currencyOf(settings.currency).symbol.trim()})`} onPress={() => setDlg('currency')} />
         <Row icon="at-sign" title="UPI ID" value={settings.upiId || 'Not set'} onPress={() => { setUpi(settings.upiId ?? ''); setDlg('upi'); }} />
         <Row icon="tag" title="Categories" onPress={() => router.push({ pathname: '/category/manage', params: { kind: 'expense' } })} last />
       </View>
@@ -101,6 +103,23 @@ export default function Settings() {
         <Txt v="caption" color="muted">Your Money. Your Control.</Txt>
       </View>
 
+      <Popup visible={dlg === 'currency'} onClose={() => setDlg(null)} title="Currency">
+        <Txt v="caption" color="muted" style={{ fontSize: 13, marginTop: -4, marginBottom: 8 }}>Only the symbol changes. Amounts are not converted.</Txt>
+        <ScrollView style={{ maxHeight: 360 }} showsVerticalScrollIndicator={false}>
+          {CURRENCIES.map((c, i) => {
+            const on = c.code === currencyOf(settings.currency).code;
+            return (
+              <Pressable key={c.code} onPress={() => { setCurrency(c.code); setDlg(null); }} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${c.name}, ${c.code}`}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" color="accent" style={{ fontSize: c.symbol.trim().length > 2 ? 11 : 17 }}>{c.symbol.trim()}</Txt></View>
+                <View style={{ flex: 1 }}><Txt v="semi">{c.name}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{c.code}</Txt></View>
+                {on && <Icon name="check" size={18} color={t.text} />}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        <View style={{ height: 12 }} />
+      </Popup>
       <Popup visible={dlg === 'export'} onClose={() => setDlg(null)} title="Export data">
         <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 16 }}>CSV opens in Excel or Google Sheets. JSON includes everything and can be restored later.</Txt>
         <View style={{ gap: 10, paddingBottom: 8 }}>
