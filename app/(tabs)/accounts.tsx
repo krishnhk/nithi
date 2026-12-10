@@ -29,6 +29,9 @@ function AccountRow({ a, last }: { a: Account; last: boolean }) {
   );
 }
 
+/** The card colour mixed a little towards black, as a solid colour, so a card never lets the one behind it show through. */
+const darker = (hex: string, k = 0.22) => `#${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
+
 /** One account as a coloured card. Cards overlap in a stack, so each shows its top strip and the last one shows in full. */
 function AccountCard({ a, i }: { a: Account; i: number }) {
   const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type), gid = `ac-${a.id}`;
@@ -36,7 +39,7 @@ function AccountCard({ a, i }: { a: Account; i: number }) {
     <Pressable onPress={() => router.push({ pathname: '/account/[id]', params: { id: a.id } })} accessibilityRole="button" accessibilityLabel={a.name}
       style={({ pressed }) => ({ height: 112, marginTop: i ? -34 : 0, borderRadius: 22, overflow: 'hidden', zIndex: i, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', opacity: pressed ? 0.85 : 1 })}>
       <Svg style={{ position: 'absolute' }} width="100%" height="100%">
-        <Defs><LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={st.color} /><Stop offset="1" stopColor={st.color} stopOpacity={0.72} /></LinearGradient></Defs>
+        <Defs><LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={st.color} /><Stop offset="1" stopColor={darker(st.color)} /></LinearGradient></Defs>
         <Rect width="100%" height="100%" fill={`url(#${gid})`} />
       </Svg>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14 }}>
