@@ -221,9 +221,8 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
               style={{ width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: newName.trim() ? t.accent : t.surface2 }}><Icon name="check" size={20} color={newName.trim() ? t.onAccent : t.muted} /></Pressable>
           </View>
         ) : (
-          <Pressable onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Add person" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: people.length ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-            <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={16} color={t.accent} /></View>
-            <Txt v="semi" color="accent">Add person</Txt>
+          <Pressable onPress={() => setAdding(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add person" style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: people.length ? 10 : 2, opacity: pressed ? 0.6 : 1 })}>
+            <Icon name="plus" size={15} color={t.accent} /><Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add person</Txt>
           </Pressable>
         )}
         <View style={{ height: 8 }} />
