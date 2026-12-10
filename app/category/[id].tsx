@@ -60,10 +60,10 @@ export default function CategoryDetail() {
   return (
     <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }} numberOfLines={1}>{name}</Txt>}>
       <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} />
-      <View style={{ paddingTop: 12, gap: 2 }}>
+      <View style={{ paddingTop: 4 }}>
         <Txt v="label" color="muted">{selName ? `${name} › ${selName}` : name} · {income ? 'received' : 'spent'} in {rangeLabel(range, anchor)}</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 40, lineHeight: 48, letterSpacing: -1.4 }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+          <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
           {prevAnchor && prev > 0 && diff !== 0 && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: (worse ? t.warn : t.accent) + '22' }}>
               <Icon name={diff > 0 ? 'arrow-up-right' : 'arrow-down-left'} size={13} color={worse ? t.warn : t.accent} />
