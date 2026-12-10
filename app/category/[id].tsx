@@ -41,9 +41,9 @@ export default function CategoryDetail() {
   const color = (sel && sel !== 'self' ? categories.find(c => c.id === sel)?.color : root?.color) ?? t.accent;
 
   // The subcategory rows: "All" first, then each subcategory, then what was logged on the main category itself.
-  const parts = [...kids.map(k => ({ key: k.id as Sel, name: k.name, color: k.color, value: sumOf(base.filter(x => x.categoryId === k.id)) })),
-    { key: 'self' as Sel, name: `${name} (general)`, color: root?.color ?? color, value: sumOf(base.filter(x => x.categoryId === id)) }]
-    .filter(x => x.value > 0 || x.key !== 'self').sort((a, b) => b.value - a.value);
+  const subs = kids.map(k => ({ key: k.id as Sel, name: k.name, color: k.color, value: sumOf(base.filter(x => x.categoryId === k.id)) })).sort((a, b) => b.value - a.value);
+  const general = sumOf(base.filter(x => x.categoryId === id));
+  const parts = general > 0 ? [...subs, { key: 'self' as Sel, name: `${name} (general)`, color: root?.color ?? color, value: general }] : subs; // the subcategories first; money logged on the main category itself comes last
 
   // Against the period before (last month, or last year); not for "all time".
   const prevAnchor = range === 'month' ? shiftMonth(anchor, -1) : range === 'year' ? `${+anchor.slice(0, 4) - 1}${anchor.slice(4)}` : null;
