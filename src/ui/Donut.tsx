@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Line } from 'react-native-svg';
 import { useTheme } from '../theme/tokens';
 import { Amt } from './Amt';
 import { Txt } from './Txt';
 
 export interface DonutPart { key: string; value: number; color: string }
 
-const SIZE = 180, STROKE = 20, R = (SIZE - STROKE) / 2, C = 2 * Math.PI * R, GAP = 3;
+const SIZE = 200, R = 82, N = 72, LEN = 9;
 
-/** A ring split by share, drawn clockwise from the top. It redraws whenever `replay` changes (the period or the expense/income tab). */
+/** A ring of tick marks split by share, drawn clockwise from the top. It redraws whenever `replay` changes (the period or the expense/income tab). */
 export function Donut({ parts, total, label, replay }: { parts: DonutPart[]; total: number; label: string; replay: string }) {
   const t = useTheme(); const [p, setP] = useState(0); const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -18,22 +18,22 @@ export function Donut({ parts, total, label, replay }: { parts: DonutPart[]; tot
     Animated.timing(v, { toValue: 1, duration: 800, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
     return () => { v.removeListener(id); v.stopAnimation(); };
   }, [replay, v]);
-  const sum = parts.reduce((s, x) => s + x.value, 0) || 1, drawn = C * p;
-  const starts = parts.map((_, i) => parts.slice(0, i).reduce((a, x) => a + x.value, 0) / sum * C);
+  const sum = parts.reduce((x, y) => x + y.value, 0) || 1;
+  const colors: string[] = [];
+  parts.forEach(x => { const cnt = Math.max(1, Math.round((x.value / sum) * N)); for (let k = 0; k < cnt && colors.length < N; k++) colors.push(x.color); });
+  while (colors.length < N && parts.length) colors.push(parts[parts.length - 1].color);
+  const shown = Math.round(N * p);
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', height: SIZE }}>
       <Svg width={SIZE} height={SIZE}>
-        <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={t.surface2} strokeWidth={STROKE} fill="none" />
-        {parts.map((x, i) => {
-          const len = (x.value / sum) * C, start = starts[i];
-          const vis = Math.max(0, Math.min(len, drawn - start) - (parts.length > 1 ? GAP : 0));
-          if (vis <= 0) return null;
-          return <Circle key={x.key} cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={x.color} strokeWidth={STROKE} fill="none" strokeDasharray={`${vis} ${C}`} strokeDashoffset={-start} transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`} />;
+        {colors.map((c, i) => {
+          const a = (i / N) * 2 * Math.PI - Math.PI / 2, cs = Math.cos(a), sn = Math.sin(a);
+          return <Line key={i} x1={SIZE / 2 + cs * (R - LEN)} y1={SIZE / 2 + sn * (R - LEN)} x2={SIZE / 2 + cs * (R + LEN)} y2={SIZE / 2 + sn * (R + LEN)} stroke={i < shown ? c : t.surface2} strokeWidth={3} strokeLinecap="round" />;
         })}
       </Svg>
       <View style={{ position: 'absolute', alignItems: 'center' }} pointerEvents="none">
         <Txt v="caption" color="muted">{label}</Txt>
-        <Amt value={total} v="semi" style={{ fontSize: 20 }} />
+        <Amt value={total} v="semi" style={{ fontSize: 26, letterSpacing: -0.5 }} />
       </View>
     </View>
   );

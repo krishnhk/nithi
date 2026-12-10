@@ -22,8 +22,6 @@ export default function Insights() {
   const list = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
   const T = totals(list);
   const exp = byCategory(list, categories, 'expense'), inc = byCategory(list, categories, 'income');
-  /** One accent colour in fading tints, darkest for the biggest category. */
-  const tint = (i: number) => t.accent + ['FF', 'C7', '96', '6B', '45', '2E'][Math.min(i, 5)];
   const open = (id: string) => router.push({ pathname: '/category/[id]', params: { id, range, anchor } });
   const [only, setOnly] = useState<'income' | 'expense'>('expense'), shown = only === 'expense' ? exp : inc, shownTotal = (only === 'expense' ? T.expense : T.income) || 1;
 
@@ -60,13 +58,13 @@ export default function Insights() {
 
           {shown.length ? (
             <Card style={{ paddingVertical: 14, paddingHorizontal: 16 }}>
-              <Donut parts={shown.map((c, i) => ({ key: c.id, value: c.value, color: tint(i) }))} total={shownTotal} label={only === 'expense' ? 'Spent' : 'Earned'} replay={`${only}|${range}|${anchor}`} />
+              <Donut parts={shown.map((c, i) => ({ key: c.id, value: c.value, color: c.color }))} total={shownTotal} label={only === 'expense' ? 'Spent' : 'Earned'} replay={`${only}|${range}|${anchor}`} />
               <View style={{ marginTop: 10 }}>
                 {shown.map((c, i) => (
                   <Pressable key={c.id} onPress={() => open(c.id)} accessibilityRole="button" accessibilityLabel={`${c.name} transactions`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: tint(i) }} />
-                    <Txt v="semi" style={{ flex: 1, fontSize: 15 }} numberOfLines={1}>{c.name}</Txt>
-                    <Amt value={c.value} v="semi" style={{ fontSize: 15 }} />
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} />
+                    <Txt v="body" style={{ flex: 1, fontSize: 15 }} numberOfLines={1}>{c.name}</Txt>
+                    <Amt value={c.value} v="body" color="muted" style={{ fontSize: 15 }} />
                   </Pressable>
                 ))}
               </View>
