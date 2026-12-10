@@ -12,7 +12,7 @@ import { useFab } from '../../src/store/fab';
 
 const TABS: [string, string, IconName][] = [['index', 'Home', 'home'], ['transactions', 'Transactions', 'list'], ['insights', 'Insights', 'bar-chart-2'], ['accounts', 'Accounts', 'credit-card'], ['settings', 'Settings', 'settings']];
 
-const BAR_GAP = 12, BAR_H = 72;
+const BAR_GAP = 12, BAR_H = 60;
 
 export default function TabsLayout() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const hasAccount = useStore(s => s.accounts.some(a => !a.archived));
@@ -25,13 +25,13 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.muted,
-        tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.line, borderTopColor: t.line, borderRadius: 24, height: BAR_H, marginHorizontal: 10, marginBottom: BAR_GAP + insets.bottom, paddingTop: 9, paddingBottom: 9, elevation: 10, shadowColor: '#000', shadowOpacity: t.dark ? 0.4 : 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
+        tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.line, borderTopColor: t.line, borderRadius: 24, height: BAR_H, marginHorizontal: 10, marginBottom: BAR_GAP + insets.bottom, paddingTop: 6, paddingBottom: 6, elevation: 10, shadowColor: '#000', shadowOpacity: t.dark ? 0.4 : 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
         tabBarButton: ({ children, style, onPress, onLongPress, accessibilityState, accessibilityLabel, testID }) => (
           <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel} testID={testID} android_ripple={{ color: 'transparent' }} style={style}>{children}</Pressable>
         ),
         tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 9.5, marginTop: 2 }, tabBarItemStyle: { gap: 0, paddingHorizontal: 0 } }}>
         {TABS.map(([name, title, icon]) => (
-          <Tabs.Screen key={name} name={name} options={{ title, tabBarLabel: ({ color }) => <Text style={{ fontFamily: t.font.semi, fontSize: 9.5, marginTop: 2, color }}>{title}</Text>, tabBarIcon: ({ focused }) => <View style={{ width: 54, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.accentSoft : 'transparent' }}><Icon name={icon} size={20} color={focused ? t.accent : t.muted} /></View> }} />
+          <Tabs.Screen key={name} name={name} options={{ title, tabBarLabel: ({ color }) => <Text style={{ fontFamily: t.font.semi, fontSize: 9.5, marginTop: 2, color }}>{title}</Text>, tabBarIcon: ({ focused }) => <View style={{ width: 52, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.accentSoft : 'transparent' }}><Icon name={icon} size={20} color={focused ? t.accent : t.muted} /></View> }} />
         ))}
       </Tabs>
       {showAdd && (
