@@ -36,7 +36,7 @@ export default function Yearly() {
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" style={{ marginLeft: 'auto', width: 34, height: 34, borderRadius: 17, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} color={t.muted} /></Pressable>
       </View>
       <View style={{ flex: 1 }} onLayout={e => setChartH(e.nativeEvent.layout.height)}>
-        {chartH > 0 && <YearChart income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={Math.max(90, chartH - 24)} />}
+        <YearChart income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={Math.max(90, (chartH || height - 80 - Math.max(insets.top, 10) - Math.max(insets.bottom, 8)) - 24)} initialWidth={width - Math.max(insets.left, 16) - Math.max(insets.right, 16)} />
       </View>
     </View>
   );

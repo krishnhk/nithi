@@ -76,7 +76,9 @@ export default function Root() {
     <SafeAreaProvider>
       <StatusBar style={intro || t.dark ? 'light' : 'dark'} />
       <View style={{ flex: 1 }}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }} />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
+          <Stack.Screen name="yearly" options={{ animation: 'fade', animationDuration: 220 }} />{/* a fade, not a slide, so turning the phone sideways feels like one smooth change */}
+        </Stack>
         <ToastHost />
         <OweAlerts />
         <RotateToGraph />
