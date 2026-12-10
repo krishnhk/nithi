@@ -3,12 +3,12 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
-import { RangeKey, rangeOf } from '../../src/domain/ranges';
+import { RangeKey, rangeLabel, rangeOf } from '../../src/domain/ranges';
 import { TODAY } from '../../src/domain/clock';
-import { dayLabel, MONTHS, monthBounds, monthOf, shiftMonth } from '../../src/domain/dates';
+import { dayLabel, MONTHS, monthBounds, monthOf, mShort, shiftMonth } from '../../src/domain/dates';
 import { catMatch, myShare } from '../../src/domain/calc';
 import type { Txn } from '../../src/domain/types';
-import { PeriodBar } from '../../src/ui/PeriodBar';
+import { PeriodStepper } from '../../src/ui/PeriodStepper';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
@@ -23,7 +23,7 @@ type Sel = null | 'self' | string;
 export default function CategoryDetail() {
   const t = useTheme();
   const p = useLocalSearchParams<{ id: string; range: RangeKey; anchor: string }>(); const id = p.id;
-  const [range, setRange] = useState<RangeKey>(p.range ?? 'month'); const [anchor, setAnchor] = useState(p.anchor ?? monthOf(TODAY));
+  const range: RangeKey = p.range === 'year' ? 'year' : 'month'; const [anchor, setAnchor] = useState(p.anchor ?? monthOf(TODAY));
   const { txns, categories } = useStore();
   const [sel, setSel] = useState<Sel>(null);
   const root = categories.find(c => c.id === id), kind = root?.kind === 'income' ? 'income' : 'expense', income = kind === 'income';
@@ -58,8 +58,12 @@ export default function CategoryDetail() {
   const groups = (() => { const m = new Map<string, Txn[]>(); list.forEach(x => m.set(x.date, [...(m.get(x.date) ?? []), x])); return [...m.entries()]; })();
 
   return (
-    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }} numberOfLines={1}>{name}</Txt>}>
-      <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} />
+    <Screen header={
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8, flexShrink: 1 }} numberOfLines={1}>{name}</Txt>
+        <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}
+          nextDisabled={range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) > TODAY.slice(0, 4) : shiftMonth(anchor, 1) > monthOf(TODAY)} />
+      </View>}>
       <View style={{ paddingTop: 4 }}>
         <Txt v="label" color="muted">{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>

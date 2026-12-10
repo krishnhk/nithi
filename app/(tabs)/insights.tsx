@@ -26,7 +26,7 @@ export default function Insights() {
 
   return (
     <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Insights</Txt>}>
-      <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} />
+      <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} choices={['month', 'year']} />
 
       {!list.length ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
