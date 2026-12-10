@@ -10,7 +10,7 @@ import { Txt } from './Txt';
 
 function Row({ icon, color, label, sub, right, selected, disabled, indent, last, onPress }: { icon: string; color: string; label: string; sub?: string; right?: React.ReactNode; selected?: boolean; disabled?: boolean; indent?: boolean; last?: boolean; onPress: () => void }) {
   const t = useTheme();
-  const style = { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, marginHorizontal: -10, paddingLeft: indent ? 30 : 10, paddingRight: 10, borderRadius: 14, backgroundColor: selected ? t.surface2 : "transparent", opacity: disabled ? 0.4 : 1 } as const;
+  const style = { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, marginHorizontal: -10, paddingLeft: indent ? 30 : 10, paddingRight: 10, borderRadius: 14, backgroundColor: selected ? t.text + "1F" : "transparent", borderWidth: 1, borderColor: selected ? t.text + "26" : "transparent", opacity: disabled ? 0.4 : 1 } as const;
   const content = (
     <>
       {indent
