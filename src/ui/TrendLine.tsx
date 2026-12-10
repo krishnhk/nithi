@@ -19,9 +19,10 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
   const active = Math.min(sel ?? data.length - 1, data.length - 1), H = 120, PAD = 14, n = data.length;
   const max = nice(Math.max(1, ...data.map(d => d.value)));
   const x = (i: number) => (n === 1 ? w / 2 : PAD + (i / (n - 1)) * Math.max(0, w - PAD * 2)), y = (v: number) => 10 + (1 - v / max) * (H - 20);
+  const flip = y(data[active].value) - 38 < -6;
   return (
     <View>
-      <View style={{ flexDirection: 'row', height: H, marginTop: 30 }}>
+      <View style={{ flexDirection: 'row', height: H, marginTop: 6 }}>
         <View style={{ width: GUT }}>
           {[1, 0.5, 0].map(f => <Txt key={f} v="caption" color="muted" style={{ position: 'absolute', left: 0, top: y(max * f) - 8, fontSize: 10.5 }}>{short(max * f)}</Txt>)}
         </View>
@@ -38,9 +39,9 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
           </View>
         </View>
         {w > 0 && (
-            <View pointerEvents="none" style={{ position: 'absolute', left: GUT + Math.min(Math.max(x(active) - TW / 2, 0), w - TW), top: y(data[active].value) - 38, width: TW, alignItems: 'center', backgroundColor: t.text, borderRadius: 8, paddingVertical: 4 }}>
+            <View pointerEvents="none" style={{ position: 'absolute', left: GUT + Math.min(Math.max(x(active) - TW / 2, 0), w - TW), top: flip ? y(data[active].value) + 14 : y(data[active].value) - 38, width: TW, alignItems: 'center', backgroundColor: t.text, borderRadius: 8, paddingVertical: 4 }}>
               <Amt value={data[active].value} v="label" style={{ color: t.bg }} />
-              <View style={{ position: 'absolute', bottom: -4, left: Math.min(Math.max(x(active) - Math.min(Math.max(x(active) - TW / 2, 0), w - TW), 8), TW - 8) - 4, width: 8, height: 8, backgroundColor: t.text, transform: [{ rotate: '45deg' }] }} />
+              <View style={{ position: 'absolute', [flip ? 'top' : 'bottom']: -4, left: Math.min(Math.max(x(active) - Math.min(Math.max(x(active) - TW / 2, 0), w - TW), 8), TW - 8) - 4, width: 8, height: 8, backgroundColor: t.text, transform: [{ rotate: '45deg' }] }} />
             </View>
           )}
       </View>
