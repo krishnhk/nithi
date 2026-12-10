@@ -18,6 +18,7 @@ import { useRouter } from 'expo-router';
 export default function Home() {
   const t = useTheme(); const router = useRouter();
   const { txns, categories, accounts, ledger, people } = useStore(); const month = monthOf(TODAY); // Home always shows the current month; history lives in Insights
+  const unread = useStore(s => s.notices.reduce((n, x) => n + (x.read || x.kind === 'daily' ? 0 : 1), 0));
   const [a, z] = monthBounds(month);
   const list = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
   const T = totals(list);
@@ -34,7 +35,14 @@ export default function Home() {
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, paddingBottom: 14 }}>
       <Txt accessibilityRole="header" style={{ fontFamily: t.font.brand, fontSize: 38, lineHeight: 44, color: t.brand }}>nithi</Txt>
-      <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}><Txt v="label" color="muted" style={{ fontSize: 12 }}>{dateChip}</Txt></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}><Txt v="label" color="muted" style={{ fontSize: 12 }}>{dateChip}</Txt></View>
+        <Pressable onPress={() => router.push('/notifications')} hitSlop={6} accessibilityRole="button" accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="bell" size={17} color={t.text} />
+          {unread > 0 && <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: t.danger, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 10, lineHeight: 13, color: '#FFFFFF' }}>{unread > 9 ? '9+' : unread}</Txt></View>}
+        </Pressable>
+      </View>
     </View>
   );
 

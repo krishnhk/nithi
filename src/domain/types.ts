@@ -7,3 +7,6 @@ export interface Settings { theme: 'system' | 'light' | 'dark'; dateFormat: stri
 export interface Person { id: string; name: string }
 /** One line in a person's ledger. Positive: they owe me more. Negative: I owe them more, or a repayment I received. */
 export interface LedgerEntry { id: string; personId: string; amount: number; label: string; date: string; kind: 'split' | 'settle' | 'loan'; meta: string; txId?: string; accountId?: string }
+
+/** One notification the app has shown, kept so it can be read again on the Notifications screen. */
+export interface Notice { id: string; title: string; body: string; /** ISO time it arrived. */ at: string; read: boolean; kind: 'daily' | 'owed' | 'other'; personId?: string }

@@ -22,15 +22,31 @@ import { BlurTargetContext } from '../src/ui/Popup';
 function OweAlerts() {
   const router = useRouter(), people = useStore(s => s.people), ledger = useStore(s => s.ledger);
   useEffect(() => { syncOweAlerts(people, ledger).catch(() => {}); }, [people, ledger]);
+  useEffect(() => { // old notifications go once the saved data is loaded
+    const prune = () => useStore.getState().pruneNotices();
+    if (useStore.persist.hasHydrated()) prune(); else return useStore.persist.onFinishHydration(prune);
+  }, []);
   useEffect(() => {
     if (Platform.OS === 'web') return;
+    // Every notification the app shows is also kept in the Notifications screen.
+    const keep = (n: Notifications.Notification) => {
+      const { identifier, content } = n.request, personId = content.data?.personId;
+      if (identifier.startsWith('daily-log-')) return; // the daily spending reminder is a nudge, not something to keep
+      useStore.getState().addNotice({
+        id: `${identifier}@${n.date}`, title: content.title ?? 'nithi', body: content.body ?? '', at: new Date(n.date).toISOString(),
+        kind: identifier.startsWith('owe-') ? 'owed' : 'other', personId: typeof personId === 'string' ? personId : undefined,
+      });
+    };
     const open = (r: Notifications.NotificationResponse | null) => {
-      const id = r?.notification.request.content.data?.personId;
+      if (!r) return;
+      keep(r.notification);
+      const id = r.notification.request.content.data?.personId;
       if (typeof id === 'string') router.push({ pathname: '/remind/[id]', params: { id } });
     };
+    Notifications.getPresentedNotificationsAsync().then(l => l.forEach(keep)).catch(() => {});
     Notifications.getLastNotificationResponseAsync().then(open).catch(() => {});
-    const sub = Notifications.addNotificationResponseReceivedListener(open);
-    return () => sub.remove();
+    const a = Notifications.addNotificationReceivedListener(keep), b = Notifications.addNotificationResponseReceivedListener(open);
+    return () => { a.remove(); b.remove(); };
   }, [router]);
   return null;
 }

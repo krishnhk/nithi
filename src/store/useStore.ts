@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { deviceStorage } from './storage';
-import type { Account, Category, Goal, LedgerEntry, Person, Settings, Txn } from '../domain/types';
+import type { Account, Category, Goal, LedgerEntry, Notice, Person, Settings, Txn } from '../domain/types';
 import type { Snapshot } from '../lib/dataIO';
 import { refreshCategoryColors } from '../domain/categories';
 import { CASH_ACCOUNT, dropLoanCategories, SEED_CATEGORIES, withCash } from '../data/seed';
@@ -10,6 +10,16 @@ import { nowHHmm } from '../domain/dates';
 interface State {
   accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[];
   settings: Settings;
+  /** Notifications received, newest first (kept to the latest 100). */
+  notices: Notice[];
+  /** Adds a notification unless one with the same id is already there. */
+  addNotice: (n: Omit<Notice, 'read'> & { read?: boolean }) => void;
+  markNoticesRead: () => void;
+  /** Flips one notification between read and unread. */
+  toggleNotice: (id: string) => void;
+  removeNotice: (id: string) => void;
+  /** Drops notifications older than 15 days. */
+  pruneNotices: () => void;
   addAccount: (a: Omit<Account, "id" | "archived">) => string;
   setDefaultAccount: (id: string) => void;
   setReminder: (on: boolean, time?: string) => void;
@@ -45,9 +55,17 @@ interface State {
   /** Hides an account from balances and pickers without deleting its history; restoring brings it back. */
   setAccountArchived: (id: string, archived: boolean) => void;
 }
+/** Notifications are kept this many days, then removed. */
+const NOTICE_DAYS = 15;
 /** The app starts empty (only the default categories). Everything is saved on the device and reloaded on launch. */
 export const useStore = create<State>()(persist((set, get) => ({
   accounts: [CASH_ACCOUNT], categories: SEED_CATEGORIES, txns: [], goals: [],
+  notices: [],
+  addNotice: n => set(s => (s.notices.some(x => x.id === n.id) ? s : { notices: [{ read: false, ...n }, ...s.notices].filter(x => Date.now() - new Date(x.at).getTime() < NOTICE_DAYS * 864e5).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100) })),
+  markNoticesRead: () => set(s => (s.notices.some(x => !x.read) ? { notices: s.notices.map(x => (x.read ? x : { ...x, read: true })) } : s)),
+  toggleNotice: id => set(s => ({ notices: s.notices.map(x => (x.id === id ? { ...x, read: !x.read } : x)) })),
+  removeNotice: id => set(s => ({ notices: s.notices.filter(x => x.id !== id) })),
+  pruneNotices: () => set(s => { const keep = s.notices.filter(n => Date.now() - new Date(n.at).getTime() < NOTICE_DAYS * 864e5); return keep.length === s.notices.length ? s : { notices: keep }; }),
   settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: CASH_ACCOUNT.id, reminderOn: false, reminderTime: '21:00', onboarded: false },
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
   restore: d => set(s => ({ people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, onboarded: true } })),
@@ -114,6 +132,5 @@ export const useStore = create<State>()(persist((set, get) => ({
   },
 }), {
   name: 'nithi-data', version: 6, migrate: (p) => { const d = p as { categories?: Category[]; accounts?: Account[]; settings?: Settings }; if (d.settings) d.settings.onboarded = true; /* anyone with saved data has already set up the app */ if (Array.isArray(d.categories)) d.categories = refreshCategoryColors(dropLoanCategories(d.categories)); if (Array.isArray(d.accounts) && !d.accounts.length) { d.accounts = [CASH_ACCOUNT]; if (d.settings) d.settings.defaultAccountId = CASH_ACCOUNT.id; } return d as never; }, storage: createJSONStorage(() => deviceStorage),
-  partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings }),
+  partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings, notices: s.notices }),
 }));
-
