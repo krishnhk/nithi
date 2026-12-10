@@ -8,7 +8,7 @@ import { Txt } from './Txt';
 export interface TrendPoint { key: string; label: string; full: string; value: number }
 
 /** A sharp-angled line with a dot per period. Tap a period to read it; the last one is selected by default. */
-const GUT = 40, TW = 96;
+const GUT = 40, TW = 92, TH = 28;
 /** Round the top of the scale up to a tidy number (15,676 -> 20,000) so the axis reads cleanly. */
 const nice = (n: number) => { if (n <= 1) return 1; const e = 10 ** Math.floor(Math.log10(n)), f = n / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; };
 /** 1500 -> 1.5k, 150000 -> 1.5L. */
@@ -19,10 +19,10 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
   const active = Math.min(sel ?? data.length - 1, data.length - 1), H = 92, PAD = 14, n = data.length;
   const max = nice(Math.max(1, ...data.map(d => d.value)));
   const x = (i: number) => (n === 1 ? w / 2 : PAD + (i / (n - 1)) * Math.max(0, w - PAD * 2)), y = (v: number) => 10 + (1 - v / max) * (H - 20);
-  const flip = y(data[active].value) - 38 < -6;
+  const flip = y(data[active].value) - TH - 6 < -30;
   return (
     <View>
-      <View style={{ flexDirection: 'row', height: H, marginTop: 6 }}>
+      <View style={{ flexDirection: 'row', height: H, marginTop: 30 }}>
         <View style={{ width: GUT }}>
           {[1, 0.5, 0].map(f => <Txt key={f} v="caption" color="muted" style={{ position: 'absolute', left: 0, top: y(max * f) - 8, fontSize: 10.5 }}>{short(max * f)}</Txt>)}
         </View>
@@ -38,12 +38,16 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
             {data.map((d, i) => <Pressable key={d.key} onPress={() => setSel(i)} accessibilityLabel={d.full} style={{ flex: 1 }} />)}
           </View>
         </View>
-        {w > 0 && (
-            <View pointerEvents="none" style={{ position: 'absolute', left: GUT + Math.min(Math.max(x(active) - TW / 2, 0), w - TW), top: flip ? y(data[active].value) + 14 : y(data[active].value) - 38, width: TW, alignItems: 'center', backgroundColor: t.text, borderRadius: 8, paddingVertical: 4 }}>
-              <Amt value={data[active].value} v="label" style={{ color: t.bg }} />
-              <View style={{ position: 'absolute', [flip ? 'top' : 'bottom']: -4, left: Math.min(Math.max(x(active) - Math.min(Math.max(x(active) - TW / 2, 0), w - TW), 8), TW - 8) - 4, width: 8, height: 8, backgroundColor: t.text, transform: [{ rotate: '45deg' }] }} />
-            </View>
-          )}
+        {w > 0 && (() => {
+          const cx = x(active), L = Math.min(Math.max(cx - TW / 2, 0), w - TW);
+          return (
+            <>
+              <View pointerEvents="none" style={{ position: 'absolute', left: GUT + L, top: flip ? y(data[active].value) + 12 : y(data[active].value) - TH - 6, width: TW, height: TH, justifyContent: 'center', alignItems: 'center', backgroundColor: t.surface2, borderColor: t.line, borderWidth: 1, borderRadius: 10, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
+                <Amt value={data[active].value} v="semi" />
+              </View>
+            </>
+          );
+        })()}
       </View>
       <View style={{ flexDirection: 'row', marginTop: 6, paddingLeft: GUT }}>
         {data.map((d, i) => <View key={d.key} style={{ flex: 1, alignItems: 'center' }}><Txt v="caption" color={i === active ? 'text' : 'muted'} style={{ fontSize: 10.5 }}>{d.label}</Txt></View>)}

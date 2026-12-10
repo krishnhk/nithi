@@ -94,7 +94,7 @@ export default function CategoryDetail() {
       )}
 
       {trend.some(p => p.value > 0) && (
-        <Card style={{ marginTop: 10, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }}>
+        <Card style={{ marginTop: 10, paddingHorizontal: 14, paddingTop: 4, paddingBottom: 8 }}>
           <TrendLine data={trend} color={color} />
         </Card>
       )}
