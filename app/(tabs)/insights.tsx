@@ -36,11 +36,16 @@ export default function Insights() {
         </View>
       ) : (
         <>
-          <Card hero style={{ gap: 4, paddingVertical: 20, marginTop: 8 }}>
-            <Txt v="label" color="heroFg" style={{ opacity: 0.7 }}>Net savings</Txt>
-            <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 36, letterSpacing: -1.3 }} />
-            <Txt v="caption" color="heroFg" style={{ opacity: 0.7 }}>{T.income <= 0 ? 'No income recorded' : T.savings < 0 ? 'Spent more than you earned' : `${T.rate}% of income saved`}</Txt>
-          </Card>
+          <View style={{ alignItems: 'center', gap: 8, paddingVertical: 18, marginTop: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
+            <Txt v="label" color="muted">Net savings</Txt>
+            <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 40, lineHeight: 46, letterSpacing: -1.5 }} />
+            {T.income <= 0 ? <Txt v="caption" color="muted">No income recorded</Txt> : (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: T.savings >= 0 ? t.income : t.danger, paddingHorizontal: 11, height: 26, borderRadius: 999 }}>
+                <Icon name={T.savings >= 0 ? 'arrow-up-right' : 'arrow-down-right'} size={13} color={t.dark ? t.onAccent : '#FFFFFF'} />
+                <Txt v="semi" style={{ fontSize: 12.5, color: t.dark ? t.onAccent : '#FFFFFF' }}>{T.savings >= 0 ? `${T.rate}% of income saved` : 'Spent more than you earned'}</Txt>
+              </View>
+            )}
+          </View>
 
           <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 3, gap: 2, marginTop: 4 }}>
             {([['expense', 'Expenses', T.expense], ['income', 'Income', T.income]] as const).map(([k, label, val]) => (
