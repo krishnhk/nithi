@@ -7,7 +7,7 @@ import { Txt } from './Txt';
 
 export interface DonutPart { key: string; value: number; color: string }
 
-const SIZE = 168, STROKE = 22, R = (SIZE - STROKE) / 2, C = 2 * Math.PI * R, GAP = 3;
+const SIZE = 180, STROKE = 20, R = (SIZE - STROKE) / 2, C = 2 * Math.PI * R, GAP = 3;
 
 /** A ring split by share, drawn clockwise from the top. It redraws whenever `replay` changes (the period or the expense/income tab). */
 export function Donut({ parts, total, label, replay }: { parts: DonutPart[]; total: number; label: string; replay: string }) {
