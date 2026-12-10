@@ -36,10 +36,14 @@ export default function Insights() {
         </View>
       ) : (
         <>
-          <View style={{ gap: 2, marginTop: -6, paddingBottom: 6 }}>
+          <View style={{ marginTop: -4, paddingBottom: 6 }}>
             <Txt v="label" color="muted">Net savings</Txt>
-            <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 38, lineHeight: 44, letterSpacing: -1.5 }} />
-            <Txt v="caption" color={T.income > 0 ? (T.savings >= 0 ? 'income' : 'danger') : 'muted'}>{T.income <= 0 ? 'No income recorded' : T.savings < 0 ? 'Spent more than you earned' : `${T.rate}% of income saved`}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+              <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
+              <View style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: (T.income > 0 && T.savings >= 0 ? t.accent : T.income > 0 ? t.danger : t.muted) + '22' }}>
+                <Txt v="label" color={T.income > 0 ? (T.savings >= 0 ? 'accent' : 'danger') : 'muted'}>{T.income <= 0 ? 'No income' : T.savings < 0 ? 'Overspent' : `${T.rate}% saved`}</Txt>
+              </View>
+            </View>
           </View>
 
           <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 3, gap: 2, marginTop: 4 }}>
