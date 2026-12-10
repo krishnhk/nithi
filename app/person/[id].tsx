@@ -25,23 +25,18 @@ export default function Person() {
   const entries = ledger.map((e, n) => ({ e, n })).filter(x => x.e.personId === person.id).sort((a, b) => a.e.date.localeCompare(b.e.date) || a.n - b.n).map(x => x.e)
     .reduce<{ e: (typeof ledger)[number]; after: number }[]>((acc, e) => [...acc, { e, after: (acc.at(-1)?.after ?? 0) + e.amount }], []).reverse();
   const items = owedItems(ledger, person.id), days = oldestOwedDays(ledger, person.id, TODAY);
-  const header = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-      <Txt v="title" numberOfLines={1} style={{ fontSize: 26, letterSpacing: -0.8, flex: 1 }}>{person.name}</Txt>
-    </View>
-  );
+  const header = <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Person</Txt>;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Screen rule header={header}>
-        <Card hero style={{ gap: 10, paddingVertical: 20 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Avatar name={person.name} size={44} />
-            <Txt v="label" color="heroFg" style={{ opacity: 0.75, fontSize: 14 }}>{owes ? `${person.name} owes you` : owe ? `You owe ${person.name}` : 'All settled'}</Txt>
-          </View>
-          <Amt value={abs} v="display" color="heroFg" style={{ fontSize: 40, letterSpacing: -1.2 }} />
-          {owes && <Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>{items.length} item{items.length === 1 ? '' : 's'}, oldest {days} day{days === 1 ? '' : 's'}</Txt>}
-        </Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
+      <Screen header={header}>
+        <View style={{ alignItems: 'center', gap: 4, paddingTop: 6, paddingBottom: 8 }}>
+          <Avatar name={person.name} size={72} />
+          <Txt v="title" numberOfLines={1} style={{ fontSize: 22, marginTop: 8 }}>{person.name}</Txt>
+          <Txt v="caption" color="muted" style={{ fontSize: 13.5 }}>{owes ? 'owes you' : owe ? 'you owe them' : 'all settled'}</Txt>
+          <Amt value={abs} v="display" color={owes ? 'accent' : owe ? 'warn' : 'muted'} style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4, marginTop: 4 }} />
+          {owes && <View style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: 4 }}><Txt v="caption" color="muted">{items.length} item{items.length === 1 ? '' : 's'} · oldest {days} day{days === 1 ? '' : 's'}</Txt></View>}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
           <Txt v="h">History</Txt>
           <Pressable onPress={() => router.push({ pathname: '/transaction/new', params: { loan: 'lent', person: person.id } })} hitSlop={10} accessibilityRole="button" accessibilityLabel="Lent or borrowed" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Lent or borrowed</Txt></Pressable>
         </View>
@@ -79,7 +74,7 @@ export default function Person() {
           <Pressable onPress={() => { removePerson(person.id); router.back(); }} accessibilityRole="button" accessibilityLabel="Remove person" hitSlop={10} style={{ alignSelf: 'center', paddingVertical: 12 }}><Txt v="semi" color="danger">Remove {person.name}</Txt></Pressable>
         )}
       </Screen>
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.line }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom }}>
         {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => router.push({ pathname: '/remind/[id]', params: { id: person.id } })} /></View>}<View style={{ flex: 1 }}><Button label={owes ? 'Settle up' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>You&apos;re all settled with {person.name}.</Txt>}
       </View>
 
