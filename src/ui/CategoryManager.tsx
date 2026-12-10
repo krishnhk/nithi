@@ -1,9 +1,15 @@
 import { useRef, useState } from 'react';
 import { PanResponder, Pressable, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { useStore } from '../store/useStore';
 import { useTheme } from '../theme/tokens';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
+
+/** Six-dot grip: the drag handle. */
+const Grip = ({ color }: { color: string }) => (
+  <Svg width={11} height={17.5} viewBox="-0.35 -0.35 1.7 2.7">{[0, 1, 2].flatMap(r => [0, 1].map(c => <Circle key={`${r}${c}`} cx={c} cy={r} r={0.25} fill={color} />))}</Svg>
+);
 
 type Geo = { y: number; h: number };
 type Drag = { id: string; main: boolean; parent: string | null; origin: number; list: string[] };
@@ -56,7 +62,7 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
   const row = (c: (typeof categories)[number], indent?: boolean, last?: boolean) => (
     <Pressable key={c.id} onLongPress={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} delayLongPress={280} accessibilityHint="Hold and drag to reorder"
       style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingLeft: indent ? 30 : 6, paddingRight: 4, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
-      <Pressable onPressIn={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} hitSlop={12} style={{ padding: 4 }} accessibilityLabel={`Reorder ${c.name}`}><Icon name="menu" size={14} color={t.muted} /></Pressable>
+      <Pressable onPressIn={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} hitSlop={12} style={{ padding: 4 }} accessibilityLabel={`Reorder ${c.name}`}><Grip color={t.muted} /></Pressable>
       {indent
         ? <View style={{ width: 38, alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} /></View>
         : <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon as never} size={18} color={c.color} /></View>}
