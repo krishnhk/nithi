@@ -36,7 +36,7 @@ export default function Insights() {
         </View>
       ) : (
         <>
-          <View style={{ gap: 2, paddingTop: 10, paddingBottom: 6 }}>
+          <View style={{ gap: 2, marginTop: -6, paddingBottom: 6 }}>
             <Txt v="label" color="muted">Net savings</Txt>
             <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 38, lineHeight: 44, letterSpacing: -1.5 }} />
             <Txt v="caption" color={T.income > 0 ? (T.savings >= 0 ? 'income' : 'danger') : 'muted'}>{T.income <= 0 ? 'No income recorded' : T.savings < 0 ? 'Spent more than you earned' : `${T.rate}% of income saved`}</Txt>
