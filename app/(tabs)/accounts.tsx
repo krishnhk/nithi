@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Mask, Pattern, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
@@ -31,11 +31,12 @@ function AccountRow({ a, last }: { a: Account; last: boolean }) {
 
 /** A solid colour mixed towards a target (black to darken, white to lighten), so cards stay opaque. */
 const mix = (hex: string, to: number, k: number) => `#${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, '0')).join('')}`;
-const TONE = [0, -0.2, 0.2, -0.36]; // accounts of one type take turns being the base, darker, lighter and deeper, so a stack of blues still reads as separate cards
+/** One colour for every account: the brand green in four steps, deepest at the top of the stack, so neighbouring cards still read as separate. */
+const GREENS = ['#0E5A4B', '#17705E', '#238571', '#329A85'];
 
 /** One account as a coloured card. Cards overlap in a stack, so each shows its top strip and the last one shows in full. */
-function AccountCard({ a, i, same }: { a: Account; i: number; same: number }) {
-  const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type), gid = `ac-${a.id}`, tone = TONE[same % TONE.length], base = tone < 0 ? mix(st.color, 0, -tone) : mix(st.color, 255, tone);
+function AccountCard({ a, i }: { a: Account; i: number }) {
+  const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type), gid = `ac-${a.id}`, base = GREENS[i % GREENS.length];
   return (
     <Pressable onPress={() => router.push({ pathname: '/account/[id]', params: { id: a.id } })} accessibilityRole="button" accessibilityLabel={a.name}
       style={({ pressed }) => ({ height: 84, marginTop: i ? -24 : 0, zIndex: i, borderRadius: 22, backgroundColor: base, opacity: pressed ? 0.85 : 1, shadowColor: '#000', shadowOffset: { width: 0, height: -7 }, shadowOpacity: i ? 0.16 : 0, shadowRadius: 10, elevation: i * 2 })}>
@@ -43,13 +44,9 @@ function AccountCard({ a, i, same }: { a: Account; i: number; same: number }) {
       <Svg style={{ position: 'absolute' }} width="100%" height="100%">
         <Defs>
           <LinearGradient id={gid} x1="0" y1="0" x2="0.6" y2="1"><Stop offset="0" stopColor={mix(base, 255, 0.16)} /><Stop offset="0.5" stopColor={base} /><Stop offset="1" stopColor={mix(base, 0, 0.22)} /></LinearGradient>
-          <Pattern id={`${gid}-p`} width="14" height="14" patternUnits="userSpaceOnUse"><Circle cx="7" cy="7" r="1.3" fill="#FFFFFF" fillOpacity={0.3} /></Pattern>
-          <LinearGradient id={`${gid}-f`} x1="0" y1="0" x2="1" y2="0.4"><Stop offset="0.3" stopColor="#000000" /><Stop offset="1" stopColor="#FFFFFF" /></LinearGradient>
-          <Mask id={`${gid}-m`}><Rect width="100%" height="100%" fill={`url(#${gid}-f)`} /></Mask>
           <LinearGradient id={`${gid}-s`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.22} /><Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0} /></LinearGradient>
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${gid})`} />
-        <Rect width="100%" height="100%" fill={`url(#${gid}-p)`} mask={`url(#${gid}-m)`} />
         <Rect width="100%" height="100%" fill={`url(#${gid}-s)`} />
       </Svg>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 12 }}>
@@ -95,7 +92,7 @@ export default function Accounts() {
         <Txt v="caption" color="muted">Across {active.length} account{active.length === 1 ? '' : 's'}</Txt>
       </View>
 
-      <View style={{ marginTop: 4 }}>{ordered.map((a, i) => <AccountCard key={a.id} a={a} i={i} same={ordered.slice(0, i).filter(x => x.type === a.type).length} />)}</View>
+      <View style={{ marginTop: 4 }}>{ordered.map((a, i) => <AccountCard key={a.id} a={a} i={i} />)}</View>
 
       <Pressable onPress={() => router.push('/people')} accessibilityRole="button" accessibilityLabel="Shared with friends"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 12, paddingHorizontal: 14, opacity: pressed ? 0.7 : 1 })}>
