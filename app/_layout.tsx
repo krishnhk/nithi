@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Platform, useWindowDimensions, View } from 'react-native';
 import { ToastHost } from '../src/ui/Toast';
 import { Redirect, Stack, usePathname, useRouter } from 'expo-router';
@@ -15,6 +15,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme/tokens';
 import { AnimatedSplash } from '../src/ui/AnimatedSplash';
 import { useStore } from '../src/store/useStore';
+import { BlurTargetView } from 'expo-blur';
+import { BlurTargetContext } from '../src/ui/Popup';
 
 /** Keeps "X owes you" notifications in step with the ledger, and opens the person's reminder when one is tapped. */
 function OweAlerts() {
@@ -71,14 +73,19 @@ export default function Root() {
       if (el) { el.style.opacity = '0'; setTimeout(() => el.remove(), 450); }
     }
   }, [ready]);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   if (!ready) return null;
   return (
     <SafeAreaProvider>
       <StatusBar style={intro || t.dark ? 'light' : 'dark'} />
       <View style={{ flex: 1 }}>
+        <BlurTargetContext.Provider value={blurTarget}>
+        <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
           <Stack.Screen name="yearly" options={{ animation: 'fade', animationDuration: 220 }} />{/* a fade, not a slide, so turning the phone sideways feels like one smooth change */}
         </Stack>
+        </BlurTargetView>
+        </BlurTargetContext.Provider>
         <ToastHost />
         <OweAlerts />
         <RotateToGraph />

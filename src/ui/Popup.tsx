@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { BlurView } from 'expo-blur';
 import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useTheme } from '../theme/tokens';
 import { Txt } from './Txt';
 
 const native = Platform.OS !== 'web';
+/** The app's root view, which Android blurs behind an open popup. */
+export const BlurTargetContext = createContext<React.RefObject<ComponentRef<typeof View> | null> | null>(null);
 
 /** Centered modal popup: the backdrop fades while the card fades and scales in. Content scrolls if it is tall. */
 export function Popup({ visible, onClose, title, children, action, lock }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode; action?: React.ReactNode; lock?: boolean }) {
-  const t = useTheme(); const { height } = useWindowDimensions();
+  const t = useTheme(); const { height } = useWindowDimensions(); const blurTarget = useContext(BlurTargetContext);
   const p = useRef(new Animated.Value(0)).current; const [mounted, setMounted] = useState(false);
   useEffect(() => {
     if (visible) { setMounted(true); Animated.timing(p, { toValue: 1, duration: 190, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start(); }
@@ -16,7 +19,8 @@ export function Popup({ visible, onClose, title, children, action, lock }: { vis
   return (
     <Modal transparent animationType="none" visible={mounted} onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 }}>
-        <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', opacity: p }}>
+        <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', opacity: p }}>
+          <BlurView intensity={40} tint={t.dark ? 'dark' : 'light'} blurTarget={blurTarget ?? undefined} blurMethod="dimezisBlurViewSdk31Plus" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close popup" />
         </Animated.View>
         <Animated.View style={{ width: '100%', maxWidth: 380, backgroundColor: t.surface, borderRadius: 24, borderWidth: 1, borderColor: t.line, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 12,
