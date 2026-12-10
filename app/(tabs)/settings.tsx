@@ -6,7 +6,6 @@ import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import type { Settings as SettingsT } from '../../src/domain/types';
 import { Screen } from '../../src/ui/Screen';
-import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { Icon } from '../../src/ui/Icon';
 import { AccountSheet } from '../../src/ui/Pickers';
@@ -21,8 +20,8 @@ import { cancelDaily, remindersScheduled, scheduleDaily } from '../../src/lib/re
 function Row({ icon, title, value, onPress, last, danger, disabled, toggle }: { icon: string; title: string; value?: string; onPress: () => void; last?: boolean; danger?: boolean; disabled?: boolean; toggle?: boolean }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole={toggle === undefined ? 'button' : 'switch'} accessibilityLabel={title} accessibilityState={toggle === undefined ? { disabled: !!disabled } : { disabled: !!disabled, checked: toggle }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 })}>
-      <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: danger ? t.danger + '22' : t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={18} color={danger ? t.danger : t.muted} /></View>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole={toggle === undefined ? 'button' : 'switch'} accessibilityLabel={title} accessibilityState={toggle === undefined ? { disabled: !!disabled } : { disabled: !!disabled, checked: toggle }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 })}>
+      <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: danger ? t.danger + '22' : t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={18} color={danger ? t.danger : t.muted} /></View>
       <Txt v="semi" style={{ flex: 1, color: danger ? t.danger : t.text }}>{title}</Txt>
       {value ? <Txt v="caption" color="muted" numberOfLines={1} style={{ maxWidth: 140 }}>{value}</Txt> : null}
       {toggle === undefined ? <Icon name="chevron-right" size={18} color={t.muted} /> : (
@@ -34,13 +33,16 @@ function Row({ icon, title, value, onPress, last, danger, disabled, toggle }: { 
   );
 }
 
-const Fact = ({ k, v, last }: { k: string; v: string; last?: boolean }) => {
+const Fact = ({ k, v }: { k: string; v: string }) => (
+  <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 9 }}>
+    <Txt v="caption" color="muted">{k}</Txt><Txt v="caption" color="muted">{v}</Txt>
+  </View>
+);
+
+/** Small uppercase section label. */
+const Label = ({ children, danger, first }: { children: string; danger?: boolean; first?: boolean }) => {
   const t = useTheme();
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 13, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
-      <Txt v="caption" color="muted">{k}</Txt><Txt v="caption">{v}</Txt>
-    </View>
-  );
+  return <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: danger ? t.danger : t.muted, marginTop: first ? 0 : 6, marginBottom: -4 }}>{children}</Txt>;
 };
 
 const THEMES: { key: SettingsT['theme']; label: string; hint: string }[] = [{ key: 'system', label: 'System', hint: 'Follows your phone' }, { key: 'light', label: 'Light', hint: 'Always light' }, { key: 'dark', label: 'Dark', hint: 'Always dark' }];
@@ -49,7 +51,7 @@ export default function Settings() {
   const t = useTheme(); const router = useRouter();
   const { accounts, categories, txns, goals, people, ledger, settings, setUpiId, setTheme, setDefaultAccount, setReminder, restore, eraseAll } = useStore();
   const [pick, setPick] = useState(false);
-  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'upi' | 'theme'>(null);
+  const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'upi'>(null);
   const [notice, setNotice] = useState<null | { title: string; body: string }>(null);
   const [upi, setUpi] = useState('');
   const [pending, setPending] = useState<Snapshot | null>(null);
@@ -69,40 +71,44 @@ export default function Settings() {
   const chooseFile = () => run(async () => { const d = await pickBackup(); if (d) { setPending(d); setDlg('restore'); } });
   const def = accounts.find(a => a.id === settings.defaultAccountId);
   return (
-    <Screen rule header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
-      <Txt v="h">Appearance</Txt>
-      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
-        <Row icon={settings.theme === 'light' ? 'sun' : settings.theme === 'dark' ? 'moon' : 'smartphone'} title="Theme" value={THEMES.find(x => x.key === settings.theme)?.label} onPress={() => setDlg('theme')} last />
-      </Card>
+    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
+      <Label first>Appearance</Label>
+      <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 4, gap: 4 }}>
+        {THEMES.slice().sort((x, y) => ['light', 'dark', 'system'].indexOf(x.key) - ['light', 'dark', 'system'].indexOf(y.key)).map(o => {
+          const on = settings.theme === o.key;
+          return (
+            <Pressable key={o.key} onPress={() => setTheme(o.key)} accessibilityRole="radio" accessibilityLabel={`${o.label} theme`} accessibilityState={{ selected: on }}
+              style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, backgroundColor: on ? t.bg : 'transparent' }}>
+              <Txt v="semi" color={on ? 'text' : 'muted'} style={{ fontSize: 13.5 }}>{o.label}</Txt>
+            </Pressable>
+          );
+        })}
+      </View>
 
-      <Txt v="h" style={{ marginTop: 10 }}>Money</Txt>
-      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+      <Label>Money</Label>
+      <View>
         <Row icon="credit-card" title="Default account" value={def?.name ?? (accounts.some(a => !a.archived) ? undefined : 'No accounts yet')} disabled={!accounts.some(a => !a.archived)} onPress={() => setPick(true)} />
         <Row icon="at-sign" title="UPI ID" value={settings.upiId || 'Not set'} onPress={() => { setUpi(settings.upiId ?? ''); setDlg('upi'); }} />
         <Row icon="tag" title="Categories" onPress={() => router.push({ pathname: '/category/manage', params: { kind: 'expense' } })} last />
-      </Card>
+      </View>
 
-      <Txt v="h" style={{ marginTop: 10 }}>Reminders</Txt>
-      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
-        <Row icon="bell" title="Daily reminder" toggle={settings.reminderOn} onPress={flipReminder} last />
-      </Card>
+      <Label>Reminders</Label>
+      <Row icon="bell" title="Daily reminder" toggle={settings.reminderOn} onPress={flipReminder} last />
 
-      <Txt v="h" style={{ marginTop: 10 }}>Backup</Txt>
-      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+      <Label>Backup</Label>
+      <View>
         <Row icon="download" title="Export data" value="CSV or JSON" onPress={() => setDlg('export')} />
         <Row icon="upload" title="Import data" value="JSON" onPress={chooseFile} last />
-      </Card>
+      </View>
 
-      <Txt v="h" style={{ marginTop: 10, color: t.danger }}>Danger zone</Txt>
-      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
-        <Row icon="trash-2" title="Erase all data" danger onPress={() => setDlg('erase')} last />
-      </Card>
+      <Label danger>Danger zone</Label>
+      <Row icon="trash-2" title="Erase all data" danger onPress={() => setDlg('erase')} last />
 
-      <Txt v="h" style={{ marginTop: 10 }}>About</Txt>
-      <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
+      <Label>About</Label>
+      <View>
         <Fact k="Version" v={Constants.expoConfig?.version ?? '1.0.0'} />
-        <Fact k="Data" v="Stored on this device" last />
-      </Card>
+        <Fact k="Data" v="Stored on this device" />
+      </View>
 
       <View style={{ alignItems: 'center', gap: 2, paddingVertical: 18 }}>
         <Txt style={{ fontFamily: t.font.brand, fontSize: 26, lineHeight: 32, color: t.brand }}>nithi</Txt>
@@ -128,16 +134,6 @@ export default function Settings() {
         <View style={{ gap: 10, paddingBottom: 8 }}>
           <Button label="Erase everything" variant="danger" onPress={() => run(async () => { eraseAll(); await cancelDaily(); setReminder(false); setNotice({ title: 'Data erased', body: 'nithi is now empty. Add an account to start again.' }); })} />
           <Button label="Cancel" variant="secondary" onPress={() => setDlg(null)} />
-        </View>
-      </Popup>
-      <Popup visible={dlg === 'theme'} onClose={() => setDlg(null)} title="Theme">
-        <View style={{ paddingBottom: 8 }}>
-          {THEMES.map((o, k) => (
-            <Pressable key={o.key} onPress={() => { setTheme(o.key); setDlg(null); }} accessibilityRole="radio" accessibilityState={{ selected: settings.theme === o.key }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: k ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-              <View style={{ flex: 1 }}><Txt v="semi">{o.label}</Txt><Txt v="caption" color="muted">{o.hint}</Txt></View>
-              {settings.theme === o.key && <Icon name="check" size={20} color={t.accent} />}
-            </Pressable>
-          ))}
         </View>
       </Popup>
       <Popup visible={dlg === 'upi'} onClose={() => setDlg(null)} title="UPI ID">
