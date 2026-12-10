@@ -58,14 +58,13 @@ export default function CategoryDetail() {
   const groups = (() => { const m = new Map<string, Txn[]>(); list.forEach(x => m.set(x.date, [...(m.get(x.date) ?? []), x])); return [...m.entries()]; })();
 
   return (
-    <Screen header={
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8, flexShrink: 1 }} numberOfLines={1}>{name}</Txt>
+    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }} numberOfLines={1}>{name}</Txt>}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
+        <Txt v="label" color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
         <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}
           nextDisabled={range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) > TODAY.slice(0, 4) : shiftMonth(anchor, 1) > monthOf(TODAY)} />
-      </View>}>
-      <View style={{ paddingTop: 4 }}>
-        <Txt v="label" color="muted">{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
+      </View>
+      <View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
           <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
           {prevAnchor && prev > 0 && diff !== 0 && (
