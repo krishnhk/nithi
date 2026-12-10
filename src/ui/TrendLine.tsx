@@ -8,14 +8,14 @@ import { Txt } from './Txt';
 export interface TrendPoint { key: string; label: string; full: string; value: number }
 
 /** A sharp-angled line with a dot per period. Tap a period to read it; nothing is selected until tapped; tap again to clear. */
-const GUT = 40, TW = 88, TH = 26;
+const GUT = 40, TH = 26;
 /** Round the top of the scale up to a tidy number (15,676 -> 20,000) so the axis reads cleanly. */
 const nice = (n: number) => { if (n <= 1) return 1; const e = 10 ** Math.floor(Math.log10(n)), f = n / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; };
 /** 1500 -> 1.5k, 150000 -> 1.5L. */
 const short = (n: number) => (n >= 10000000 ? `${+(n / 10000000).toFixed(1)}Cr` : n >= 100000 ? `${+(n / 100000).toFixed(1)}L` : n >= 1000 ? `${+(n / 1000).toFixed(1)}k` : String(Math.round(n)));
 
 export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }) {
-  const t = useTheme(); const [w, setW] = useState(0), [sel, setSel] = useState<number | null>(null);
+  const t = useTheme(); const [w, setW] = useState(0), [sel, setSel] = useState<number | null>(null), [tw, setTw] = useState(80);
   const active = Math.min(sel ?? 0, data.length - 1), H = 92, PAD = 14, n = data.length;
   const max = nice(Math.max(1, ...data.map(d => d.value)));
   const x = (i: number) => (n === 1 ? w / 2 : PAD + (i / (n - 1)) * Math.max(0, w - PAD * 2)), y = (v: number) => 10 + (1 - v / max) * (H - 20);
@@ -39,12 +39,12 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
           </View>
         </View>
         {w > 0 && sel !== null && (() => {
-          const cx = x(active), L = Math.min(Math.max(cx - TW / 2, 0), w - TW);
+          const cx = x(active), L = Math.min(Math.max(cx - tw / 2, 0), Math.max(0, w - tw));
           return (
             <>
-              <View pointerEvents="none" style={{ position: 'absolute', left: GUT + L, top: flip ? y(data[active].value) + 12 : y(data[active].value) - TH - 8, width: TW, height: TH, justifyContent: 'center', alignItems: 'center', backgroundColor: color, borderRadius: 8 }}>
-                <Amt value={data[active].value} v="semi" style={{ color: '#141917' }} />
-                <View style={{ position: 'absolute', [flip ? 'top' : 'bottom']: -4, left: Math.min(Math.max(cx - L, 10), TW - 10) - 4, width: 8, height: 8, backgroundColor: color, transform: [{ rotate: '45deg' }] }} />
+              <View pointerEvents="none" onLayout={e => setTw(Math.ceil(e.nativeEvent.layout.width))} style={{ position: 'absolute', left: GUT + L, top: flip ? y(data[active].value) + 12 : y(data[active].value) - TH - 8, height: TH, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'center', backgroundColor: color, borderRadius: 8 }}>
+                <Amt value={data[active].value} v="semi" style={{ color: '#FFFFFF' }} />
+                <View style={{ position: 'absolute', [flip ? 'top' : 'bottom']: -4, left: Math.min(Math.max(cx - L, 10), tw - 10) - 4, width: 8, height: 8, backgroundColor: color, transform: [{ rotate: '45deg' }] }} />
               </View>
             </>
           );
