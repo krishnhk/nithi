@@ -24,7 +24,6 @@ export default function Yearly() {
   const months = useMemo(() => Array.from({ length: 12 }, (_, m) => { const [a, z] = monthBounds(`${year}-${String(m + 1).padStart(2, '0')}`); return totals(txnsIn(txns, a, z)); }), [txns, year]);
   const inc = months.map(m => m.income), exp = months.map(m => m.expense), sel = Math.min(picked ?? last, last);
   const sumIn = inc.reduce((n, v) => n + v, 0), sumOut = exp.reduce((n, v) => n + v, 0), saved = sumIn - sumOut;
-  const rows = Array.from({ length: last + 1 }, (_, m) => m).reverse().filter(m => inc[m] || exp[m]);
   if (wide) return ( // sideways: the graph and nothing else
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: Math.max(insets.top, 10), paddingBottom: Math.max(insets.bottom, 8), paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16), gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
@@ -46,61 +45,21 @@ export default function Yearly() {
         <Txt v="caption" color="muted">All accounts, month by month</Txt>
         <PeriodStepper minWidth={44} label={String(year)} onPrev={() => { setYear(year - 1); setPicked(null); }} onNext={() => { setYear(year + 1); setPicked(null); }} nextDisabled={year >= thisYear} />
       </View>
-      {wide ? (
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-          <View style={{ flex: 2 }}>
-      <Card style={{ paddingVertical: 14, paddingHorizontal: 14, gap: 10 }}>
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-          {([['Income', t.income, inc[sel]], ['Spent', t.expense, exp[sel]]] as const).map(([k, c, v]) => (
-            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><Txt v="caption" color="muted">{k}</Txt><Txt v="semi" style={{ fontSize: 14 }}>{inr(v)}</Txt></View>
-          ))}
-          <Txt v="caption" color="muted" style={{ marginLeft: 'auto' }}>{MON[sel]}</Txt>
-        </View>
-        <YearChart income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={wide ? Math.max(150, height - 190) : 150} />
-      </Card>
-          </View>
-          <View style={{ flex: 1 }}>
-      <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
-        {([['Income', sumIn, 'income'], ['Spent', -sumOut, 'expense'], [saved >= 0 ? 'Saved' : 'Overspent', saved, saved >= 0 ? 'income' : 'expense']] as const).map(([k, v, c], i) => (
-          <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-            <Txt color="muted">{k} in {year}</Txt><Amt value={v} sign v="semi" color={c} />
+      <View style={{ alignItems: 'center', gap: 6, paddingTop: 14, paddingBottom: 4 }}>
+        <Txt v="label" color="muted">{saved >= 0 ? 'Kept this year' : 'Overspent this year'}</Txt>
+        <Amt value={Math.abs(saved)} v="display" color={saved >= 0 ? 'income' : 'expense'} style={{ fontSize: 46, lineHeight: 52 }} />
+        {sumIn > 0 && <View style={{ backgroundColor: (saved >= 0 ? t.income : t.expense) + '26', paddingHorizontal: 11, height: 26, borderRadius: 13, justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 12.5, color: saved >= 0 ? t.income : t.expense }}>{Math.abs(Math.round((saved / sumIn) * 100))}% of income</Txt></View>}
+      </View>
+      <YearChart plain income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={130} />
+      <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>{MON[sel]} · Income <Txt v="caption" style={{ color: t.income }}>{inr(inc[sel])}</Txt> · Spent <Txt v="caption" style={{ color: t.expense }}>{inr(exp[sel])}</Txt></Txt>
+      <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
+        {([['Income', sumIn, t.income], ['Spent', sumOut, t.expense]] as const).map(([k, v, c], i) => (
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><Txt>{k} in {year}</Txt></View>
+            <Amt value={v} v="semi" />
           </View>
         ))}
       </Card>
-          </View>
-        </View>
-      ) : <>
-      <Card style={{ paddingVertical: 14, paddingHorizontal: 14, gap: 10 }}>
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-          {([['Income', t.income, inc[sel]], ['Spent', t.expense, exp[sel]]] as const).map(([k, c, v]) => (
-            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><Txt v="caption" color="muted">{k}</Txt><Txt v="semi" style={{ fontSize: 14 }}>{inr(v)}</Txt></View>
-          ))}
-          <Txt v="caption" color="muted" style={{ marginLeft: 'auto' }}>{MON[sel]}</Txt>
-        </View>
-        <YearChart income={inc} expense={exp} last={last} sel={sel} onSel={setPicked} height={wide ? Math.max(150, height - 190) : 150} />
-      </Card>
-      <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
-        {([['Income', sumIn, 'income'], ['Spent', -sumOut, 'expense'], [saved >= 0 ? 'Saved' : 'Overspent', saved, saved >= 0 ? 'income' : 'expense']] as const).map(([k, v, c], i) => (
-          <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-            <Txt color="muted">{k} in {year}</Txt><Amt value={v} sign v="semi" color={c} />
-          </View>
-        ))}
-      </Card>
-      </>}
-      {rows.length > 0 && (
-        <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
-          <View style={{ flexDirection: 'row', paddingTop: 10, paddingBottom: 2 }}>
-            <Txt v="caption" color="muted" style={{ width: 44 }}>Month</Txt><Txt v="caption" color="muted" style={{ flex: 1 }}>Income</Txt><Txt v="caption" color="muted" style={{ flex: 1 }}>Spent</Txt><Txt v="caption" color="muted" style={{ minWidth: 76, textAlign: 'right' }}>Net</Txt>
-          </View>
-          {rows.map((m, i) => (
-            <View key={m} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-              <Txt v="semi" style={{ width: 44 }}>{MON[m]}</Txt>
-              <Amt value={inc[m]} v="caption" color="income" style={{ flex: 1 }} /><Amt value={exp[m]} v="caption" color="expense" style={{ flex: 1 }} />
-              <Amt value={inc[m] - exp[m]} sign v="label" color={inc[m] - exp[m] >= 0 ? 'income' : 'expense'} style={{ minWidth: 76, textAlign: 'right' }} />
-            </View>
-          ))}
-        </Card>
-      )}
     </Screen>
   );
 }
