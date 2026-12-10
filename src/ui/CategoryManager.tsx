@@ -56,7 +56,7 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
   const row = (c: (typeof categories)[number], indent?: boolean, last?: boolean) => (
     <Pressable key={c.id} onLongPress={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} delayLongPress={280} accessibilityHint="Hold and drag to reorder"
       style={{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingLeft: indent ? 30 : 6, paddingRight: 4, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
-      <Pressable onPressIn={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} hitSlop={8} style={{ padding: 6 }} accessibilityLabel={`Reorder ${c.name}`}><Icon name="menu" size={17} color={t.muted} /></Pressable>
+      <Pressable onPressIn={() => begin(c.id)} onPressOut={() => { setTimeout(() => { if (dragRef.current && !panActive.current) cancel(); }, 0); }} hitSlop={12} style={{ padding: 4 }} accessibilityLabel={`Reorder ${c.name}`}><Icon name="menu" size={14} color={t.muted} /></Pressable>
       {indent
         ? <View style={{ width: 38, alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} /></View>
         : <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon as never} size={18} color={c.color} /></View>}
