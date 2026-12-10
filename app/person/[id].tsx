@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,10 +15,12 @@ import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Avatar } from '../../src/ui/Avatar';
 import { Button } from '../../src/ui/Button';
+import { Popup } from '../../src/ui/Popup';
 
 export default function Person() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const p = useLocalSearchParams<{ id: string }>();
   const { people, ledger, removePerson } = useStore();
+  const [confirm, setConfirm] = useState(false);
   const person = people.find(x => x.id === p.id);
   if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Person</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
   const bal = personBalance(ledger, person.id), owes = bal > 0, owe = bal < 0, abs = Math.abs(bal);
@@ -71,8 +74,15 @@ export default function Person() {
           </Card>
         ) : <Txt v="caption" color="muted">Nothing shared with {person.name} yet.</Txt>}
         {!bal && (
-          <Pressable onPress={() => { removePerson(person.id); router.back(); }} accessibilityRole="button" accessibilityLabel="Remove person" hitSlop={10} style={{ alignSelf: 'center', paddingVertical: 12 }}><Txt v="semi" color="danger">Remove {person.name}</Txt></Pressable>
+          <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" accessibilityLabel="Remove person" hitSlop={10} style={{ alignSelf: 'center', paddingVertical: 12 }}><Txt v="semi" color="danger">Remove {person.name}</Txt></Pressable>
         )}
+        <Popup visible={confirm} onClose={() => setConfirm(false)} title={`Remove ${person.name}?`}>
+          <Txt v="caption" color="muted" style={{ fontSize: 14, marginTop: 4, marginBottom: 16 }}>Their shared history will be deleted. This can&apos;t be undone.</Txt>
+          <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
+            <View style={{ flex: 1 }}><Button label="Cancel" variant="secondary" onPress={() => setConfirm(false)} /></View>
+            <View style={{ flex: 1 }}><Button label="Remove" variant="danger" onPress={() => { setConfirm(false); removePerson(person.id); router.back(); }} /></View>
+          </View>
+        </Popup>
       </Screen>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom }}>
         {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => router.push({ pathname: '/remind/[id]', params: { id: person.id } })} /></View>}<View style={{ flex: 1 }}><Button label={owes ? 'Settle up' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>You&apos;re all settled with {person.name}.</Txt>}
