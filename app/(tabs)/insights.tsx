@@ -13,6 +13,7 @@ import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
+import { Donut } from '../../src/ui/Donut';
 
 export default function Insights() {
   const t = useTheme(); const router = useRouter(); const { txns, categories } = useStore();
@@ -56,19 +57,17 @@ export default function Insights() {
           </View>
 
           {shown.length ? (
-            <Card style={{ paddingVertical: 4, paddingHorizontal: 16 }}>
-              {shown.map((c, i) => (
-                <Pressable key={c.id} onPress={() => open(c.id)} accessibilityRole="button" accessibilityLabel={`${c.name} transactions`} style={({ pressed }) => ({ paddingVertical: 12, gap: 8, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <Card style={{ paddingVertical: 14, paddingHorizontal: 16 }}>
+              <Donut parts={shown.map(c => ({ key: c.id, value: c.value, color: c.color }))} total={shownTotal} label={only === 'expense' ? 'Spent' : 'Earned'} replay={`${only}|${range}|${anchor}`} />
+              <View style={{ marginTop: 10 }}>
+                {shown.map((c, i) => (
+                  <Pressable key={c.id} onPress={() => open(c.id)} accessibilityRole="button" accessibilityLabel={`${c.name} transactions`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} />
                     <Txt v="semi" style={{ flex: 1, fontSize: 15 }} numberOfLines={1}>{c.name}</Txt>
                     <Amt value={c.value} v="semi" style={{ fontSize: 15 }} />
-                  </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: t.surface2, overflow: 'hidden' }}><View style={{ width: `${Math.max(3, (c.value / shownTotal) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: c.color }} /></View>
-                    <Txt v="caption" color="muted" style={{ fontSize: 12, width: 32, textAlign: 'right' }}>{Math.round((c.value / shownTotal) * 100)}%</Txt>
-                  </View>
-                </Pressable>
-              ))}
+                  </Pressable>
+                ))}
+              </View>
             </Card>
           ) : <Txt v="caption" color="muted" style={{ paddingVertical: 14, textAlign: 'center' }}>No {only === 'income' ? 'income' : 'expenses'} in this range.</Txt>}
         </>
