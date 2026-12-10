@@ -29,18 +29,24 @@ function AccountRow({ a, last }: { a: Account; last: boolean }) {
   );
 }
 
-/** The card colour mixed a little towards black, as a solid colour, so a card never lets the one behind it show through. */
-const darker = (hex: string, k = 0.22) => `#${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
+/** A solid colour mixed towards a target (black to darken, white to lighten), so cards stay opaque. */
+const mix = (hex: string, to: number, k: number) => `#${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, '0')).join('')}`;
+const TONE = [0, -0.2, 0.2, -0.36]; // accounts of one type take turns being the base, darker, lighter and deeper, so a stack of blues still reads as separate cards
 
 /** One account as a coloured card. Cards overlap in a stack, so each shows its top strip and the last one shows in full. */
-function AccountCard({ a, i }: { a: Account; i: number }) {
-  const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type), gid = `ac-${a.id}`;
+function AccountCard({ a, i, same }: { a: Account; i: number; same: number }) {
+  const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type), gid = `ac-${a.id}`, tone = TONE[same % TONE.length], base = tone < 0 ? mix(st.color, 0, -tone) : mix(st.color, 255, tone);
   return (
     <Pressable onPress={() => router.push({ pathname: '/account/[id]', params: { id: a.id } })} accessibilityRole="button" accessibilityLabel={a.name}
-      style={({ pressed }) => ({ height: 112, marginTop: i ? -34 : 0, borderRadius: 22, overflow: 'hidden', zIndex: i, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', opacity: pressed ? 0.85 : 1 })}>
+      style={({ pressed }) => ({ height: 112, marginTop: i ? -34 : 0, zIndex: i, opacity: pressed ? 0.85 : 1, shadowColor: '#000', shadowOffset: { width: 0, height: -7 }, shadowOpacity: i ? 0.38 : 0, shadowRadius: 9, elevation: i * 3 })}>
+      <View style={{ flex: 1, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderTopColor: 'rgba(255,255,255,0.5)' }}>
       <Svg style={{ position: 'absolute' }} width="100%" height="100%">
-        <Defs><LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={st.color} /><Stop offset="1" stopColor={darker(st.color)} /></LinearGradient></Defs>
+        <Defs>
+          <LinearGradient id={gid} x1="0" y1="0" x2="0.6" y2="1"><Stop offset="0" stopColor={mix(base, 255, 0.16)} /><Stop offset="0.5" stopColor={base} /><Stop offset="1" stopColor={mix(base, 0, 0.3)} /></LinearGradient>
+          <LinearGradient id={`${gid}-s`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.22} /><Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0} /></LinearGradient>
+        </Defs>
         <Rect width="100%" height="100%" fill={`url(#${gid})`} />
+        <Rect width="100%" height="100%" fill={`url(#${gid}-s)`} />
       </Svg>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14 }}>
         <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}><Icon name={st.icon as never} size={18} color="#FFFFFF" /></View>
@@ -49,6 +55,7 @@ function AccountCard({ a, i }: { a: Account; i: number }) {
           <Txt v="caption" numberOfLines={1} style={{ color: 'rgba(255,255,255,0.78)' }}>{a.institution || a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
         </View>
         <Amt value={balanceOf(a, txns, ledger)} v="h" style={{ color: '#FFFFFF' }} />
+      </View>
       </View>
     </Pressable>
   );
@@ -79,7 +86,7 @@ export default function Accounts() {
         <Txt v="caption" color="muted">Across {active.length} account{active.length === 1 ? '' : 's'}</Txt>
       </View>
 
-      <View style={{ marginTop: 4 }}>{ordered.map((a, i) => <AccountCard key={a.id} a={a} i={i} />)}</View>
+      <View style={{ marginTop: 4 }}>{ordered.map((a, i) => <AccountCard key={a.id} a={a} i={i} same={ordered.slice(0, i).filter(x => x.type === a.type).length} />)}</View>
 
       <Pressable onPress={() => router.push('/people')} accessibilityRole="button" accessibilityLabel="Shared with friends"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 12, paddingHorizontal: 14, opacity: pressed ? 0.7 : 1 })}>
