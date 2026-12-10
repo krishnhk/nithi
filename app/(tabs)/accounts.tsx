@@ -86,7 +86,12 @@ export default function Accounts() {
     <Screen rule header={header}>
       <View style={{ gap: 2, paddingTop: 4 }}>
         <Txt v="label" color="muted">Combined balance</Txt>
-        <Amt value={totalBalance(accounts, txns, ledger)} v="display" style={{ fontSize: 38, lineHeight: 44, letterSpacing: -1.4 }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Amt value={totalBalance(accounts, txns, ledger)} v="display" style={{ fontSize: 38, lineHeight: 44, letterSpacing: -1.4 }} />
+          <Pressable onPress={() => router.push('/account/new')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, opacity: pressed ? 0.6 : 1 })}>
+            <Icon name="plus" size={15} color={t.accent} /><Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add account</Txt>
+          </Pressable>
+        </View>
         <Txt v="caption" color="muted">Across {active.length} account{active.length === 1 ? '' : 's'}</Txt>
       </View>
 
@@ -105,10 +110,6 @@ export default function Accounts() {
           ) : <Txt v="caption" color="muted">All square. Split an expense to start.</Txt>}
         </View>
         <Icon name="chevron-right" size={18} color={t.muted} />
-      </Pressable>
-
-      <Pressable onPress={() => router.push('/account/new')} accessibilityRole="button" accessibilityLabel="Add account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.line, borderRadius: t.r, paddingVertical: 14, opacity: pressed ? 0.6 : 1 })}>
-        <Icon name="plus" size={16} color={t.accent} /><Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add account</Txt>
       </Pressable>
 
       {archived.length > 0 && (
