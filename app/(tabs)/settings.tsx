@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import Constants from 'expo-constants';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import type { Settings as SettingsT } from '../../src/domain/types';
@@ -13,7 +12,6 @@ import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
 import { TextField } from '../../src/ui/TextField';
 import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../../src/lib/dataIO';
-import { inr } from '../../src/ui/format';
 import { cancelDaily, remindersScheduled, scheduleDaily } from '../../src/lib/reminder';
 
 /** One row: icon tile, title, value on the right, chevron. */
@@ -32,12 +30,6 @@ function Row({ icon, title, value, onPress, last, danger, disabled, toggle }: { 
     </Pressable>
   );
 }
-
-const Fact = ({ k, v }: { k: string; v: string }) => (
-  <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 9 }}>
-    <Txt v="caption" color="muted">{k}</Txt><Txt v="caption" color="muted">{v}</Txt>
-  </View>
-);
 
 /** Small uppercase section label. */
 const Label = ({ children, danger, first }: { children: string; danger?: boolean; first?: boolean }) => {
@@ -103,12 +95,6 @@ export default function Settings() {
 
       <Label danger>Danger zone</Label>
       <Row icon="trash-2" title="Erase all data" danger onPress={() => setDlg('erase')} last />
-
-      <Label>About</Label>
-      <View>
-        <Fact k="Version" v={Constants.expoConfig?.version ?? '1.0.0'} />
-        <Fact k="Data" v="Stored on this device" />
-      </View>
 
       <View style={{ alignItems: 'center', gap: 2, paddingVertical: 18 }}>
         <Txt style={{ fontFamily: t.font.brand, fontSize: 26, lineHeight: 32, color: t.brand }}>nithi</Txt>
