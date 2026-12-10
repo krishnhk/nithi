@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
@@ -28,6 +29,28 @@ function AccountRow({ a, last }: { a: Account; last: boolean }) {
   );
 }
 
+/** One account as a coloured card. Cards overlap in a stack, so each shows its top strip and the last one shows in full. */
+function AccountCard({ a, i }: { a: Account; i: number }) {
+  const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type), gid = `ac-${a.id}`;
+  return (
+    <Pressable onPress={() => router.push({ pathname: '/account/[id]', params: { id: a.id } })} accessibilityRole="button" accessibilityLabel={a.name}
+      style={({ pressed }) => ({ height: 112, marginTop: i ? -34 : 0, borderRadius: 22, overflow: 'hidden', zIndex: i, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', opacity: pressed ? 0.85 : 1 })}>
+      <Svg style={{ position: 'absolute' }} width="100%" height="100%">
+        <Defs><LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={st.color} /><Stop offset="1" stopColor={st.color} stopOpacity={0.72} /></LinearGradient></Defs>
+        <Rect width="100%" height="100%" fill={`url(#${gid})`} />
+      </Svg>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14 }}>
+        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}><Icon name={st.icon as never} size={18} color="#FFFFFF" /></View>
+        <View style={{ flex: 1, gap: 1 }}>
+          <Txt v="h" numberOfLines={1} style={{ color: '#FFFFFF' }}>{a.name}</Txt>
+          <Txt v="caption" numberOfLines={1} style={{ color: 'rgba(255,255,255,0.78)' }}>{a.institution || a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
+        </View>
+        <Amt value={balanceOf(a, txns, ledger)} v="h" style={{ color: '#FFFFFF' }} />
+      </View>
+    </Pressable>
+  );
+}
+
 export default function Accounts() {
   const t = useTheme(); const router = useRouter(); const { accounts, txns, ledger, people } = useStore(); const tot = ledgerTotals(ledger, people);
   const active = accounts.filter(a => !a.archived), archived = accounts.filter(a => a.archived);
@@ -47,11 +70,13 @@ export default function Accounts() {
   const ordered = ACC_TYPES.flatMap(type => active.filter(a => a.type === type));
   return (
     <Screen rule header={header}>
-      <Card hero style={{ gap: 8, paddingVertical: 20 }}>
-        <Txt v="label" color="heroFg" style={{ opacity: 0.65 }}>Combined balance</Txt>
-        <Amt value={totalBalance(accounts, txns, ledger)} v="display" color="heroFg" style={{ fontSize: 38, letterSpacing: -1.2 }} />
-        <Txt v="caption" color="heroFg" style={{ opacity: 0.65 }}>Across {active.length} account{active.length === 1 ? '' : 's'}</Txt>
-      </Card>
+      <View style={{ gap: 2, paddingTop: 4 }}>
+        <Txt v="label" color="muted">Combined balance</Txt>
+        <Amt value={totalBalance(accounts, txns, ledger)} v="display" style={{ fontSize: 38, lineHeight: 44, letterSpacing: -1.4 }} />
+        <Txt v="caption" color="muted">Across {active.length} account{active.length === 1 ? '' : 's'}</Txt>
+      </View>
+
+      <View style={{ marginTop: 4 }}>{ordered.map((a, i) => <AccountCard key={a.id} a={a} i={i} />)}</View>
 
       <Pressable onPress={() => router.push('/people')} accessibilityRole="button" accessibilityLabel="Shared with friends"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 12, paddingHorizontal: 14, opacity: pressed ? 0.7 : 1 })}>
@@ -68,15 +93,9 @@ export default function Accounts() {
         <Icon name="chevron-right" size={18} color={t.muted} />
       </Pressable>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
-        <Txt v="h">Your accounts</Txt>
-        <Pressable onPress={() => router.push('/account/new')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add account" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add account</Txt>
-        </Pressable>
-      </View>
-      <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
-        {ordered.map((a, i) => <AccountRow key={a.id} a={a} last={i === ordered.length - 1} />)}
-      </Card>
+      <Pressable onPress={() => router.push('/account/new')} accessibilityRole="button" accessibilityLabel="Add account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.line, borderRadius: t.r, paddingVertical: 14, opacity: pressed ? 0.6 : 1 })}>
+        <Icon name="plus" size={16} color={t.accent} /><Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add account</Txt>
+      </Pressable>
 
       {archived.length > 0 && (
         <>
