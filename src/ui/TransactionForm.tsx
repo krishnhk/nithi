@@ -157,10 +157,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         {!DATE_TIME_AS_POPUP && open === 'time' && <>{divider}<TimePanel value={v.time} onChange={tm => set('time', tm)} /></>}
       </Card>
       {v.type === 'expense' && !loan && !edit && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
-      {loan && <>
-        {errors.person?.message ? err(errors.person.message) : null}
-        <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{who ? (loan === 'lent' ? `${who} will owe you this. ` : `You will owe ${who} this. `) : ''}Not counted as income or expense.</Txt>
-      </>}
+      {loan && errors.person?.message ? err(errors.person.message) : null}
       {err(errors.title?.message ?? errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
       {edit && shared?.loanWith && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{shared.settled ? (v.type === 'expense' ? 'Paid to' : 'Received from') : v.type === 'expense' ? 'Lent to' : 'Borrowed from'} {people.find(p => p.id === shared.loanWith)?.name ?? 'a friend'}. Not counted in your reports. Their balance updates when you change the amount or date.</Txt>}
