@@ -1,19 +1,15 @@
-import { goBack } from '../lib/nav';
-import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import { useTheme } from '../theme/tokens';
-import { Icon } from './Icon';
 import { Txt } from './Txt';
 
-/** Full-screen form shell: close button + title, keyboard-aware scroll body. */
-export function FormScreen({ title, children, onClose, footer }: { title: string; children: React.ReactNode; onClose?: () => void; footer?: React.ReactNode }) {
-  const t = useTheme(); const router = useRouter();
+/** Full-screen form shell: title and a keyboard-aware scroll body. Leaving is the system back. */
+export function FormScreen({ title, children, footer }: { title: string; children: React.ReactNode; footer?: React.ReactNode }) {
+  const t = useTheme();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10 }}>
-          <Pressable onPress={onClose ?? (() => goBack(router))} hitSlop={10} accessibilityLabel="Close" style={{ padding: 8 }}><Icon name="x" size={22} /></Pressable>
+        <View style={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 10 }}>
           <Txt v="title">{title}</Txt>
         </View>
         <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 16 }}>{children}{footer ? <View style={{ paddingTop: 8 }}>{footer}</View> : null}</ScrollView>
