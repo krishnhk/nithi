@@ -16,7 +16,7 @@ const short = (n: number) => (n >= 10000000 ? `${+(n / 10000000).toFixed(1)}Cr` 
 
 export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }) {
   const t = useTheme(); const [w, setW] = useState(0), [sel, setSel] = useState<number | null>(null);
-  const active = Math.min(sel ?? data.length - 1, data.length - 1), H = 120, PAD = 14, n = data.length;
+  const active = Math.min(sel ?? data.length - 1, data.length - 1), H = 92, PAD = 14, n = data.length;
   const max = nice(Math.max(1, ...data.map(d => d.value)));
   const x = (i: number) => (n === 1 ? w / 2 : PAD + (i / (n - 1)) * Math.max(0, w - PAD * 2)), y = (v: number) => 10 + (1 - v / max) * (H - 20);
   const flip = y(data[active].value) - 38 < -6;

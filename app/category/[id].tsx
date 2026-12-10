@@ -74,12 +74,12 @@ export default function CategoryDetail() {
       </View>
 
       {kids.length > 0 && baseTotal > 0 && (
-        <Card style={{ marginTop: 16, padding: 0, overflow: 'hidden' }}>
+        <Card style={{ marginTop: 12, padding: 0, overflow: 'hidden' }}>
           {[{ key: null as Sel, name: 'All', color: root?.color ?? color, value: baseTotal }, ...parts].map((x, i) => {
             const on = sel === x.key;
             return (
               <Pressable key={String(x.key)} onPress={() => setSel(x.key)} accessibilityRole="button" accessibilityLabel={x.name} accessibilityState={{ selected: on }}
-                style={({ pressed }) => ({ paddingVertical: 14, paddingHorizontal: 16, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, backgroundColor: on ? t.text + '14' : 'transparent', opacity: pressed ? 0.7 : 1 })}>
+                style={({ pressed }) => ({ paddingVertical: 10, paddingHorizontal: 16, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, backgroundColor: on ? t.text + '14' : 'transparent', opacity: pressed ? 0.7 : 1 })}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   {x.key === null
                     ? <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: t.text }} />
@@ -94,7 +94,7 @@ export default function CategoryDetail() {
       )}
 
       {trend.some(p => p.value > 0) && (
-        <Card style={{ marginTop: 14, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12 }}>
+        <Card style={{ marginTop: 10, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }}>
           <TrendLine data={trend} color={color} />
         </Card>
       )}
