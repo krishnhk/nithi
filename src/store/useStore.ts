@@ -42,6 +42,8 @@ interface State {
   saveLoan: (a: { txn: Omit<Txn, 'id' | 'loanWith' | 'myShare' | 'paidBy'>; personId: string }) => void;
   settleUp: (a: { personId: string; amount: number; accountId: string; date: string }) => void;
   updateAccount: (id: string, patch: Partial<Omit<Account, "id" | "archived">>) => void;
+  /** Hides an account from balances and pickers without deleting its history; restoring brings it back. */
+  setAccountArchived: (id: string, archived: boolean) => void;
 }
 /** The app starts empty (only the default categories). Everything is saved on the device and reloaded on launch. */
 export const useStore = create<State>()(persist((set, get) => ({
@@ -96,6 +98,12 @@ export const useStore = create<State>()(persist((set, get) => ({
   }),
   deleteTxn: id => set(s => ({ txns: s.txns.filter(x => x.id !== id), ledger: s.ledger.filter(e => e.txId !== id) })),
   updateAccount: (id, patch) => set(s => ({ accounts: s.accounts.map(a => (a.id === id ? { ...a, ...patch } : a)) })),
+  setAccountArchived: (id, archived) => set(s => {
+    const accounts = s.accounts.map(a => (a.id === id ? { ...a, archived } : a));
+    const cur = accounts.find(a => a.id === s.settings.defaultAccountId && !a.archived); // the default can't be an archived account
+    const next = cur ?? accounts.find(a => !a.archived);
+    return { accounts, settings: cur || !next ? s.settings : { ...s.settings, defaultAccountId: next.id } };
+  }),
   addAccount: a => {
     const id = "a-" + Math.random().toString(36).slice(2, 8);
     set(s => {

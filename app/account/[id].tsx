@@ -13,6 +13,8 @@ import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
+import { Popup } from '../../src/ui/Popup';
+import { Button } from '../../src/ui/Button';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -43,7 +45,7 @@ function Trend({ values, color }: { values: number[]; color: string }) {
 
 export default function AccountDetail() {
   const t = useTheme(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
-  const { accounts, txns, ledger, settings } = useStore(); const a = accounts.find(x => x.id === id);
+  const { accounts, txns, ledger, settings, setAccountArchived } = useStore(); const [ask, setAsk] = useState(false); const a = accounts.find(x => x.id === id);
   const trend = useMemo(() => {
     if (!a) return [0, 0];
     return Array.from({ length: 30 }, (_, i) => { const d = new Date(TODAY + 'T00:00:00'); d.setDate(d.getDate() - (29 - i)); const day = iso(d); return balanceOf(a, txns.filter(x => x.date <= day), ledger.filter(x => x.date <= day)); });
@@ -93,6 +95,16 @@ export default function AccountDetail() {
           <View style={{ height: 1, backgroundColor: t.line }} />
           {sumRow('Balance', bal, true, true)}
         </Card>
+        <Pressable onPress={() => (a.archived ? setAccountArchived(a.id, false) : setAsk(true))} hitSlop={10} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={{ alignSelf: 'center', paddingVertical: 14 }}>
+          <Txt v="semi" color={a.archived ? 'accent' : 'muted'}>{a.archived ? 'Restore account' : 'Archive account'}</Txt>
+        </Pressable>
+        <Popup visible={ask} onClose={() => setAsk(false)} title={`Archive ${a.name}?`}>
+          <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 16 }}>It leaves your balance and the account pickers. Its transactions stay, and you can restore it any time from the Archived list.</Txt>
+          <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
+            <View style={{ flex: 1 }}><Button label="Cancel" variant="secondary" onPress={() => setAsk(false)} /></View>
+            <View style={{ flex: 1 }}><Button label="Archive" onPress={() => { setAsk(false); setAccountArchived(a.id, true); router.back(); }} /></View>
+          </View>
+        </Popup>
       </>
     </Screen>
   );
