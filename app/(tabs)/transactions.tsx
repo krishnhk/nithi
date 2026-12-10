@@ -8,7 +8,6 @@ import { dayLabel, monthBounds, monthOf, mShort, shiftMonth } from '../../src/do
 import type { Txn } from '../../src/domain/types';
 import { usePeriod } from '../../src/lib/usePeriod';
 import { Screen } from '../../src/ui/Screen';
-import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
@@ -54,19 +53,19 @@ export default function Transactions() {
           <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>Step to another month to see more.</Txt>
         </View>
       ) : (
-        <Card style={{ paddingVertical: 0, paddingHorizontal: 0, marginTop: 8, overflow: 'hidden' }}>
+        <View style={{ marginTop: 6 }}>
           {groups.map(([date, items]) => (
-            <View key={date}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 9, backgroundColor: t.surface2 }}>
-                <Txt v="label" color="muted" style={{ fontFamily: t.font.semi }}>{dayLabel(date, TODAY)}</Txt>
+            <View key={date} style={{ marginTop: 12 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, paddingBottom: 6 }}>
+                <Txt v="h">{dayLabel(date, TODAY)}</Txt>
                 <Amt value={net(items)} sign v="label" color="muted" />
               </View>
-              <View style={{ paddingHorizontal: 16 }}>
-                {items.map((x, i) => <TxnRow key={x.id} tx={x} meta="category-account" last={i === items.length - 1} />)}
+              <View style={{ gap: 6 }}>
+                {items.map(x => <TxnRow key={x.id} tx={x} meta="category-account" card />)}
               </View>
             </View>
           ))}
-        </Card>
+        </View>
       )}
     </Screen>
   );
