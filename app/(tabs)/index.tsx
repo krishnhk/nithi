@@ -6,7 +6,7 @@ import { TODAY } from '../../src/domain/clock';
 import { monthBounds, mLabel, monthOf } from '../../src/domain/dates';
 import { byCategory, totalBalance, totals, txnsIn } from '../../src/domain/calc';
 import { Screen } from '../../src/ui/Screen';
-import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, Line, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
@@ -23,7 +23,7 @@ export default function Home() {
   const T = totals(list);
   const cats = byCategory(list, categories, 'expense');
   const saved = T.savings >= 0;
-  const HW = 164, HS = 18, HR = HW / 2 - HS / 2 - 1; // half ring: width, ring width, radius
+  const HW = 188, HL = 15, HR = HW / 2 - 3, TICKS = 60; // tick gauge: width, tick length, outer radius, tick count
   const top = cats.slice(0, 4), rest = cats.slice(4).reduce((n, c) => n + c.value, 0);
   const slices = rest > 0 ? [...top, { id: '_other', name: 'Other', color: t.muted, value: rest }] : top;
   const owedAll = ledgerTotals(ledger, people).owed;
@@ -101,12 +101,12 @@ export default function Home() {
       </View>
       {cats.length ? (
         <View style={{ gap: 6 }}>
-          <View style={{ width: HW, height: HR + HS / 2 + 4, alignSelf: 'center', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 }}>
-            <Svg width={HW} height={HR + HS / 2 + 4} style={{ position: 'absolute' }}>
-              {slices.map((c, i) => {
-                const gap = slices.length > 1 ? 0.012 : 0, from = slices.slice(0, i).reduce((n, x) => n + x.value / T.expense, 0), to = from + c.value / T.expense - gap;
-                const pt = (f: number) => { const ang = Math.PI + f * Math.PI; return `${HW / 2 + HR * Math.cos(ang)},${HR + HS / 2 + HR * Math.sin(ang)}`; };
-                return <Path key={c.id} d={`M${pt(from)} A${HR},${HR} 0 0 1 ${pt(Math.max(to, from + 0.002))}`} stroke={c.color} strokeWidth={HS} fill="none" />;
+          <View style={{ width: HW, height: HR + 8, alignSelf: 'center', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 }}>
+            <Svg width={HW} height={HR + 8} style={{ position: 'absolute' }}>
+              {Array.from({ length: TICKS + 1 }, (_, i) => {
+                const f = i / TICKS, ang = Math.PI + f * Math.PI; let acc = 0, color = slices[slices.length - 1].color;
+                for (const c of slices) { acc += c.value / T.expense; if (f <= acc + 1e-6) { color = c.color; break; } }
+                return <Line key={i} x1={HW / 2 + (HR - HL) * Math.cos(ang)} y1={HR + 4 + (HR - HL) * Math.sin(ang)} x2={HW / 2 + HR * Math.cos(ang)} y2={HR + 4 + HR * Math.sin(ang)} stroke={color} strokeWidth={3} strokeLinecap="round" />;
               })}
             </Svg>
             <Txt v="caption" color="muted" style={{ fontSize: 11 }}>Spent</Txt>
