@@ -80,7 +80,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   const { control, handleSubmit, watch, setValue, setError, formState: { errors, isSubmitted, isDirty } } = useForm<Values>({ resolver: zodResolver<Values>(schema), defaultValues: initial });
   // After a failed submit, re-validate on every change so stale messages clear as soon as they are fixed.
   const set = (name: keyof Values, value: string) => setValue(name, value as never, { shouldValidate: isSubmitted, shouldDirty: true });
-  const [sheet, setSheet] = useState<'category' | 'account' | 'to' | 'date' | 'time' | 'delete' | null>(null);
+  const [sheet, setSheet] = useState<'category' | 'account' | 'to' | 'person' | 'date' | 'time' | 'delete' | null>(null);
   const [open, setOpen] = useState<Open>(null);
   const v = watch(); const transfer = v.type === 'transfer';
   const cat = categories.find(c => c.id === v.categoryId), catRoot = cat ? rootOf(categories, cat) : undefined, from = accounts.find(a => a.id === v.accountId), to = accounts.find(a => a.id === v.toAccountId);
@@ -139,6 +139,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
       <Controller control={control} name="amount" render={({ field }) => <AmountInput hero label="Amount" value={field.value} onChange={field.onChange} error={errors.amount?.message} />} />
 
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+        {loan && <><FormRow label={loan === 'lent' ? 'Lent to' : 'Borrowed from'} value={who} placeholder="Choose" onPress={() => { setOpen(null); setSheet('person'); }} />{divider}</>}
         {!transfer && !loan && !shared?.loanWith && <>
           <FormRow label="Category" value={cat?.name} placeholder="Choose" icon={catRoot?.icon} color={catRoot?.color} onPress={() => { setOpen(null); setSheet('category'); }} />
           {!(friendPaid && v.type === 'expense') && divider}
@@ -154,27 +155,10 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         {!DATE_TIME_AS_POPUP && open === 'time' && <>{divider}<TimePanel value={v.time} onChange={tm => set('time', tm)} /></>}
       </Card>
       {v.type === 'expense' && !loan && !edit && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
-      {loan && <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
-        <Txt v="label" color="muted">{loan === 'lent' ? 'Lent to' : 'Borrowed from'}</Txt>
-        {people.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{people.map(p => {
-          const on = v.person === p.id;
-          return (
-            <Pressable key={p.id} onPress={() => set('person', p.id)} accessibilityRole="button" accessibilityLabel={p.name} accessibilityState={{ selected: on }}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, paddingLeft: 5, paddingRight: 14, borderRadius: 999, borderWidth: 1.5, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accentSoft : 'transparent', opacity: pressed ? 0.7 : 1 })}>
-              <Avatar name={p.name} size={30} /><Txt v="semi" color={on ? 'accent' : 'text'}>{p.name}</Txt>
-            </Pressable>
-          );
-        })}</View>
-          : <Txt v="caption" color="muted">Add a person in People first.</Txt>}
+      {loan && <>
         {errors.person?.message ? err(errors.person.message) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: t.surface2, borderRadius: 12, padding: 12 }}>
-          <Icon name={loan === 'lent' ? 'arrow-up-right' : 'arrow-down-left'} size={16} color={loan === 'lent' ? t.accent : t.warn} />
-          <View style={{ flex: 1, gap: 2 }}>
-            {who ? <Txt v="semi" style={{ fontSize: 13.5 }}>{loan === 'lent' ? `${who} will owe you this` : `You will owe ${who} this`}</Txt> : null}
-            <Txt v="caption" color="muted">Changes your account balance. Not counted as income or expense.</Txt>
-          </View>
-        </View>
-      </Card>}
+        <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{who ? (loan === 'lent' ? `${who} will owe you this. ` : `You will owe ${who} this. `) : ''}Not counted as income or expense.</Txt>
+      </>}
       {err(errors.title?.message ?? errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
       {edit && shared?.loanWith && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{shared.settled ? (v.type === 'expense' ? 'Paid to' : 'Received from') : v.type === 'expense' ? 'Lent to' : 'Borrowed from'} {people.find(p => p.id === shared.loanWith)?.name ?? 'a friend'}. Not counted in your reports. Their balance updates when you change the amount or date.</Txt>}
@@ -221,6 +205,15 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         <Popup visible={sheet === 'date'} onClose={() => setSheet(null)} title="Choose date"><CalendarPanel value={v.date} onChange={d => { set('date', d); setSheet(null); }} /></Popup>
         <Popup visible={sheet === 'time'} onClose={() => setSheet(null)} title="Choose time"><TimePanel value={v.time} onChange={tm => set('time', tm)} /><View style={{ paddingBottom: 8 }}><Button label="Done" onPress={() => setSheet(null)} /></View></Popup>
       </>}
+      <Popup visible={sheet === 'person'} onClose={() => setSheet(null)} title={loan === 'lent' ? 'Lent to' : 'Borrowed from'}>
+        {people.length ? people.map((p, i) => (
+          <Pressable key={p.id} onPress={() => { set('person', p.id); setSheet(null); }} accessibilityRole="button" accessibilityLabel={p.name}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+            <Avatar name={p.name} size={34} /><Txt v="semi" style={{ flex: 1 }} numberOfLines={1}>{p.name}</Txt>{v.person === p.id && <Icon name="check" size={18} color={t.accent} />}
+          </Pressable>
+        )) : <Txt v="caption" color="muted" style={{ paddingVertical: 12 }}>Add a person in People first.</Txt>}
+        <View style={{ height: 8 }} />
+      </Popup>
       {!transfer && <CategorySheet visible={sheet === 'category'} onClose={() => setSheet(null)} kind={v.type === 'income' ? 'income' : 'expense'} selected={v.categoryId} onSelect={id => set('categoryId', id)}
         onManage={() => { setSheet(null); router.push({ pathname: '/category/manage', params: { kind: v.type === 'income' ? 'income' : 'expense' } }); }} />}
       <AccountSheet visible={sheet === 'account'} onClose={() => setSheet(null)} title={transfer ? 'From account' : 'Account'} selected={v.accountId} onSelect={id => set('accountId', id)} />
