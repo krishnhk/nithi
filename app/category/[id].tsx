@@ -93,10 +93,12 @@ export default function CategoryDetail() {
         </View>
       )}
 
-      <View style={{ marginTop: 10 }}>
-        <Txt v="h" style={{ marginBottom: 12 }}>{range === 'month' ? 'Last 8 months' : 'By year'}</Txt>
-        <TrendLine data={trend} color={color} />
-      </View>
+      {trend.some(p => p.value > 0) && (
+        <View style={{ marginTop: 10 }}>
+          <Txt v="h" style={{ marginBottom: 12 }}>{range === 'month' ? 'Last 8 months' : 'By year'}</Txt>
+          <TrendLine data={trend} color={color} />
+        </View>
+      )}
 
       <Txt v="h" style={{ marginTop: 14 }}>{selName ? `${selName} transactions` : 'Transactions'}</Txt>
       {groups.length ? (
