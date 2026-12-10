@@ -96,6 +96,7 @@ export default function Home() {
       </Pressable>
 
       <View style={{ flexGrow: 1, flexShrink: 1, maxHeight: 14 }} />
+      <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: t.r, paddingVertical: 14, paddingHorizontal: 16, gap: 6 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Txt v="h">Spending mix</Txt><Txt v="label" color="muted">{mLabel(month)}</Txt>
       </View>
@@ -125,6 +126,7 @@ export default function Home() {
           <Pressable onPress={() => router.push('/insights')} accessibilityRole="button" accessibilityLabel="See all categories" style={({ pressed }) => ({ alignItems: 'center', paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}><Txt v="semi" color="accent" style={{ fontSize: 13 }}>See all categories ›</Txt></Pressable>
         </View>
       ) : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>No expenses in {mLabel(month)}.</Txt>}
+      </View>
 
       <View style={{ height: 12 }} />
     </Screen>
