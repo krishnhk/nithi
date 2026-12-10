@@ -5,8 +5,6 @@ export const SEED_CATEGORIES: Category[] = [
   { id: 'c-salary', kind: 'income', name: 'Salary', icon: 'briefcase', color: '#5FA320', parentId: null },
   { id: 'c-freelance', kind: 'income', name: 'Freelance', icon: 'monitor', color: '#0FA597', parentId: null },
   { id: 'c-food', kind: 'expense', name: 'Food', icon: 'coffee', color: '#E3920F', parentId: null },
-  { id: 'c-food-groc', kind: 'expense', name: 'Groceries', icon: 'shopping-bag', color: '#E3920F', parentId: 'c-food' },
-  { id: 'c-food-dine', kind: 'expense', name: 'Dining out', icon: 'coffee', color: '#E3920F', parentId: 'c-food' },
   { id: 'c-transport', kind: 'expense', name: 'Transportation', icon: 'truck', color: '#3B82E8', parentId: null },
   { id: 'c-shopping', kind: 'expense', name: 'Shopping', icon: 'shopping-bag', color: '#8B5CF6', parentId: null },
   { id: 'c-bills', kind: 'expense', name: 'Bills', icon: 'zap', color: '#DB4F83', parentId: null },
