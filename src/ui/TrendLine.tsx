@@ -21,7 +21,7 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
   const x = (i: number) => (n === 1 ? w / 2 : PAD + (i / (n - 1)) * Math.max(0, w - PAD * 2)), y = (v: number) => 10 + (1 - v / max) * (H - 20);
   return (
     <View>
-      <View style={{ flexDirection: 'row', height: H, marginTop: 38 }}>
+      <View style={{ flexDirection: 'row', height: H, marginTop: 30 }}>
         <View style={{ width: GUT }}>
           {[1, 0.5, 0].map(f => <Txt key={f} v="caption" color="muted" style={{ position: 'absolute', left: 0, top: y(max * f) - 8, fontSize: 10.5 }}>{short(max * f)}</Txt>)}
         </View>

@@ -94,9 +94,9 @@ export default function CategoryDetail() {
       )}
 
       {trend.some(p => p.value > 0) && (
-        <View style={{ marginTop: 10 }}>
+        <Card style={{ marginTop: 14, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12 }}>
           <TrendLine data={trend} color={color} />
-        </View>
+        </Card>
       )}
 
       <Txt v="h" style={{ marginTop: 14 }}>{selName ? `${selName} transactions` : 'Transactions'}</Txt>
