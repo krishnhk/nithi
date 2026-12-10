@@ -95,9 +95,13 @@ export default function AccountDetail() {
           <View style={{ height: 1, backgroundColor: t.line }} />
           {sumRow('Balance', bal, true, true)}
         </Card>
-        <Pressable onPress={() => setAsk(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={{ alignSelf: 'center', paddingVertical: 14 }}>
-          <Txt v="semi" color={a.archived ? 'accent' : 'muted'}>{a.archived ? 'Restore account' : 'Archive account'}</Txt>
-        </Pressable>
+        {!a.archived && accounts.filter(x => !x.archived).length <= 1
+          ? <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>Keep at least one active account.</Txt>
+          : (
+            <Pressable onPress={() => setAsk(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={{ alignSelf: 'center', paddingVertical: 14 }}>
+              <Txt v="semi" color={a.archived ? 'accent' : 'muted'}>{a.archived ? 'Restore account' : 'Archive account'}</Txt>
+            </Pressable>
+          )}
         <Popup visible={ask} onClose={() => setAsk(false)} title={a.archived ? `Restore ${a.name}?` : `Archive ${a.name}?`}>
           <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 16 }}>{a.archived ? 'It returns to your balance and the account pickers, with all its transactions.' : 'It leaves your balance and the account pickers. Its transactions stay, and you can restore it any time from the Archived list.'}</Txt>
           <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
