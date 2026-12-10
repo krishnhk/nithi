@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
-import { RangeKey, rangeLabel, rangeOf } from '../../src/domain/ranges';
+import { RangeKey, rangeOf } from '../../src/domain/ranges';
 import { TODAY } from '../../src/domain/clock';
 import { dayLabel, MONTHS, monthBounds, monthOf, shiftMonth } from '../../src/domain/dates';
 import { catMatch, myShare } from '../../src/domain/calc';
@@ -61,7 +61,7 @@ export default function CategoryDetail() {
     <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }} numberOfLines={1}>{name}</Txt>}>
       <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} />
       <View style={{ paddingTop: 4 }}>
-        <Txt v="label" color="muted">{selName ? `${name} › ${selName}` : name} · {income ? 'received' : 'spent'} in {rangeLabel(range, anchor)}</Txt>
+        <Txt v="label" color="muted">{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
           <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
           {prevAnchor && prev > 0 && diff !== 0 && (
