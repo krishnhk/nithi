@@ -25,7 +25,7 @@ export default function Insights() {
   const [only, setOnly] = useState<'income' | 'expense'>('expense'), shown = only === 'expense' ? exp : inc, shownTotal = (only === 'expense' ? T.expense : T.income) || 1;
 
   return (
-    <Screen rule ruleGap={4} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Insights</Txt>}>
+    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Insights</Txt>}>
       <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} />
 
       {!list.length ? (
@@ -36,12 +36,10 @@ export default function Insights() {
         </View>
       ) : (
         <>
-          <View style={{ gap: 4, marginTop: 10, paddingBottom: 4 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <Txt v="label" color="muted">Net savings</Txt>
-              <Txt v="semi" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 12.5 }}>{T.income <= 0 ? 'No income recorded' : T.savings < 0 ? 'Spent more than you earned' : `${T.rate}% of income`}</Txt>
-            </View>
+          <View style={{ gap: 2, paddingTop: 10, paddingBottom: 6 }}>
+            <Txt v="label" color="muted">Net savings</Txt>
             <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 38, lineHeight: 44, letterSpacing: -1.5 }} />
+            <Txt v="caption" color={T.income > 0 ? (T.savings >= 0 ? 'income' : 'danger') : 'muted'}>{T.income <= 0 ? 'No income recorded' : T.savings < 0 ? 'Spent more than you earned' : `${T.rate}% of income saved`}</Txt>
           </View>
 
           <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 3, gap: 2, marginTop: 4 }}>
