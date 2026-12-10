@@ -33,29 +33,31 @@ function AccountRow({ a, last }: { a: Account; last: boolean }) {
 const mix = (hex: string, to: number, k: number) => `#${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, '0')).join('')}`;
 /** One colour for every account: the brand green in four steps, deepest at the top of the stack, so neighbouring cards still read as separate. */
 const GREENS = ['#0E5A4B', '#17705E', '#238571', '#329A85'];
+/** The light theme flips it: pale green tints with dark green text. */
+const GREENS_LIGHT = ['#9CCBBE', '#B3D8CD', '#C8E3DA', '#DCEEE8'];
 
 /** One account as a coloured card. Cards overlap in a stack, so each shows its top strip and the last one shows in full. */
 function AccountCard({ a, i }: { a: Account; i: number }) {
-  const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type), gid = `ac-${a.id}`, base = GREENS[i % GREENS.length];
+  const router = useRouter(); const { txns, ledger, settings } = useStore(); const t = useTheme(), st = accountStyle(a.type), gid = `ac-${a.id}`, light = !t.dark, base = (light ? GREENS_LIGHT : GREENS)[i % GREENS.length], ink = light ? '#0B2F27' : '#FFFFFF', inkSoft = light ? 'rgba(11,47,39,0.7)' : 'rgba(255,255,255,0.78)';
   return (
     <Pressable onPress={() => router.push({ pathname: '/account/[id]', params: { id: a.id } })} accessibilityRole="button" accessibilityLabel={a.name}
-      style={({ pressed }) => ({ height: 84, marginTop: i ? -24 : 0, zIndex: i, borderRadius: 22, backgroundColor: base, opacity: pressed ? 0.85 : 1, shadowColor: '#000', shadowOffset: { width: 0, height: -3 }, shadowOpacity: i ? 0.35 : 0, shadowRadius: 6, elevation: i ? 3 : 0 })}>
-      <View style={{ flex: 1, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderTopColor: 'rgba(255,255,255,0.5)' }}>
+      style={({ pressed }) => ({ height: 84, marginTop: i ? -24 : 0, zIndex: i, borderRadius: 22, backgroundColor: base, opacity: pressed ? 0.85 : 1, shadowColor: '#000', shadowOffset: { width: 0, height: -3 }, shadowOpacity: i ? (light ? 0.14 : 0.35) : 0, shadowRadius: 6, elevation: i ? 3 : 0 })}>
+      <View style={{ flex: 1, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: light ? 'rgba(14,90,75,0.12)' : 'rgba(255,255,255,0.14)', borderTopColor: light ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.5)' }}>
       <Svg style={{ position: 'absolute' }} width="100%" height="100%">
         <Defs>
           <LinearGradient id={gid} x1="0" y1="0" x2="0.6" y2="1"><Stop offset="0" stopColor={mix(base, 255, 0.1)} /><Stop offset="1" stopColor={base} /></LinearGradient>
-          <LinearGradient id={`${gid}-s`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.22} /><Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0} /></LinearGradient>
+          <LinearGradient id={`${gid}-s`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFFFFF" stopOpacity={light ? 0.35 : 0.22} /><Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0} /></LinearGradient>
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${gid})`} />
         <Rect width="100%" height="100%" fill={`url(#${gid}-s)`} />
       </Svg>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 12 }}>
-        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}><Icon name={st.icon as never} size={18} color="#FFFFFF" /></View>
+        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: light ? 'rgba(14,90,75,0.14)' : 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}><Icon name={st.icon as never} size={18} color={light ? '#0E5A4B' : '#FFFFFF'} /></View>
         <View style={{ flex: 1, gap: 1 }}>
-          <Txt v="h" numberOfLines={1} style={{ color: '#FFFFFF' }}>{a.name}</Txt>
-          <Txt v="caption" numberOfLines={1} style={{ color: 'rgba(255,255,255,0.78)' }}>{a.institution || a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
+          <Txt v="h" numberOfLines={1} style={{ color: ink }}>{a.name}</Txt>
+          <Txt v="caption" numberOfLines={1} style={{ color: inkSoft }}>{a.institution || a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
         </View>
-        <Amt value={balanceOf(a, txns, ledger)} v="h" style={{ color: '#FFFFFF' }} />
+        <Amt value={balanceOf(a, txns, ledger)} v="h" style={{ color: ink }} />
       </View>
       </View>
     </Pressable>
