@@ -205,7 +205,8 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         <Popup visible={sheet === 'date'} onClose={() => setSheet(null)} title="Choose date"><CalendarPanel value={v.date} onChange={d => { set('date', d); setSheet(null); }} /></Popup>
         <Popup visible={sheet === 'time'} onClose={() => setSheet(null)} title="Choose time"><TimePanel value={v.time} onChange={tm => set('time', tm)} /><View style={{ paddingBottom: 8 }}><Button label="Done" onPress={() => setSheet(null)} /></View></Popup>
       </>}
-      <Popup visible={sheet === 'person'} onClose={() => { setSheet(null); setAdding(false); }} title={loan === 'lent' ? 'Lent to' : 'Borrowed from'}>
+      <Popup visible={sheet === 'person'} onClose={() => { setSheet(null); setAdding(false); }} title={loan === 'lent' ? 'Lent to' : 'Borrowed from'}
+        action={adding ? undefined : <Pressable onPress={() => setAdding(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add person" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="plus" size={15} color={t.accent} /><Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add person</Txt></Pressable>}>
         {people.length ? people.map((p, i) => (
           <Pressable key={p.id} onPress={() => { set('person', p.id); setSheet(null); }} accessibilityRole="button" accessibilityLabel={p.name}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
@@ -220,11 +221,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
             <Pressable onPress={() => { if (newName.trim()) { set('person', addPerson(newName)); setNewName(''); setAdding(false); setSheet(null); } }} disabled={!newName.trim()} accessibilityRole="button" accessibilityLabel="Save person"
               style={{ width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: newName.trim() ? t.accent : t.surface2 }}><Icon name="check" size={20} color={newName.trim() ? t.onAccent : t.muted} /></Pressable>
           </View>
-        ) : (
-          <Pressable onPress={() => setAdding(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add person" style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: people.length ? 10 : 2, opacity: pressed ? 0.6 : 1 })}>
-            <Icon name="plus" size={15} color={t.accent} /><Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add person</Txt>
-          </Pressable>
-        )}
+        ) : null}
         <View style={{ height: 8 }} />
       </Popup>
       {!transfer && <CategorySheet visible={sheet === 'category'} onClose={() => setSheet(null)} kind={v.type === 'income' ? 'income' : 'expense'} selected={v.categoryId} onSelect={id => set('categoryId', id)}
