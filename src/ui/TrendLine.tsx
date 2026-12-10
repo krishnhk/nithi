@@ -8,7 +8,7 @@ import { Txt } from './Txt';
 export interface TrendPoint { key: string; label: string; full: string; value: number }
 
 /** A sharp-angled line with a dot per period. Tap a period to read it; nothing is selected until tapped; tap again to clear. */
-const GUT = 40, TW = 92, TH = 28;
+const GUT = 40, TW = 88, TH = 26;
 /** Round the top of the scale up to a tidy number (15,676 -> 20,000) so the axis reads cleanly. */
 const nice = (n: number) => { if (n <= 1) return 1; const e = 10 ** Math.floor(Math.log10(n)), f = n / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; };
 /** 1500 -> 1.5k, 150000 -> 1.5L. */
@@ -42,8 +42,9 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
           const cx = x(active), L = Math.min(Math.max(cx - TW / 2, 0), w - TW);
           return (
             <>
-              <View pointerEvents="none" style={{ position: 'absolute', left: GUT + L, top: flip ? y(data[active].value) + 12 : y(data[active].value) - TH - 6, width: TW, height: TH, justifyContent: 'center', alignItems: 'center', backgroundColor: t.surface2, borderColor: t.line, borderWidth: 1, borderRadius: 10, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
-                <Amt value={data[active].value} v="semi" />
+              <View pointerEvents="none" style={{ position: 'absolute', left: GUT + L, top: flip ? y(data[active].value) + 12 : y(data[active].value) - TH - 8, width: TW, height: TH, justifyContent: 'center', alignItems: 'center', backgroundColor: t.text, borderRadius: 8 }}>
+                <Amt value={data[active].value} v="semi" style={{ color: t.bg }} />
+                <View style={{ position: 'absolute', [flip ? 'top' : 'bottom']: -4, left: Math.min(Math.max(cx - L, 10), TW - 10) - 4, width: 8, height: 8, backgroundColor: t.text, transform: [{ rotate: '45deg' }] }} />
               </View>
             </>
           );
