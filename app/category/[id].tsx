@@ -64,7 +64,7 @@ export default function CategoryDetail() {
         <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}
           nextDisabled={range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) > TODAY.slice(0, 4) : shiftMonth(anchor, 1) > monthOf(TODAY)} />
       </View>
-      <View>
+      <View style={{ marginTop: -10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
           <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
           {prevAnchor && prev > 0 && diff !== 0 && (
