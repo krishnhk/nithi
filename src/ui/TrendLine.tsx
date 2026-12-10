@@ -42,9 +42,9 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
           const cx = x(active), L = Math.min(Math.max(cx - TW / 2, 0), w - TW);
           return (
             <>
-              <View pointerEvents="none" style={{ position: 'absolute', left: GUT + L, top: flip ? y(data[active].value) + 12 : y(data[active].value) - TH - 8, width: TW, height: TH, justifyContent: 'center', alignItems: 'center', backgroundColor: t.text, borderRadius: 8 }}>
-                <Amt value={data[active].value} v="semi" style={{ color: t.bg }} />
-                <View style={{ position: 'absolute', [flip ? 'top' : 'bottom']: -4, left: Math.min(Math.max(cx - L, 10), TW - 10) - 4, width: 8, height: 8, backgroundColor: t.text, transform: [{ rotate: '45deg' }] }} />
+              <View pointerEvents="none" style={{ position: 'absolute', left: GUT + L, top: flip ? y(data[active].value) + 12 : y(data[active].value) - TH - 8, width: TW, height: TH, justifyContent: 'center', alignItems: 'center', backgroundColor: color, borderRadius: 8 }}>
+                <Amt value={data[active].value} v="semi" style={{ color: '#141917' }} />
+                <View style={{ position: 'absolute', [flip ? 'top' : 'bottom']: -4, left: Math.min(Math.max(cx - L, 10), TW - 10) - 4, width: 8, height: 8, backgroundColor: color, transform: [{ rotate: '45deg' }] }} />
               </View>
             </>
           );
