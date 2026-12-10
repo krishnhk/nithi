@@ -5,7 +5,7 @@ import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { RangeKey, rangeLabel, rangeOf } from '../../src/domain/ranges';
 import { TODAY } from '../../src/domain/clock';
-import { dayLabel, diffDays, MONTHS, monthBounds, monthOf, shiftMonth } from '../../src/domain/dates';
+import { dayLabel, MONTHS, monthBounds, monthOf, shiftMonth } from '../../src/domain/dates';
 import { catMatch, myShare } from '../../src/domain/calc';
 import type { Txn } from '../../src/domain/types';
 import { PeriodBar } from '../../src/ui/PeriodBar';
@@ -44,7 +44,6 @@ export default function CategoryDetail() {
   const parts = [...kids.map(k => ({ key: k.id as Sel, name: k.name, color: k.color, value: sumOf(base.filter(x => x.categoryId === k.id)) })),
     { key: 'self' as Sel, name: `${name} (general)`, color: root?.color ?? color, value: sumOf(base.filter(x => x.categoryId === id)) }]
     .filter(x => x.value > 0 || x.key !== 'self').sort((a, b) => b.value - a.value);
-  const top = Math.max(1, ...parts.map(x => x.value));
 
   // Against the period before (last month, or last year); not for "all time".
   const prevAnchor = range === 'month' ? shiftMonth(anchor, -1) : range === 'year' ? `${+anchor.slice(0, 4) - 1}${anchor.slice(4)}` : null;
@@ -56,8 +55,6 @@ export default function CategoryDetail() {
     ? Array.from({ length: 8 }, (_, k) => { const mo = shiftMonth(anchor, k - 7), [y, m] = mo.split('-').map(Number), [a, b] = monthBounds(mo); return { key: mo, label: MONTHS[m - 1].slice(0, 3), full: `${MONTHS[m - 1]} ${y}`, value: sumOf(within(a, b, sel)) }; })
     : Array.from({ length: 6 }, (_, k) => { const y = (range === 'year' ? +anchor.slice(0, 4) : +TODAY.slice(0, 4)) + k - 5; return { key: String(y), label: String(y), full: String(y), value: sumOf(within(`${y}-01-01`, `${y}-12-31`, sel)) }; });
 
-  const start = range === 'all' ? (list.length ? list[list.length - 1].date : from) : from, end = to < TODAY ? to : TODAY, days = Math.max(1, diffDays(start, end) + 1);
-  const biggest = list.reduce((m, x) => Math.max(m, myShare(x)), 0);
   const groups = (() => { const m = new Map<string, Txn[]>(); list.forEach(x => m.set(x.date, [...(m.get(x.date) ?? []), x])); return [...m.entries()]; })();
 
   return (
@@ -78,21 +75,17 @@ export default function CategoryDetail() {
 
       {kids.length > 0 && baseTotal > 0 && (
         <View style={{ marginTop: 16, gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 3, height: 12, borderRadius: 6, overflow: 'hidden' }}>
-            {parts.map(x => <View key={String(x.key)} style={{ flex: x.value, backgroundColor: x.color, opacity: sel && sel !== x.key ? 0.25 : 1 }} />)}
-          </View>
           <View>
             {[{ key: null as Sel, name: 'All', color: root?.color ?? color, value: baseTotal }, ...parts].map(x => {
               const on = sel === x.key;
               return (
                 <Pressable key={String(x.key)} onPress={() => setSel(x.key)} accessibilityRole="button" accessibilityLabel={x.name} accessibilityState={{ selected: on }}
-                  style={({ pressed }) => ({ paddingVertical: 11, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 14, gap: 7, backgroundColor: on ? t.text + '1F' : 'transparent', opacity: pressed ? 0.7 : 1 })}>
+                  style={({ pressed }) => ({ paddingVertical: 12, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 14, backgroundColor: on ? t.text + '1F' : 'transparent', opacity: pressed ? 0.7 : 1 })}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: x.color }} />
                     <Txt v="semi" style={{ flex: 1 }} numberOfLines={1}>{x.name}</Txt>
                     <Amt value={x.value} v="semi" />
                   </View>
-                  {x.key !== null && <View style={{ height: 5, borderRadius: 3, backgroundColor: t.surface2, overflow: 'hidden' }}><View style={{ width: `${Math.max(2, (x.value / top) * 100)}%`, height: 5, borderRadius: 3, backgroundColor: x.color }} /></View>}
                 </Pressable>
               );
             })}
@@ -103,16 +96,6 @@ export default function CategoryDetail() {
       <View style={{ marginTop: 10 }}>
         <Txt v="h" style={{ marginBottom: 12 }}>{range === 'month' ? 'Last 8 months' : 'By year'}</Txt>
         <TrendLine data={trend} color={color} />
-      </View>
-
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-        {[{ k: range === 'year' ? 'Monthly average' : 'Daily average', v: <Amt value={Math.round(total / (range === 'year' ? Math.max(1, Math.min(12, +end.slice(5, 7))) : days))} v="h" /> },
-          { k: 'Largest', v: <Amt value={biggest} v="h" /> },
-          { k: 'Transactions', v: <Txt v="h">{list.length}</Txt> }].map(x => (
-          <View key={x.k} style={{ flex: 1, backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 12, gap: 2 }}>
-            <Txt v="caption" color="muted" style={{ fontSize: 11 }} numberOfLines={1}>{x.k}</Txt>{x.v}
-          </View>
-        ))}
       </View>
 
       <Txt v="h" style={{ marginTop: 14 }}>{selName ? `${selName} transactions` : 'Transactions'}</Txt>
