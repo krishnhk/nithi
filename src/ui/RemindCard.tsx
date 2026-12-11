@@ -12,13 +12,13 @@ export const REMIND_CARD_WIDTH = W;
 /** The reminder as a phone-screen sized picture to share: curved green hero, a small QR on the seam, then the items. Captured with captureRef. */
 export type CardRef = ComponentRef<typeof View>;
 export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Ref<CardRef>; name: string; balance: number; items: RemindItem[]; upi?: string }) {
-  const id = upi?.trim(), shown = items.slice(0, 5), more = items.length - shown.length, listed = items.reduce((s, i) => s + i.amount, 0), adj = listed - balance;
+  const id = upi?.trim(), hero = id ? 250 : 190, shown = items.slice(0, 5), more = items.length - shown.length, listed = items.reduce((s, i) => s + i.amount, 0), adj = listed - balance;
   const row = { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: LINE } as const;
   return (
-    <View ref={cardRef} collapsable={false} style={{ width: W, backgroundColor: '#FFFFFF', overflow: 'hidden', paddingHorizontal: 26, paddingTop: 30, paddingBottom: 84 }}>
-      <Svg width={W} height={330} style={{ position: 'absolute', left: 0, top: 0 }}>
+    <View ref={cardRef} collapsable={false} style={{ width: W, backgroundColor: '#FFFFFF', overflow: 'hidden', paddingHorizontal: 26, paddingTop: 30, paddingBottom: id ? 84 : 48 }}>
+      <Svg width={W} height={hero + 80} style={{ position: 'absolute', left: 0, top: 0 }}>
         <Defs><LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#0E5A4B" /><Stop offset="1" stopColor="#2F9C7F" /></LinearGradient></Defs>
-        <Path d="M0 0H360V250Q180 330 0 250Z" fill="url(#hero)" />
+        <Path d={`M0 0H360V${hero}Q180 ${hero + 80} 0 ${hero}Z`} fill="url(#hero)" />
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>nithi</Text>
@@ -36,7 +36,7 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
           <Text style={{ color: MUTED, fontSize: 12.5 }}>Scan to pay {inr(balance)}</Text>
         </View>
       ) : null}
-      <View style={{ marginTop: 26 }}>
+      <View style={{ marginTop: id ? 26 : 66 }}>
         {shown.map((i, k) => (
           <View key={k} style={{ ...row, borderTopWidth: 1 }}>
             <View style={{ flex: 1 }}><Text style={{ color: INK, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>{i.label}</Text><Text style={{ color: MUTED, fontSize: 12 }}>{fdate(i.date).slice(0, 6)}</Text></View>
