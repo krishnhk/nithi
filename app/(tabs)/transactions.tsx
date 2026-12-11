@@ -13,6 +13,7 @@ import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { PeriodStepper } from '../../src/ui/PeriodStepper';
 import { TxnRow } from '../../src/ui/TxnRow';
+import { Card } from '../../src/ui/Card';
 
 export default function Transactions() {
   const t = useTheme(); const { txns } = useStore();
@@ -55,12 +56,14 @@ export default function Transactions() {
       ) : (
         <View style={{ marginTop: 4, paddingBottom: 72 }}>
           {groups.map(([date, items]) => (
-            <View key={date} style={{ marginTop: 18 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 5, borderBottomWidth: 2, borderBottomColor: t.text }}>
-                <Txt v="label" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 1 }}>{dayLabel(date, TODAY).toUpperCase()}</Txt>
-                <Amt value={net(items)} sign v="label" style={{ fontSize: 12 }} />
+            <View key={date} style={{ marginTop: 16, gap: 7 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 2 }}>
+                <Txt v="label" color="muted" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 1 }}>{dayLabel(date, TODAY).toUpperCase()}</Txt>
+                <Amt value={net(items)} sign v="label" style={{ fontSize: 12.5 }} />
               </View>
-              {items.map(x => <TxnRow key={x.id} tx={x} meta="category-account" receipt />)}
+              <Card style={{ paddingVertical: 0, paddingHorizontal: 14 }}>
+                {items.map((x, i) => <TxnRow key={x.id} tx={x} meta="category-account" last={i === items.length - 1} />)}
+              </Card>
             </View>
           ))}
         </View>

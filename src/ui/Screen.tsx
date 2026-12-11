@@ -17,7 +17,8 @@ export function Screen({ header, children, lock, backdrop, onSwipePrev, onSwipeN
   });
   const [viewH, setViewH] = useState(0), [innerH, setInnerH] = useState(0);
   const overflows = innerH > viewH && viewH > 0, last = useRef(0), setHidden = useFab(s => s.setHidden);
-  const onScroll = (e: { nativeEvent: { contentOffset: { y: number } } }) => { const y = e.nativeEvent.contentOffset.y, dy = y - last.current; if (y < 24 || dy < -6) setHidden(false); else if (dy > 6) setHidden(true); last.current = y; };
+  // The add button slips away while scrolling down, but is back at the very end of the list.
+  const onScroll = (e: { nativeEvent: { contentOffset: { y: number }; contentSize: { height: number }; layoutMeasurement: { height: number } } }) => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent, y = contentOffset.y, dy = y - last.current, atEnd = y + layoutMeasurement.height >= contentSize.height - 24; if (y < 24 || dy < -6 || atEnd) setHidden(false); else if (dy > 6) setHidden(true); last.current = y; };
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }} {...pan.panHandlers}>
       {backdrop && <Backdrop />}
