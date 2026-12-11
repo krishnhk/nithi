@@ -1,7 +1,0 @@
-// Removed from src/data/seed.ts
-const mb = (id: string, name: string, categoryId: string, amount: number): Budget =>
-  ({ id, name, type: 'category', categoryId, amount, period: 'monthly', start: '2026-12-01', end: '2026-12-31' });
-export const SEED_BUDGETS: Budget[] = [
-  mb('b1', 'Food budget', 'c-food', 6000), mb('b2', 'Transportation budget', 'c-transport', 2800),
-  mb('b3', 'Shopping budget', 'c-shopping', 3500), mb('b4', 'Bills budget', 'c-bills', 3500), mb('b5', 'Entertainment budget', 'c-ent', 2000),
-];

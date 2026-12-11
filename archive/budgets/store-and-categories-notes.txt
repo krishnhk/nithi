@@ -1,5 +1,0 @@
-Store: useStore had  budgets: Budget[]  seeded from SEED_BUDGETS (no budget actions were built yet: add/update/delete budget).
-src/domain/categories.ts: categoryUsage(id, cats, txns, budgets) also counted budgets using the category (blocked removal) and blockedReason mentioned "N budget(s)".
-TransactionForm passed budgets to categoryUsage.
-Routes: tab "Budgets" (icon pie-chart) in app/(tabs)/_layout.tsx; "/budgets" in src/lib/usePeriod.ts TAB_PATHS.
-Home (app/(tabs)/index.tsx): a "Budget progress" section with <BudgetProgress month onCreate={() => router.navigate("/budgets")} /> and an "All budgets" link.
