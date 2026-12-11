@@ -12,8 +12,8 @@ const csvCell = (v: string | number) => { const s = String(v); return /[",\n\r]/
 export function toCsv({ txns, accounts, categories }: Pick<Snapshot, 'txns' | 'accounts' | 'categories'>) {
   const acc = (id: string | null) => accounts.find(a => a.id === id)?.name ?? '', cat = (id: string | null) => categories.find(c => c.id === id)?.name ?? '';
   const rows = [...txns].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map(t =>
-    [t.date, t.time, t.type, t.amount, t.title, cat(t.categoryId), acc(t.accountId), acc(t.toAccountId), t.note].map(csvCell).join(','));
-  return ['Date,Time,Type,Amount,Title,Category,Account,To account,Note', ...rows].join('\n');
+    [t.date, t.time, t.type, t.amount, t.title, cat(t.categoryId), acc(t.accountId), acc(t.toAccountId), t.note, (t.tags ?? []).join(' ')].map(csvCell).join(','));
+  return ['Date,Time,Type,Amount,Title,Category,Account,To account,Note,Tags', ...rows].join('\n');
 }
 
 export const toBackup = (s: Snapshot) => JSON.stringify({ app: 'nithi', version: 1, exportedAt: new Date().toISOString(), ...s }, null, 2);

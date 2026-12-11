@@ -47,6 +47,8 @@ interface State {
   addTxn: (t: Omit<Txn, "id">) => string;
   updateTxn: (id: string, t: Omit<Txn, "id">) => void;
   deleteTxn: (id: string) => void;
+  /** Rename a tag on every transaction; renaming to an existing tag merges them. Pass '' to remove it. */
+  renameTag: (from: string, to: string) => void;
   people: Person[]; ledger: LedgerEntry[];
   /** Adds a friend (or returns the existing one with the same name). */
   addPerson: (name: string) => string;
@@ -130,6 +132,7 @@ export const useStore = create<State>()(persist((set, get) => ({
       ledger: [...s.ledger, { id: 'l-' + rid, personId, amount: got ? -amount : amount, label: got ? 'Received' : 'Paid', date, kind: 'settle', meta: '', txId }],
     };
   }),
+  renameTag: (from, to) => set(s => ({ txns: s.txns.map(x => (x.tags?.includes(from) ? { ...x, tags: [...new Set(x.tags.map(g => (g === from ? to : g)).filter(Boolean))] } : x)).map(x => (x.tags && !x.tags.length ? (({ tags, ...r }) => r)(x) : x)) })),
   deleteTxn: id => set(s => ({ txns: s.txns.filter(x => x.id !== id), ledger: s.ledger.filter(e => e.txId !== id) })),
   updateAccount: (id, patch) => set(s => ({ accounts: s.accounts.map(a => (a.id === id ? { ...a, ...patch } : a)) })),
   setAccountArchived: (id, archived) => set(s => {

@@ -16,6 +16,7 @@ export default function More() {
       { icon: 'credit-card', label: 'Accounts', hint: 'Banks, cash and wallets', to: '/accounts' },
       { icon: 'users', label: 'Friends', hint: 'Who owes whom', to: '/people' },
       { icon: 'tag', label: 'Categories', to: '/category/manage' },
+      { icon: 'hash', label: 'Tags', hint: 'Rename, merge or remove', to: '/tags' },
     ] },
     { title: 'App', rows: [
       { icon: 'settings', label: 'Settings', to: '/settings' },

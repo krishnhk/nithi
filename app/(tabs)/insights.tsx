@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { byCategory, totals, txnsIn } from '../../src/domain/calc';
+import { byTag, tagColor } from '../../src/domain/tags';
 import { rangeOf } from '../../src/domain/ranges';
 import { usePeriod } from '../../src/lib/usePeriod';
 import { PeriodBar, periodSwipe } from '../../src/ui/PeriodBar';
@@ -23,7 +24,9 @@ export default function Insights() {
   const T = totals(list);
   const exp = byCategory(list, categories, 'expense'), inc = byCategory(list, categories, 'income');
   const open = (id: string) => router.push({ pathname: '/category/[id]', params: { id, range, anchor } });
-  const [only, setOnly] = useState<'income' | 'expense'>('expense'), shown = only === 'expense' ? exp : inc, shownTotal = (only === 'expense' ? T.expense : T.income) || 1;
+  const [only, setOnly] = useState<'income' | 'expense'>('expense'), [by, setBy] = useState<'category' | 'tag'>('category');
+  const tagParts = useMemo(() => byTag(list, only).map(g => ({ ...g, color: g.id ? tagColor(g.id) : '#8A8F8C' })), [list, only]);
+  const shown = by === 'tag' ? tagParts : only === 'expense' ? exp : inc, shownTotal = (only === 'expense' ? T.expense : T.income) || 1;
 
   return (
     <Screen {...periodSwipe(range, anchor, setAnchor)} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Insights</Txt>}>
@@ -46,12 +49,21 @@ export default function Insights() {
             ))}
           </View>
 
+          <View style={{ flexDirection: 'row', alignSelf: 'flex-end', backgroundColor: t.surface2, borderRadius: 999, padding: 2 }}>
+            {(['category', 'tag'] as const).map(k => (
+              <Pressable key={k} onPress={() => setBy(k)} accessibilityRole="button" accessibilityState={{ selected: by === k }} accessibilityLabel={`Group by ${k}`}
+                style={{ paddingHorizontal: 14, paddingVertical: 5, borderRadius: 999, backgroundColor: by === k ? t.surface : 'transparent' }}>
+                <Txt v="semi" color={by === k ? 'text' : 'muted'} style={{ fontSize: 12.5 }}>{k === 'category' ? 'Category' : 'Tag'}</Txt>
+              </Pressable>
+            ))}
+          </View>
+
           {shown.length ? (
             <>
               <Donut parts={shown.map((c, i) => ({ key: c.id, value: c.value, color: c.color }))} total={shownTotal} label={only === 'expense' ? 'Spent' : 'Earned'} replay={`${only}|${range}|${anchor}`} />
               <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
                 {shown.map((c, i) => (
-                  <Pressable key={c.id} onPress={() => open(c.id)} accessibilityRole="button" accessibilityLabel={`${c.name} transactions`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+                  <Pressable key={c.id} onPress={() => (by === 'tag' ? undefined : open(c.id))} accessibilityRole="button" accessibilityLabel={`${c.name} transactions`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
                     <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} />
                     <Txt v="body" style={{ flex: 1, fontSize: 15 }} numberOfLines={1}>{c.name}</Txt>
                     <Txt v="caption" color="muted" style={{ fontSize: 13, width: 40, textAlign: 'right' }}>{c.value / shownTotal < 0.005 ? '<1%' : `${Math.round((c.value / shownTotal) * 100)}%`}</Txt>

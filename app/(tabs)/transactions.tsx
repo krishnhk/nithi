@@ -29,7 +29,6 @@ export default function Transactions() {
   }, [list]);
   // Everything listed here counts, loans included, so the totals match the rows. Insights and Home still leave loans out.
   const sum = (items: Txn[], type: 'income' | 'expense') => items.filter(x => x.type === type).reduce((n, x) => n + myShare(x), 0);
-  const net = (items: Txn[]) => sum(items, 'income') - sum(items, 'expense');
 
   return (
     <Screen rule ruleGap={4} onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={shiftMonth(anchor, 1) > monthOf(TODAY) ? undefined : () => setAnchor(shiftMonth(anchor, 1))} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Transactions</Txt>}>
@@ -55,14 +54,17 @@ export default function Transactions() {
         </View>
       ) : (
         <View style={{ marginTop: 4, paddingBottom: 72 }}>
-          {groups.map(([date, items]) => (
-            <View key={date} style={{ marginTop: 16, gap: 7 }}>
+          {groups.map(([date, items], gi) => (
+            <View key={date} style={{ marginTop: gi === 0 ? 4 : 26, gap: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 2 }}>
                 <Txt v="label" color="muted" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 1 }}>{dayLabel(date, TODAY).toUpperCase()}</Txt>
-                <Amt value={net(items)} sign v="label" style={{ fontSize: 12.5 }} />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={{ width: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 }}><Icon name="arrow-down" size={12} color={t.income} /><Amt value={sum(items, 'income')} v="label" color="income" style={{ fontSize: 12.5 }} /></View>
+                  <View style={{ width: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 }}><Icon name="arrow-up" size={12} color={t.expense} /><Amt value={sum(items, 'expense')} v="label" color="expense" style={{ fontSize: 12.5 }} /></View>
+                </View>
               </View>
               <Card style={{ paddingVertical: 0, paddingHorizontal: 14 }}>
-                {items.map((x, i) => <TxnRow key={x.id} tx={x} meta="category-account" last={i === items.length - 1} />)}
+                {items.map((x, i) => <TxnRow key={x.id} tx={x} meta="category" last={i === items.length - 1} />)}
               </Card>
             </View>
           ))}

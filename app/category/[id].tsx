@@ -14,7 +14,6 @@ import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
-import { Icon } from '../../src/ui/Icon';
 import { TrendLine, type TrendPoint } from '../../src/ui/TrendLine';
 import { TxnRow } from '../../src/ui/TxnRow';
 
@@ -47,9 +46,6 @@ export default function CategoryDetail() {
   const parts = general > 0 ? [...subs, { key: 'self' as Sel, name: 'Other', color: t.muted, value: general }] : subs;
 
   // Against the period before (last month, or last year); not for "all time".
-  const prevAnchor = range === 'month' ? shiftMonth(anchor, -1) : range === 'year' ? `${+anchor.slice(0, 4) - 1}${anchor.slice(4)}` : null;
-  const prev = prevAnchor ? sumOf(within(...rangeOf(range, prevAnchor), sel)) : 0;
-  const diff = total - prev, worse = income ? diff < 0 : diff > 0, unit = range === 'year' ? 'year' : 'month';
 
   // The trend: the last eight months, or the last six years.
   const trend: TrendPoint[] = range === 'month'
@@ -68,12 +64,6 @@ export default function CategoryDetail() {
       <View style={{ marginTop: -10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
           <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
-          {prevAnchor && prev > 0 && diff !== 0 && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: (worse ? t.warn : t.accent) + '22' }}>
-              <Icon name={diff > 0 ? 'arrow-up-right' : 'arrow-down-left'} size={13} color={worse ? t.warn : t.accent} />
-              <Amt value={Math.abs(diff)} v="label" color={worse ? 'warn' : 'accent'} /><Txt v="label" color={worse ? 'warn' : 'accent'}> vs last {unit}</Txt>
-            </View>
-          )}
         </View>
       </View>
 
