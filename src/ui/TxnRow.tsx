@@ -11,7 +11,7 @@ import { Icon } from './Icon';
 import { Txt } from './Txt';
 
 /** One transaction line: category icon, title, meta, signed amount. */
-export function TxnRow({ tx, last, from, meta: mode = 'category-date', receipt }: { tx: Txn; last?: boolean; from?: string; receipt?: boolean; meta?: 'category-date' | 'account-date' | 'category-account' | 'category' }) {
+export function TxnRow({ tx, last, from, meta: mode = 'category-date', receipt, hideTag }: { tx: Txn; last?: boolean; from?: string; receipt?: boolean; /** A tag not worth repeating, because the list is already about it. */ hideTag?: string; meta?: 'category-date' | 'account-date' | 'category-account' | 'category' }) {
   const t = useTheme(); const router = useRouter(); const { categories, accounts, people } = useStore();
   const transfer = tx.type === 'transfer', own = categories.find(x => x.id === tx.categoryId), c = own ? rootOf(categories, own) : undefined, label = tx.loanWith ? (people.find(x => x.id === tx.loanWith)?.name ?? 'Friend') : own?.name;
   const neutral = !!tx.loanWith, color = neutral ? t.muted : transfer ? t.accent : (c?.color ?? t.muted);
@@ -26,7 +26,7 @@ export function TxnRow({ tx, last, from, meta: mode = 'category-date', receipt }
   const status = tx.loanWith ? (tx.settled ? 'Settled' : tx.type === 'expense' ? 'Lent' : 'Borrowed') : null;
   const statusIcon = status === 'Lent' ? 'arrow-up-right' : status === 'Borrowed' ? 'arrow-down-left' : 'check';
   const corner = status ? <View accessibilityLabel={status} style={{ position: 'absolute', right: -4, bottom: -4, width: 18, height: 18, borderRadius: 9, backgroundColor: t.surface2, borderWidth: 2, borderColor: t.surface, alignItems: 'center', justifyContent: 'center' }}><Icon name={statusIcon as never} size={10} color={t.text} /></View> : null;
-  const shown = (tx.tags ?? []).slice(0, 2), more = (tx.tags?.length ?? 0) - shown.length;
+  const others = (tx.tags ?? []).filter(g => g !== hideTag), shown = others.slice(0, 2), more = others.length - shown.length;
   const metaText = meta1 ? <Txt v="caption" color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{meta1}</Txt> : null;
   const metaLine = shown.length ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel={`${meta1}. Tags: ${tx.tags?.join(', ')}`}>{metaText}{shown.map(g => <View key={g} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 8, borderWidth: 1, borderColor: t.accent, paddingHorizontal: 6, height: 20, backgroundColor: t.accent + '14', flexShrink: 0 }}><Txt numberOfLines={1} style={{ fontSize: 11, fontFamily: t.font.bold, color: t.accent }}>{g}</Txt></View>)}{more > 0 ? <Txt v="caption" color="muted" style={{ fontSize: 11 }}>+{more}</Txt> : null}</View> : metaText;
   const incoming = transfer && from ? tx.toAccountId === from : tx.type === 'income';

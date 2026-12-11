@@ -11,6 +11,7 @@ import type { Txn } from '../../src/domain/types';
 import { PeriodStepper } from '../../src/ui/PeriodStepper';
 import { periodSwipe } from '../../src/ui/PeriodBar';
 import { Screen } from '../../src/ui/Screen';
+import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
@@ -55,7 +56,7 @@ export default function CategoryDetail() {
   const groups = (() => { const m = new Map<string, Txn[]>(); list.forEach(x => m.set(x.date, [...(m.get(x.date) ?? []), x])); return [...m.entries()]; })();
 
   return (
-    <Screen {...periodSwipe(range, anchor, setAnchor)} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }} numberOfLines={1}>{name}</Txt>}>
+    <Screen {...periodSwipe(range, anchor, setAnchor)} header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: (root?.color ?? t.accent) + '22', alignItems: 'center', justifyContent: 'center' }}><Icon name={(root?.icon ?? 'tag') as never} size={20} color={root?.color ?? t.accent} /></View><View style={{ flexShrink: 1 }}><Txt v="title" style={{ fontSize: 24, lineHeight: 28, letterSpacing: -0.7 }} numberOfLines={1}>{name}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>Category</Txt></View></View>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
         <Txt v="label" color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
         <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}

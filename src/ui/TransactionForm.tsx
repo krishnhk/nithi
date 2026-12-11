@@ -191,7 +191,6 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
           </Pressable>
         </View>
       )}
-      {v.type === 'expense' && !loan && !edit && <SplitSection value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} />}
       {loan && errors.person?.message ? err(errors.person.message) : null}
       {err(errors.title?.message ?? errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
@@ -226,6 +225,8 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
           <TextInput value={field.value} onChangeText={field.onChange} placeholder="Notes" placeholderTextColor={t.muted} accessibilityLabel="Notes" multiline style={[input, { minHeight: 56, textAlignVertical: 'top', paddingTop: 12 }]} />
         )} /></>}
       </View>
+
+      {v.type === 'expense' && !loan && !edit && <View style={{ paddingHorizontal: 4 }}><SplitSection embedded value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} /></View>}
 
       {edit && onDelete && (
         <Popup visible={sheet === 'delete'} onClose={() => setSheet(null)} title="Delete this transaction?">

@@ -23,11 +23,3 @@ export function byTag(l: Txn[], type: 'income' | 'expense') {
   });
   return Object.entries(m).map(([id, value]) => ({ id, value, name: id || 'No tag' })).sort((a, b) => b.value - a.value);
 }
-
-const PALETTE = ['#0E5A4B', '#B9513B', '#2F6FA8', '#9A6312', '#7A4FA0', '#218372', '#C0577A', '#5B6770'];
-/** A stable colour per tag, so the same tag looks the same in rows and in Insights. */
-export function tagColor(name: string) {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  return PALETTE[h % PALETTE.length];
-}
