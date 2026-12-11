@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { useStore } from '../src/store/useStore';
+import { useTheme } from '../src/theme/tokens';
+import { CURRENCIES, currencyOf } from '../src/domain/currency';
+import { Screen } from '../src/ui/Screen';
+import { Txt } from '../src/ui/Txt';
+import { Icon } from '../src/ui/Icon';
+import { AccountSheet } from '../src/ui/Pickers';
+import { Popup } from '../src/ui/Popup';
+import { Button } from '../src/ui/Button';
+import { TextField } from '../src/ui/TextField';
+import { Label, Row } from '../src/ui/SettingsRow';
+
+/** How the app handles money: the account new entries use, the currency symbol and the UPI ID on reminders. */
+export default function Configuration() {
+  const t = useTheme();
+  const { accounts, settings, setUpiId, setCurrency, setDefaultAccount } = useStore();
+  const [pick, setPick] = useState(false);
+  const [dlg, setDlg] = useState<null | 'upi' | 'currency'>(null);
+  const [upi, setUpi] = useState('');
+  const def = accounts.find(a => a.id === settings.defaultAccountId);
+  return (
+    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Configuration</Txt>}>
+      <Label first>Money</Label>
+      <View>
+        <Row icon="credit-card" title="Default account" value={def?.name ?? (accounts.some(a => !a.archived) ? undefined : 'No accounts yet')} disabled={!accounts.some(a => !a.archived)} onPress={() => setPick(true)} />
+        <Row icon="dollar-sign" title="Currency" value={`${currencyOf(settings.currency).name} (${currencyOf(settings.currency).symbol.trim()})`} onPress={() => setDlg('currency')} />
+        <Row icon="at-sign" title="UPI ID" value={settings.upiId || 'Not set'} onPress={() => { setUpi(settings.upiId ?? ''); setDlg('upi'); }} last />
+      </View>
+
+      <Popup visible={dlg === 'currency'} onClose={() => setDlg(null)} title="Currency">
+        <Txt v="caption" color="muted" style={{ fontSize: 13, marginTop: -4, marginBottom: 8 }}>Only the symbol changes. Amounts are not converted.</Txt>
+        <ScrollView style={{ maxHeight: 360 }} showsVerticalScrollIndicator={false}>
+          {CURRENCIES.map((c, i) => {
+            const on = c.code === currencyOf(settings.currency).code;
+            return (
+              <Pressable key={c.code} onPress={() => { setCurrency(c.code); setDlg(null); }} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${c.name}, ${c.code}`}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" color="accent" style={{ fontSize: c.symbol.trim().length > 2 ? 11 : 17 }}>{c.symbol.trim()}</Txt></View>
+                <View style={{ flex: 1 }}><Txt v="semi">{c.name}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{c.code}</Txt></View>
+                {on && <Icon name="check" size={18} color={t.text} />}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        <View style={{ height: 12 }} />
+      </Popup>
+      <Popup visible={dlg === 'upi'} onClose={() => setDlg(null)} title="UPI ID">
+        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 12 }}>Added to payment reminders you send to friends, so they can pay you back in one tap.</Txt>
+        <TextField label="UPI ID" value={upi} onChangeText={setUpi} placeholder="name@bank" autoCapitalize="none" autoCorrect={false} />
+        <View style={{ paddingTop: 14, paddingBottom: 8 }}><Button label="Save" onPress={() => { setUpiId(upi.trim()); setDlg(null); }} /></View>
+      </Popup>
+      <AccountSheet visible={pick} onClose={() => setPick(false)} title="Default account" selected={settings.defaultAccountId} onSelect={id => { setDefaultAccount(id); setPick(false); }} />
+    </Screen>
+  );
+}

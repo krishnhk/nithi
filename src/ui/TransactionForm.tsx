@@ -76,17 +76,17 @@ function PickCell({ label, value, icon, active, onPress }: { label: string; valu
 }
 
 /** A row of the details card: icon badge, small label above the value, chevron. */
-function DetailRow({ label, value, placeholder, icon, color, onPress, last }: { label: string; value?: string; placeholder?: string; icon?: string; color?: string; onPress: () => void; last?: boolean }) {
+function DetailRow({ label, value, placeholder, icon, color, onPress, last }: { label: string; value?: string; placeholder?: string; icon?: string; color?: string; /** Leave out for a row that only shows a value. */ onPress?: () => void; last?: boolean }) {
   const t = useTheme(), c = color ?? t.muted;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={label}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
       <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={(icon ?? 'tag') as never} size={18} color={c} /></View>
       <View style={{ flex: 1, gap: 1 }}>
         <Txt v="caption" color="muted" style={{ fontSize: 12 }}>{label}</Txt>
         <Txt v="semi" color={value ? 'text' : 'muted'} numberOfLines={1}>{value || placeholder}</Txt>
       </View>
-      <Icon name="chevron-right" size={16} color={t.muted} />
+      {onPress ? <Icon name="chevron-right" size={16} color={t.muted} /> : null}
     </Pressable>
   );
 }
@@ -114,7 +114,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   const verb = loan ? (loan === 'lent' ? 'Save lent' : 'Save borrowed') : { income: 'Add income', expense: 'Add expense', transfer: 'Add transfer' }[v.type];
   const err = (m?: string) => (m ? <Txt v="caption" color="danger" style={{ paddingHorizontal: 4 }}>{m}</Txt> : null);
 
-  const total = sp.on ? Math.round(Number(v.amount) || 0) : Number(v.amount) || 0;
+  const total = sp.on ? Math.round((Number(v.amount) || 0) * 100) / 100 : Number(v.amount) || 0;
   const friendPaid = (sp.on && !!sp.payer) || !!shared?.paidBy;
   const submit = handleSubmit(f => {
     if (!f.accountId && f.type !== 'transfer' && !friendPaid) { setError('accountId', { message: 'Choose an account.' }); return; }
@@ -153,8 +153,8 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   const isOpen = (k: Exclude<Open, null>) => (DATE_TIME_AS_POPUP ? sheet === k : open === k);
 
   return (
-    <FormScreen title={edit ? 'Edit transaction' : 'New transaction'} footer={edit && onDelete ? <View style={{ flexDirection: 'row', gap: 10 }}><Pressable onPress={() => setSheet('delete')} accessibilityRole="button" accessibilityLabel="Delete transaction" style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: t.danger + '66', backgroundColor: t.danger + '14', opacity: pressed ? 0.7 : 1 })}><Icon name="trash-2" size={20} color={t.danger} /></Pressable><View style={{ flex: 1 }}><Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} /></View></View> : <Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
-      {!shared?.loanWith && <Controller control={control} name="type" render={({ field }) => (
+    <FormScreen title={edit ? `Edit ${shared?.loanWith ? (shared.settled ? 'repayment' : v.type === 'expense' ? 'loan (lent)' : 'loan (borrowed)') : loan ? 'loan' : v.type}` : 'New transaction'} footer={edit && onDelete ? <View style={{ flexDirection: 'row', gap: 10 }}><Pressable onPress={() => setSheet('delete')} accessibilityRole="button" accessibilityLabel="Delete transaction" style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: t.danger + '66', backgroundColor: t.danger + '14', opacity: pressed ? 0.7 : 1 })}><Icon name="trash-2" size={20} color={t.danger} /></Pressable><View style={{ flex: 1 }}><Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} /></View></View> : <Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
+      {!edit && !shared?.loanWith && <Controller control={control} name="type" render={({ field }) => (
         <Segmented options={TABS} value={(loan ?? field.value) as Kind} onChange={k => {
           const quiet = (n: keyof Values, val: string) => setValue(n, val as never, { shouldValidate: false, shouldDirty: true });
           setOpen(null); quiet('categoryId', '');
@@ -166,6 +166,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
       <Controller control={control} name="amount" render={({ field }) => <AmountInput hero label="Amount" value={field.value} onChange={field.onChange} error={errors.amount?.message} />} />
 
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+        {edit && shared?.loanWith && <DetailRow label={v.type === 'income' ? 'Received from' : shared.settled ? 'Paid to' : 'Lent to'} value={people.find(p => p.id === shared.loanWith)?.name} icon="users" />}
         {loan && <DetailRow label={loan === 'lent' ? 'Lent to' : 'Borrowed from'} value={who} placeholder="Choose" icon="users" onPress={() => { setOpen(null); setSheet('person'); }} />}
         {!transfer && !loan && !shared?.loanWith && <DetailRow label="Category" value={cat?.name} placeholder="Choose" icon={catRoot?.icon} color={catRoot?.color} onPress={() => { setOpen(null); setSheet('category'); }} last={friendPaid && v.type === 'expense'} />}
         {!(friendPaid && v.type === 'expense') && <DetailRow label={transfer ? 'From' : v.type === 'income' ? 'Received in' : 'Paid from'} value={from?.name} placeholder="Choose" icon={fromStyle?.icon ?? 'credit-card'} color={fromStyle?.color} onPress={() => { setOpen(null); setSheet('account'); }} last={!transfer} />}
@@ -194,25 +195,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
       {loan && errors.person?.message ? err(errors.person.message) : null}
       {err(errors.title?.message ?? errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
-      {edit && shared?.loanWith && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{shared.settled ? (v.type === 'expense' ? 'Paid to' : 'Received from') : v.type === 'expense' ? 'Lent to' : 'Borrowed from'} {people.find(p => p.id === shared.loanWith)?.name ?? 'a friend'}. Not counted in your reports. Their balance updates when you change the amount or date.</Txt>}
-      {edit && shared?.myShare !== undefined && (() => {
-        const nameOf = (id?: string) => people.find(p => p.id === id)?.name ?? 'Friend', mine = shared.myShare ?? 0, payer = shared.paidBy;
-        const rows = payer ? [{ k: 'You', v: mine, note: `you owe ${nameOf(payer)}` }] : ledger.filter(e => e.txId === shared.id).map(e => ({ k: nameOf(e.personId), v: e.amount, note: 'owes you' }));
-        return (
-          <Card style={{ paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
-            <Txt v="semi">Split details</Txt>
-            <View style={{ gap: 2 }}>
-              {[{ k: 'Total', v: Number(v.amount) || 0, note: payer ? `paid by ${nameOf(payer)}` : 'paid by you' }, ...(payer ? [] : [{ k: 'You', v: mine, note: 'your share' }]), ...rows].map((r, i) => (
-                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-                  <View><Txt v="semi" style={{ fontSize: 14 }}>{r.k}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>{r.note}</Txt></View>
-                  <Txt v="semi">{inr(r.v)}</Txt>
-                </View>
-              ))}
-            </View>
-            <Txt v="caption" color="muted">Counts {inr(mine)} in your reports. To change the split, delete this and add it again.</Txt>
-          </Card>
-        );
-      })()}
+      {edit && shared?.loanWith && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{shared.settled ? 'Repayments' : 'Loans'} don&apos;t count as income or expenses. Changing the amount or date also updates {people.find(p => p.id === shared.loanWith)?.name ?? 'your friend'}&apos;s balance.</Txt>}
 
       <View style={{ paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -226,7 +209,30 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         )} /></>}
       </View>
 
-      {v.type === 'expense' && !loan && !edit && <View style={{ paddingHorizontal: 4 }}><SplitSection embedded value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} /></View>}
+      {v.type === 'expense' && !loan && !edit && <View style={{ paddingHorizontal: 4, marginTop: 14 }}><SplitSection embedded value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} /></View>}
+
+      {edit && shared?.myShare !== undefined && (() => {
+        const nameOf = (id?: string) => people.find(p => p.id === id)?.name ?? 'Friend', mine = shared.myShare ?? 0, payer = shared.paidBy;
+        const rows = [{ k: 'You', v: mine, note: payer ? `you owe ${nameOf(payer)}` : 'your share' }, ...(payer ? [] : ledger.filter(e => e.txId === shared.id).map(e => ({ k: nameOf(e.personId), v: e.amount, note: 'owes you' })))];
+        return (
+          <View style={{ paddingHorizontal: 4, marginTop: 14, gap: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Txt v="h">Split with friends</Txt>
+              <Txt v="caption" color="muted">Paid by {payer ? nameOf(payer) : 'you'}</Txt>
+            </View>
+            {rows.map((r, i) => (
+              <View key={i} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 50 }}>
+                <View><Txt v="semi">{r.k}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>{r.note}</Txt></View>
+                <Txt v="semi">{inr(r.v)}</Txt>
+              </View>
+            ))}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 40, borderTopWidth: 1, borderTopColor: t.line }}>
+              <Txt v="caption" color="muted">Total</Txt><Txt v="caption" color="muted">{inr(Number(v.amount) || 0)}</Txt>
+            </View>
+            <Txt v="caption" color="muted">Counts {inr(mine)} in your reports. To change the split, delete this and add it again.</Txt>
+          </View>
+        );
+      })()}
 
       {edit && onDelete && (
         <Popup visible={sheet === 'delete'} onClose={() => setSheet(null)} title="Delete this transaction?">

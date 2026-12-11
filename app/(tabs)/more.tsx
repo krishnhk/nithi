@@ -14,19 +14,20 @@ export default function More() {
   const groups: { title: string; rows: { icon: IconName; label: string; hint?: string; to: string }[] }[] = [
     { title: 'Money', rows: [
       { icon: 'credit-card', label: 'Accounts', hint: 'Banks, cash and wallets', to: '/accounts' },
-      { icon: 'users', label: 'Friends', hint: 'Who owes whom', to: '/people' },
-      { icon: 'tag', label: 'Categories', to: '/category/manage' },
-      { icon: 'hash', label: 'Tags', hint: 'Rename, merge or remove', to: '/tags' },
+      { icon: 'users', label: 'Friends', hint: 'Loans and shared expenses', to: '/people' },
+      { icon: 'tag', label: 'Categories', hint: 'Group your spending', to: '/category/manage' },
+      { icon: 'hash', label: 'Tags', hint: 'Label your transactions', to: '/tags' },
     ] },
     { title: 'App', rows: [
-      { icon: 'settings', label: 'Settings', to: '/settings' },
+      { icon: 'sliders', label: 'Configuration', hint: 'Currency, UPI ID, default account', to: '/configuration' },
+      { icon: 'settings', label: 'Settings', hint: 'Theme, reminders, backup', to: '/settings' },
     ] },
   ];
   return (
     <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>More</Txt>}>
       <View style={{ backgroundColor: pc.bg, borderRadius: 20, padding: 16, justifyContent: 'center' }}>
         <Txt style={{ fontFamily: t.font.brand, fontSize: 32, lineHeight: 38, color: pc.ink }}>nithi</Txt>
-        <Txt v="caption" style={{ fontSize: 13, color: pc.soft }}>Your money, on this phone only</Txt>
+        <Txt v="caption" style={{ fontSize: 13, color: pc.soft }}>Your money, your control</Txt>
         <View style={{ position: 'absolute', top: 14, right: 14, backgroundColor: pc.chip, borderRadius: 9, paddingHorizontal: 8, paddingVertical: 2 }}><Txt v="semi" style={{ fontSize: 11, color: pc.ink }}>v{Constants.expoConfig?.version ?? '1.0.0'}</Txt></View>
       </View>
       {groups.map(g => (

@@ -21,19 +21,20 @@ export function TxnRow({ tx, last, from, meta: mode = 'category-date', receipt, 
   // 'category' mode (day lists): icon tile, the note, then category · subcategory (and split / who paid, tags), amount on the right.
   const byCat = mode === 'category', heading = tx.title;
   const split = tx.myShare !== undefined && tx.myShare < tx.amount;
-  const meta1 = byCat ? [transfer ? meta : tx.loanWith ? `${label} · ${tx.settled ? 'Settled' : tx.type === 'expense' ? 'Lent' : 'Borrowed'}` : own && c && own.id !== c.id ? `${c.name} · ${own.name}` : own?.name ?? '', payer ? `Paid by ${payer}` : split ? 'Split' : ''].filter(Boolean).join(' · ') : payer ? `${label} · Paid by ${payer}` : split ? `${meta} · Split` : meta;
+  const meta1 = byCat ? [transfer ? meta : tx.loanWith ? `${label} · ${tx.settled ? 'Settled' : tx.type === 'expense' ? 'Lent' : 'Borrowed'}` : own && c && own.id !== c.id ? `${c.name} · ${own.name}` : own?.name ?? '', payer ? `Paid by ${payer}` : ''].filter(Boolean).join(' · ') : payer ? `${label} · Paid by ${payer}` : split ? `${meta} · Split` : meta;
   // Loans: a small badge on the corner of the icon. Tags: small chips at the end of the meta line.
   const status = tx.loanWith ? (tx.settled ? 'Settled' : tx.type === 'expense' ? 'Lent' : 'Borrowed') : null;
   const statusIcon = status === 'Lent' ? 'arrow-up-right' : status === 'Borrowed' ? 'arrow-down-left' : 'check';
   const corner = status ? <View accessibilityLabel={status} style={{ position: 'absolute', right: -4, bottom: -4, width: 18, height: 18, borderRadius: 9, backgroundColor: t.surface2, borderWidth: 2, borderColor: t.surface, alignItems: 'center', justifyContent: 'center' }}><Icon name={statusIcon as never} size={10} color={t.text} /></View> : null;
   const others = (tx.tags ?? []).filter(g => g !== hideTag), shown = others.slice(0, 2), more = others.length - shown.length;
   const metaText = meta1 ? <Txt v="caption" color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{meta1}</Txt> : null;
-  const metaLine = shown.length ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel={`${meta1}. Tags: ${tx.tags?.join(', ')}`}>{metaText}{shown.map(g => <View key={g} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 8, borderWidth: 1, borderColor: t.accent, paddingHorizontal: 6, height: 20, backgroundColor: t.accent + '14', flexShrink: 0 }}><Txt numberOfLines={1} style={{ fontSize: 11, fontFamily: t.font.bold, color: t.accent }}>{g}</Txt></View>)}{more > 0 ? <Txt v="caption" color="muted" style={{ fontSize: 11 }}>+{more}</Txt> : null}</View> : metaText;
+  const splitChip = byCat && split ? <View key="split" accessibilityLabel="Split" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 20, flexShrink: 0 }}><Icon name="mc:account-multiple" size={16} color={t.muted} /></View> : null;
+  const metaLine = shown.length || splitChip ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel={`${meta1}${splitChip ? '. Split' : ''}${tx.tags?.length ? `. Tags: ${tx.tags.join(', ')}` : ''}`}>{metaText}{splitChip}{shown.map(g => <View key={g} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 8, paddingHorizontal: 6, height: 20, backgroundColor: t.accent + '1F', flexShrink: 0 }}><Txt numberOfLines={1} style={{ fontSize: 11, fontFamily: t.font.bold, color: t.accent }}>{g}</Txt></View>)}{more > 0 ? <Txt v="caption" color="muted" style={{ fontSize: 11 }}>+{more}</Txt> : null}</View> : metaText;
   const incoming = transfer && from ? tx.toAccountId === from : tx.type === 'income';
   const outgoing = tx.type === 'expense' || (transfer && from === tx.accountId);
   const amount = <Amt value={outgoing ? -tx.amount : tx.amount} sign={outgoing || incoming || tx.type === 'income'} v="h" color={neutral ? 'text' : outgoing ? 'expense' : incoming ? 'income' : 'text'} />;
   // Day lists: a calm amount, semi-bold, so it reads clearly.
-  const amountCalm = <Amt value={tx.amount} v="h" color={neutral ? 'text' : outgoing ? 'expense' : incoming ? 'income' : 'text'} style={{ fontFamily: t.font.semi }} />;
+  const amountCalm = <Amt value={split && mode !== 'account-date' ? (tx.myShare ?? tx.amount) : tx.amount} v="h" color={neutral ? 'text' : outgoing ? 'expense' : incoming ? 'income' : 'text'} style={{ fontFamily: t.font.semi }} />;
   const badge = status ? <Txt v="caption" color="muted" style={{ fontSize: 11, fontFamily: t.font.semi }}>{status}</Txt> : null;
   if (receipt) {
     return (
