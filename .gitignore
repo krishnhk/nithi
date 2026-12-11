@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Generated screen-flow assets (regenerate with docs/screen-flow/tools)
+docs/screen-flow/screens/
+docs/screen-flow/sections/
+docs/screen-flow/*.pdf
