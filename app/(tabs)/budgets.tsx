@@ -55,7 +55,7 @@ export default function Budgets() {
             ...(hasPrev ? [{ icon: 'copy', label: isNow ? 'Copy last month' : `Copy ${MONTHS[+prev.slice(5) - 1]}`, hint: `${MONTHS[+prev.slice(5) - 1]} · ${prevBudgets.length} budget${prevBudgets.length === 1 ? '' : 's'} · ${inr(prevTotal)}`, onPress: () => copy(prev) }] : []),
             ...(earlier.length > 0 ? [{ icon: 'calendar', label: 'Earlier months', hint: 'Pick any month to reuse', onPress: () => setPick(true) }] : []),
           ] as { icon: IconName; label: string; hint: string; onPress: () => void }[]).map(r => (
-            <Pressable key={r.label} onPress={r.onPress} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 20, opacity: pressed ? 0.6 : 1 })}>
+            <Pressable key={r.label} onPress={r.onPress} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, opacity: pressed ? 0.6 : 1 })}>
               <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={r.icon} size={19} color={t.accent} /></View>
               <View style={{ flex: 1, minWidth: 0 }}><Txt v="semi">{r.label}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{r.hint}</Txt></View>
               <Icon name="chevron-right" size={18} color={t.muted} />
@@ -79,7 +79,7 @@ export default function Budgets() {
               return n > 0 ? <View key={k} style={{ backgroundColor: bg, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 }}><Txt v="semi" style={{ fontSize: 12, color: c }}>{n} {label}</Txt></View> : null;
             })}
           </View>
-          <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 20, paddingHorizontal: 16 }}>
+          <View style={{ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingHorizontal: 16 }}>
             {rows.map((r, i) => (
               <Pressable key={r.id} onPress={() => router.push({ pathname: '/budget/[id]', params: { id: r.id } })} accessibilityRole="button" accessibilityLabel={`${r.name} budget`}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>

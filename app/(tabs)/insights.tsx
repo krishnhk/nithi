@@ -37,17 +37,7 @@ export default function Insights() {
         </View>
       ) : (
         <>
-          <View style={{ marginTop: -4, paddingBottom: 6 }}>
-            <Txt v="label" color="muted">Net savings</Txt>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-              <Amt value={T.savings} sign v="display" color={T.savings >= 0 ? 'income' : 'danger'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
-              <View style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: (T.income > 0 && T.savings >= 0 ? t.accent : T.income > 0 ? t.danger : t.muted) + '22' }}>
-                <Txt v="label" color={T.income > 0 ? (T.savings >= 0 ? 'accent' : 'danger') : 'muted'}>{T.income <= 0 ? 'No income' : T.savings < 0 ? 'Overspent' : `${T.rate}% saved`}</Txt>
-              </View>
-            </View>
-          </View>
-
-          <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 3, gap: 2, marginTop: 4 }}>
+          <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 3, gap: 2 }}>
             {([['expense', 'Expenses', T.expense], ['income', 'Income', T.income]] as const).map(([k, label, val]) => (
               <Pressable key={k} onPress={() => setOnly(k)} accessibilityRole="button" accessibilityState={{ selected: only === k }} accessibilityLabel={`Show ${label.toLowerCase()}`}
                 style={{ flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 11, backgroundColor: only === k ? t.surface : 'transparent', borderWidth: 1, borderColor: only === k ? t.line : 'transparent' }}>
@@ -57,18 +47,19 @@ export default function Insights() {
           </View>
 
           {shown.length ? (
-            <Card style={{ paddingVertical: 14, paddingHorizontal: 16 }}>
+            <>
               <Donut parts={shown.map((c, i) => ({ key: c.id, value: c.value, color: c.color }))} total={shownTotal} label={only === 'expense' ? 'Spent' : 'Earned'} replay={`${only}|${range}|${anchor}`} />
-              <View style={{ marginTop: 10 }}>
+              <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
                 {shown.map((c, i) => (
                   <Pressable key={c.id} onPress={() => open(c.id)} accessibilityRole="button" accessibilityLabel={`${c.name} transactions`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
                     <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} />
                     <Txt v="body" style={{ flex: 1, fontSize: 15 }} numberOfLines={1}>{c.name}</Txt>
-                    <Amt value={c.value} v="body" color="muted" style={{ fontSize: 15 }} />
+                    <Txt v="caption" color="muted" style={{ fontSize: 13, width: 40, textAlign: 'right' }}>{c.value / shownTotal < 0.005 ? '<1%' : `${Math.round((c.value / shownTotal) * 100)}%`}</Txt>
+                    <Amt value={c.value} v="semi" style={{ fontSize: 15, minWidth: 74, textAlign: 'right' }} />
                   </Pressable>
                 ))}
-              </View>
-            </Card>
+              </Card>
+            </>
           ) : <Txt v="caption" color="muted" style={{ paddingVertical: 14, textAlign: 'center' }}>No {only === 'income' ? 'income' : 'expenses'} in this range.</Txt>}
         </>
       )}

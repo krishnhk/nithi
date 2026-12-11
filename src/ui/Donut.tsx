@@ -7,7 +7,7 @@ import { Txt } from './Txt';
 
 export interface DonutPart { key: string; value: number; color: string }
 
-const SIZE = 200, R = 82, N = 72, LEN = 9;
+const SIZE = 172, R = 70, N = 72, LEN = 8;
 
 /** A ring of tick marks split by share, drawn clockwise from the top. It redraws whenever `replay` changes (the period or the expense/income tab). */
 export function Donut({ parts, total, label, replay }: { parts: DonutPart[]; total: number; label: string; replay: string }) {
@@ -33,7 +33,7 @@ export function Donut({ parts, total, label, replay }: { parts: DonutPart[]; tot
       </Svg>
       <View style={{ position: 'absolute', alignItems: 'center' }} pointerEvents="none">
         <Txt v="caption" color="muted">{label}</Txt>
-        <Amt value={total} v="semi" style={{ fontSize: 26, letterSpacing: -0.5 }} />
+        <Amt value={total} v="semi" style={{ fontSize: 24, letterSpacing: -0.5 }} />
       </View>
     </View>
   );

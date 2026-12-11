@@ -1,15 +1,16 @@
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useStore } from '../../src/store/useStore';
+import Constants from 'expo-constants';
 import { useTheme } from '../../src/theme/tokens';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { Icon, type IconName } from '../../src/ui/Icon';
+import { usePosterColors } from '../../src/ui/Poster';
 
 /** Everything that is not a main tab. Add new entries here. */
 export default function More() {
-  const t = useTheme(), router = useRouter(), unread = useStore(s => s.notices.reduce((n, x) => n + (x.read || x.kind === 'daily' ? 0 : 1), 0));
+  const t = useTheme(), pc = usePosterColors(), router = useRouter();
   const groups: { title: string; rows: { icon: IconName; label: string; hint?: string; to: string }[] }[] = [
     { title: 'Money', rows: [
       { icon: 'credit-card', label: 'Accounts', hint: 'Banks, cash and wallets', to: '/accounts' },
@@ -17,12 +18,16 @@ export default function More() {
       { icon: 'tag', label: 'Categories', to: '/category/manage' },
     ] },
     { title: 'App', rows: [
-      { icon: 'bell', label: 'Notifications', hint: unread ? `${unread} unread` : undefined, to: '/notifications' },
       { icon: 'settings', label: 'Settings', to: '/settings' },
     ] },
   ];
   return (
     <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>More</Txt>}>
+      <View style={{ backgroundColor: pc.bg, borderRadius: 20, padding: 16, justifyContent: 'center' }}>
+        <Txt style={{ fontFamily: t.font.brand, fontSize: 32, lineHeight: 38, color: pc.ink }}>nithi</Txt>
+        <Txt v="caption" style={{ fontSize: 13, color: pc.soft }}>Your money, on this phone only</Txt>
+        <View style={{ position: 'absolute', top: 14, right: 14, backgroundColor: pc.chip, borderRadius: 9, paddingHorizontal: 8, paddingVertical: 2 }}><Txt v="semi" style={{ fontSize: 11, color: pc.ink }}>v{Constants.expoConfig?.version ?? '1.0.0'}</Txt></View>
+      </View>
       {groups.map(g => (
         <View key={g.title} style={{ gap: 8 }}>
           <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: t.muted }}>{g.title}</Txt>

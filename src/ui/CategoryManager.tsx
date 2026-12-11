@@ -75,7 +75,7 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
     <View {...pan.panHandlers} style={{ position: 'relative' }}>
       {roots.map(r => { const subs = categories.filter(c => c.parentId === r.id); return (
         <View key={r.id} onLayout={e => { blocks.current[r.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height }; }}
-          style={[{ backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: 18, marginBottom: 12, overflow: 'hidden' }, drag?.main && drag.id === r.id ? lifted(drag.dy) : null]}>
+          style={[{ backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: 20, marginBottom: 12, overflow: 'hidden' }, drag?.main && drag.id === r.id ? lifted(drag.dy) : null]}>
           {row(r, false, !subs.length)}
           {subs.map((c, i) => (
             <View key={c.id} onLayout={e => { rows.current[c.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height }; }} style={!drag?.main && drag?.id === c.id ? lifted(drag.dy) : undefined}>{row(c, true, i === subs.length - 1)}</View>

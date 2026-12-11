@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
 import { personBalance } from '../../src/domain/people';
+import { balanceOf } from '../../src/domain/calc';
+import { Amt } from '../../src/ui/Amt';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
@@ -18,7 +20,7 @@ import { inr } from '../../src/ui/format';
 /** Settle up with a friend: money received from them, or paid to them. Moves the account you pick. */
 export default function Receive() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const { id } = useLocalSearchParams<{ id: string }>();
-  const { people, ledger, accounts, settings, settleUp } = useStore();
+  const { people, ledger, txns, accounts, settings, settleUp } = useStore();
   const person = people.find(p => p.id === id);
   const [amt, setAmt] = useState(''), [acct, setAcct] = useState('');
   if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Settle up</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
@@ -35,7 +37,19 @@ export default function Receive() {
         <AmountInput label="Amount" value={amt} onChange={v => setAmt(v.split('.')[0])} hint={got ? `${person.name} owes you ${inr(abs)}` : `You owe ${person.name} ${inr(abs)}`} error={tooMuch ? `Maximum ${inr(abs)}` : undefined} />
         <View style={{ flexDirection: 'row', gap: 8 }}><Chip label="Full" on={n === abs} onPress={() => setAmt(String(abs))} /><Chip label="Half" on={n === Math.floor(abs / 2)} onPress={() => setAmt(String(Math.floor(abs / 2)))} /></View>
         <Txt v="h" style={{ marginTop: 6 }}>{got ? 'Money went into' : 'Paid from'}</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{active.map(a => <Chip key={a.id} label={a.name} on={pick === a.id} onPress={() => setAcct(a.id)} />)}</View>
+        <View style={{ gap: 8 }}>
+          {active.map(a => {
+            const on = pick === a.id;
+            return (
+              <Pressable key={a.id} onPress={() => setAcct(a.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={a.name}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingHorizontal: 14, borderRadius: 20, borderWidth: on ? 1.5 : 1, borderColor: on ? t.accent : t.line, backgroundColor: t.surface, opacity: pressed ? 0.7 : 1 })}>
+                <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: on ? t.accent : t.muted, alignItems: 'center', justifyContent: 'center' }}>{on && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.accent }} />}</View>
+                <Txt v="semi" style={{ flex: 1 }} numberOfLines={1}>{a.name}</Txt>
+                <Amt value={balanceOf(a, txns, ledger)} v="caption" color="muted" />
+              </Pressable>
+            );
+          })}
+        </View>
         {n > 0 && !tooMuch && (
           <Card style={{ gap: 4 }}>
             <Txt v="label" color="muted">After this</Txt>

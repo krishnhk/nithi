@@ -72,7 +72,7 @@ export default function Notifications() {
         <View style={{ gap: 8 }}>
           {notices.map(n => (
             <SwipeRow key={n.id} onDelete={() => removeNotice(n.id)}>
-            <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 18, overflow: 'hidden' }}>
+            <View style={{ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, overflow: 'hidden' }}>
               {!n.read && <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: t.accent }} />}
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingLeft: 14, paddingTop: 12, paddingBottom: menu === n.id ? 8 : 12 }}>
                 <Pressable onPress={() => { if (!n.read) toggleNotice(n.id); if (n.kind === 'budget') router.push('/budgets'); else open(n.personId); }} accessibilityRole="button" accessibilityLabel={n.title} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>

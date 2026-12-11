@@ -11,7 +11,7 @@ const SHAPES: Record<NavIconName, Part[]> = {
   chart: [{ k: 'body', d: 'M4 12h4v8H4z' }, { k: 'body', d: 'M10 4h4v16h-4z' }, { k: 'body', d: 'M16 9h4v11h-4z' }],
   pie: [{ k: 'body', d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' }, { k: 'line', d: 'M12 3v9h9' }],
   grid: [{ k: 'body', d: 'M4 4h6v6H4z' }, { k: 'body', d: 'M14 4h6v6h-6z' }, { k: 'body', d: 'M4 14h6v6H4z' }, { k: 'body', d: 'M14 14h6v6h-6z' }],
-  bell: [{ k: 'body', d: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9z' }, { k: 'ext', d: 'M13.7 21a2 2 0 0 1-3.4 0' }],
+  bell: [{ k: 'body', d: 'M12 3.5c-3.3 0-5.5 2.5-5.5 5.7v3c0 1.2-.6 2.2-1.4 3.1-.5.6-.1 1.5.7 1.5h12.4c.8 0 1.2-.9.7-1.5-.8-.9-1.4-1.9-1.4-3.1v-3c0-3.2-2.2-5.7-5.5-5.7z' }, { k: 'ext', d: 'M9.8 19.5a2.4 2.4 0 0 0 4.4 0' }],
   alert: [{ k: 'body', d: 'M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z' }, { k: 'line', d: 'M12 9.5v4M12 17h.01' }],
   inb: [{ k: 'ext', d: 'M17 7L7 17M17 17H7V7' }],
   outb: [{ k: 'ext', d: 'M7 17L17 7M7 7h10v10' }],

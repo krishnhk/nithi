@@ -6,19 +6,18 @@ import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
 import { fdate } from '../../src/domain/dates';
-import { oldestOwedDays, owedItems, personBalance } from '../../src/domain/people';
+import { personBalance } from '../../src/domain/people';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { inr } from '../../src/ui/format';
 import { Txt } from '../../src/ui/Txt';
-import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
-import { Avatar } from '../../src/ui/Avatar';
 import { Button } from '../../src/ui/Button';
+import { Poster, PosterSheet, usePosterColors } from '../../src/ui/Poster';
 import { Popup } from '../../src/ui/Popup';
 
 export default function Person() {
-  const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const p = useLocalSearchParams<{ id: string }>();
+  const t = useTheme(); const insets = useSafeAreaInsets(); const green = usePosterColors('green'), amber = usePosterColors('amber'); const router = useRouter(); const p = useLocalSearchParams<{ id: string }>();
   const { people, ledger, removePerson } = useStore();
   const [confirm, setConfirm] = useState(false);
   const person = people.find(x => x.id === p.id);
@@ -27,19 +26,24 @@ export default function Person() {
   // Oldest first to work out what they owed after each line, then shown newest first.
   const entries = ledger.map((e, n) => ({ e, n })).filter(x => x.e.personId === person.id).sort((a, b) => a.e.date.localeCompare(b.e.date) || a.n - b.n).map(x => x.e)
     .reduce<{ e: (typeof ledger)[number]; after: number }[]>((acc, e) => [...acc, { e, after: (acc.at(-1)?.after ?? 0) + e.amount }], []).reverse();
-  const items = owedItems(ledger, person.id), days = oldestOwedDays(ledger, person.id, TODAY);
-  const header = <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Person</Txt>;
+  const pc = owe ? amber : green, pInk = pc.ink, pSoft = pc.soft, pChip = pc.chip;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Screen header={header}>
-        <View style={{ alignItems: 'center', gap: 4, paddingTop: 6, paddingBottom: 8 }}>
-          <Avatar name={person.name} size={72} />
-          <Txt v="title" numberOfLines={1} style={{ fontSize: 22, marginTop: 8 }}>{person.name}</Txt>
-          <Txt v="caption" color="muted" style={{ fontSize: 13.5 }}>{owes ? 'owes you' : owe ? 'you owe them' : 'all settled'}</Txt>
-          <Amt value={abs} v="display" color={owes ? 'accent' : owe ? 'warn' : 'muted'} style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4, marginTop: 4 }} />
-          {owes && <View style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: 4 }}><Txt v="caption" color="muted">{items.length} item{items.length === 1 ? '' : 's'} · oldest {days} day{days === 1 ? '' : 's'}</Txt></View>}
+      <Poster tone={owe ? 'amber' : 'green'} header={
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/people'))} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: pChip, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="chevron-left" size={20} color={pInk} />
+        </Pressable>}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pChip, alignItems: 'center', justifyContent: 'center' }}><Txt v="title" style={{ fontSize: 19, color: pInk }}>{person.name.trim().charAt(0).toUpperCase()}</Txt></View>
+          <View style={{ flex: 1 }}>
+            <Txt v="title" numberOfLines={1} style={{ fontSize: 24, letterSpacing: -0.6, color: pInk }}>{person.name}</Txt>
+            <Txt v="caption" style={{ fontSize: 13, color: pSoft }}>{owes ? 'owes you' : owe ? 'you owe them' : 'all settled'}</Txt>
+          </View>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
+        <Txt v="display" style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4, marginTop: 6, color: pInk }}>{inr(abs)}</Txt>
+      </Poster>
+      <PosterSheet>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Txt v="h">History</Txt>
           <Pressable onPress={() => router.push({ pathname: '/transaction/new', params: { loan: 'lent', person: person.id } })} hitSlop={10} accessibilityRole="button" accessibilityLabel="Lent or borrowed" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Lent or borrowed</Txt></Pressable>
         </View>
@@ -83,7 +87,7 @@ export default function Person() {
             <View style={{ flex: 1 }}><Button label="Remove" variant="danger" onPress={() => { setConfirm(false); removePerson(person.id); router.back(); }} /></View>
           </View>
         </Popup>
-      </Screen>
+      </PosterSheet>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom }}>
         {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => router.push({ pathname: '/remind/[id]', params: { id: person.id } })} /></View>}<View style={{ flex: 1 }}><Button label={owes ? 'Settle up' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>You&apos;re all settled with {person.name}.</Txt>}
       </View>
