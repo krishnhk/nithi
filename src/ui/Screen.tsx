@@ -25,7 +25,7 @@ export function Screen({ header, children, lock, backdrop, wash, onSwipePrev, on
       {backdrop && <Backdrop />}
       {wash && <TopWash />}
       {header && <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 }}>{header}</View>}
-      <ScrollView scrollEnabled={!lock && overflows} alwaysBounceVertical={false} overScrollMode="never" onLayout={e => setViewH(e.nativeEvent.layout.height)} onScroll={onScroll} scrollEventThrottle={32}
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" scrollEnabled={!lock && overflows} alwaysBounceVertical={false} overScrollMode="never" onLayout={e => setViewH(e.nativeEvent.layout.height)} onScroll={onScroll} scrollEventThrottle={32}
         contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: header ? 0 : 16, paddingBottom: overflows ? 88 : 0 }} showsVerticalScrollIndicator={false}>
         <View onLayout={e => setInnerH(e.nativeEvent.layout.height + (header ? 0 : 16))} style={{ gap: 12, flexGrow: 1 }}>{children}</View>
       </ScrollView>

@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { Pressable, TextInput, View } from 'react-native';
+import { useMemo } from 'react';
+import { useRouter } from 'expo-router';
+import { Pressable, View } from 'react-native';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
@@ -15,24 +15,14 @@ import { Icon } from '../../src/ui/Icon';
 import { PeriodStepper } from '../../src/ui/PeriodStepper';
 import { TxnRow } from '../../src/ui/TxnRow';
 import { Card } from '../../src/ui/Card';
-import { noOutline } from '../../src/ui/TextField';
-import { inr } from '../../src/ui/format';
 
 export default function Transactions() {
-  const t = useTheme(); const { txns, categories, accounts, people } = useStore();
-  const [searching, setSearching] = useState(false), [q, setQ] = useState('');
-  useFocusEffect(useCallback(() => () => { setSearching(false); setQ(''); }, [])); // leaving the tab closes the search
-  const needle = q.trim().toLowerCase(), active = searching && needle.length > 0;
+  const t = useTheme(); const router = useRouter(); const { txns } = useStore();
   const { anchor, setAnchor } = usePeriod('/transactions'); // monthly only; resets to the current month on tab change
   const [a, z] = monthBounds(anchor);
 
   const month = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
-  const found = useMemo(() => { // a search looks through every month, in notes, titles, categories, accounts, tags, friends and amounts
-    if (!needle) return [];
-    const cat = (id: string | null) => { const c = categories.find(x => x.id === id), p = c?.parentId ? categories.find(x => x.id === c.parentId) : null; return `${c?.name ?? ''} ${p?.name ?? ''}`; };
-    return txns.filter(x => [x.title, x.note, cat(x.categoryId), accounts.find(k => k.id === x.accountId)?.name ?? '', people.find(k => k.id === x.loanWith)?.name ?? '', (x.tags ?? []).join(' '), String(x.amount), inr(x.amount)].join(' ').toLowerCase().includes(needle));
-  }, [txns, categories, accounts, people, needle]);
-  const list = useMemo(() => [...(active ? found : month)].sort((p, r) => (r.date + r.time).localeCompare(p.date + p.time)), [month, found, active]);
+  const list = useMemo(() => [...month].sort((p, r) => (r.date + r.time).localeCompare(p.date + p.time)), [month]);
   const groups = useMemo(() => {
     const m = new Map<string, Txn[]>();
     list.forEach(x => m.set(x.date, [...(m.get(x.date) ?? []), x]));
@@ -42,27 +32,12 @@ export default function Transactions() {
   const sum = (items: Txn[], type: 'income' | 'expense') => items.filter(x => x.type === type).reduce((n, x) => n + myShare(x), 0);
 
   return (
-    <Screen rule ruleGap={4} onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={() => setAnchor(shiftMonth(anchor, 1))} header={searching ? (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Txt v="title" style={{ fontSize: 17, letterSpacing: -0.4 }} numberOfLines={1}>Transactions</Txt>
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderRadius: 14, paddingHorizontal: 12, height: 40 }}>
-        <Icon name="search" size={16} color={t.muted} />
-        <TextInput value={q} onChangeText={setQ} autoFocus placeholder="Search" placeholderTextColor={t.muted} accessibilityLabel="Search transactions" autoCapitalize="none" autoCorrect={false} returnKeyType="search"
-          style={[{ flex: 1, minWidth: 0, fontFamily: t.font.medium, fontSize: 15, color: t.text, padding: 0 }, noOutline]} />
-        <Pressable onPress={() => { setQ(''); setSearching(false); }} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close search"><Icon name="x" size={17} color={t.muted} /></Pressable>
-        </View>
-      </View>
-    ) : (
+    <Screen rule ruleGap={4} onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={() => setAnchor(shiftMonth(anchor, 1))} header={(
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Transactions</Txt>
-        <Pressable onPress={() => setSearching(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Search" style={{ padding: 8 }}><Icon name="search" size={22} color={t.text} /></Pressable>
+        <Pressable onPress={() => router.push('/search')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Search" style={{ padding: 8 }}><Icon name="search" size={22} color={t.text} /></Pressable>
       </View>
     )}>
-      {active ? (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 32 }}>
-          <Txt v="caption" color="muted">{found.length} result{found.length === 1 ? '' : 's'}, all months</Txt>
-        </View>
-      ) : (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">In</Txt><Amt value={sum(month, 'income')} v="label" color="income" /></View>
@@ -70,7 +45,6 @@ export default function Transactions() {
         </View>
         <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} />
       </View>
-      )}
 
       {!txns.length ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
@@ -81,8 +55,8 @@ export default function Transactions() {
       ) : !list.length ? (
         <View style={{ alignItems: 'center', gap: 8, paddingTop: 50, paddingHorizontal: 20 }}>
           <Icon name="list" size={26} color={t.muted} />
-          <Txt v="h">{active ? 'No matches' : 'Nothing this month'}</Txt>
-          <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>{active ? 'Try a different word or amount.' : 'Step to another month to see more.'}</Txt>
+          <Txt v="h">Nothing this month</Txt>
+          <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>Step to another month to see more.</Txt>
         </View>
       ) : (
         <View style={{ marginTop: 4 }}>
