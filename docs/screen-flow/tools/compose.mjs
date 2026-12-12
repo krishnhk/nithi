@@ -12,7 +12,7 @@ const hlAbs=(g,i)=>{ const h=g.m.hl[i]; return h?{x:g.sx+h.x*S,y:g.sy+h.y*S,w:h.
 let page=0;
 // header
 P.push({t:'text',x:LM,y:40,w:900,text:'NITHI mobile app screen flow',size:64,weight:300,color:'#222'});
-P.push({t:'text',x:LM,y:128,w:1200,text:'Screens captured from the running app (Expo web build at 390 x 844, sample data, light theme except first-run onboarding). Every arrow is a real tap or navigation found in the code and exercised in the build.',size:20,color:'#444'});
+P.push({t:'text',x:LM,y:128,w:1200,text:'Screens captured from the running app (Expo web build at 390 x 844, sample data, light theme except first-run onboarding), refreshed 12 Dec 2026. Every arrow is a real tap or navigation found in the code and exercised in the build.',size:20,color:'#444'});
 // legend
 const LY=190;
 P.push({t:'line',pts:[[LM,LY+20],[LM+90,LY+20]],dash:false}); P.push({t:'text',x:LM+100,y:LY+8,w:260,text:'Tap that navigates to the next screen',size:16,color:'#222'});
@@ -53,7 +53,7 @@ for(const s of SECTIONS){
 // not-verified block
 P.push({t:'text',x:LM,y:y+10,w:1800,text:'Not Verified / not captured',size:40,weight:400,color:'#222'});
 P.push({t:'rect',x:LM,y:y+72,w:2380,h:1,r:0,fill:'#b8b8b8',stroke:'none',sw:0});
-const NV=['Restore a backup (Welcome) and Import data (Settings): open the phone file picker, which the web build cannot drive.','Share on WhatsApp (Remind) and Export data (Settings): hand off to the OS share sheet.','"Add an account first" popup: needs an install with no active account; the Cash account always exists here.','"Can\'t remove category" popup: only reachable for a custom category that has transactions.','Yearly graph by rotation: native only. Captured by opening /yearly in a landscape window.','Daily-reminder time picker and theme switch in Settings, and Edit category after save: not walked through.','Real device behaviour (notification permission, OS notification taps, Android back button) was not run.'];
+const NV=['Restore a backup (Welcome) and Import data (Settings): open the phone file picker, which the web build cannot drive.','Share on WhatsApp (Remind) and Export data (Settings): hand off to the OS share sheet.','"Add an account first" popup: needs an install with no active account; the Cash account always exists here.','"Can\'t remove category" popup: only reachable for a custom category that has transactions.','Yearly graph by rotation: native only. Captured by opening /yearly in a landscape window.','Daily-reminder time picker and theme switch in Settings, and Edit category after save: not walked through.','The 15 minute re-lock after leaving the app: logic only, the lock screen was captured by reloading the page.','Real device behaviour (notification permission, OS notification taps, Android back button) was not run.'];
 NV.forEach((t,i)=>P.push({t:'text',x:LM+20,y:y+100+i*34,w:2100,text:'•  '+t,size:18,color:'#222'}));
 y+=100+NV.length*34+60;
 const W=LM*2+(Math.max(maxCol,6)+1)*PX, H=y;

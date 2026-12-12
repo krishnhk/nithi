@@ -5,7 +5,7 @@ import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
 import { myShare, txnsIn } from '../../src/domain/calc';
-import { dayLabel, monthBounds, monthOf, mShort, shiftMonth } from '../../src/domain/dates';
+import { dayLabel, monthBounds, mShort, shiftMonth } from '../../src/domain/dates';
 import type { Txn } from '../../src/domain/types';
 import { usePeriod } from '../../src/lib/usePeriod';
 import { Screen } from '../../src/ui/Screen';
@@ -42,7 +42,7 @@ export default function Transactions() {
   const sum = (items: Txn[], type: 'income' | 'expense') => items.filter(x => x.type === type).reduce((n, x) => n + myShare(x), 0);
 
   return (
-    <Screen rule ruleGap={4} onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={shiftMonth(anchor, 1) > monthOf(TODAY) ? undefined : () => setAnchor(shiftMonth(anchor, 1))} header={searching ? (
+    <Screen rule ruleGap={4} onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={() => setAnchor(shiftMonth(anchor, 1))} header={searching ? (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Txt v="title" style={{ fontSize: 17, letterSpacing: -0.4 }} numberOfLines={1}>Transactions</Txt>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderRadius: 14, paddingHorizontal: 12, height: 40 }}>
@@ -68,7 +68,7 @@ export default function Transactions() {
           <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">In</Txt><Amt value={sum(month, 'income')} v="label" color="income" /></View>
           <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">Out</Txt><Amt value={sum(month, 'expense')} v="label" color="expense" /></View>
         </View>
-        <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} nextDisabled={shiftMonth(anchor, 1) > monthOf(TODAY)} />
+        <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} />
       </View>
       )}
 

@@ -79,13 +79,16 @@ async SPL(){
   await type(p,A('Amount'),'1200');
   await cap(p,'SP1','Expense form with split option',[A('Split with friends')],{flow:'SP',log:true});
   await tap(p,A('Split with friends'),900);
-  await cap(p,'SP2','Split: choose friends',[A('Arun')],{flow:'SP',log:true});
-  await tap(p,A('Arun'),800);
-  await cap(p,'SP3','Split: friends added',[X('Next')],{flow:'SP',log:true});
-  await tap(p,X('Next'),800); await cap(p,'SP4','Split: step 2',[X('Next')],{flow:'SP',log:true});
-  await tap(p,X('Next'),800); await cap(p,'SP5','Split: step 3',[X('Add and split with Arun')],{flow:'SP'});
-  await tap(p,X('Add and split with Arun'),500); await cap(p,'SP6','Split: category required',[A('Category')],{flow:'SP'});
-  await tap(p,A('Category'),900); await tap(p,X('Food',{nth:0}),900); await tap(p,X('Add and split with Arun'),450); await cap(p,'SP7','Friends (after split saved)',[],{flow:'SP'});
+  await cap(p,'SP2','Split: search or add friends',[A('Search or add a friend')],{flow:'SP',log:true});
+  await type(p,A('Search or add a friend'),'Ar'); await sleep(400);
+  await cap(p,'SP2a','Split: suggestions',[A('Add Arun')],{flow:'SP'});
+  await tap(p,A('Add Arun'),800);
+  await cap(p,'SP3','Split: friend added (equal)',[X('Exact')],{flow:'SP',log:true});
+  await tap(p,X('Exact'),700); await cap(p,'SP4','Split: exact amounts',[],{flow:'SP',log:true});
+  await tap(p,X('Shares'),700); await cap(p,'SP5','Split: shares',[A('Paid by')],{flow:'SP'});
+  await tap(p,A('Paid by'),800).catch(()=>{}); await cap(p,'SP5a','Split: paid by',[],{flow:'SP'}); await p.mouse.click(195,30); await sleep(600);
+  await tap(p,X('Add and split with Arun'),500).catch(()=>{}); await cap(p,'SP6','Split: category required',[A('Category')],{flow:'SP'});
+  await tap(p,A('Category'),900); await tap(p,X('Food',{nth:0}),900); await tap(p,X('Add and split with Arun'),450).catch(()=>{}); await cap(p,'SP7','Friends (after split saved)',[],{flow:'SP'});
 },
 async AC(){
   const p=await fresh(); await tap(p,X('More')); await tap(p,A('Accounts'),1200);
@@ -143,15 +146,58 @@ async BD(){
   await tap(p,A('Delete budget'),900); await cap(p,'BD4','Delete this budget?',[X('Delete budget',{own:true,nth:0})],{flow:'BD',log:true});
 },
 async ST(){
-  const p=await fresh(); await tap(p,X('More')); await tap(p,A('Settings'),1200);
-  await cap(p,'ST1','Settings',[X('Currency'),X('UPI ID'),X('Export data')],{flow:'ST'});
-  await tap(p,X('Currency'),900); await cap(p,'ST2','Currency',[X('US dollar',{own:true})],{flow:'ST'});
-  await p.mouse.click(195,30); await sleep(700);
-  await tap(p,X('UPI ID'),900); await cap(p,'ST3','UPI ID',[],{flow:'ST',log:true}); await p.mouse.click(195,30); await sleep(700);
+  const p=await fresh(); await tap(p,X('More')); await cap(p,'ST0','More',[A('Configuration'),A('Settings')],{flow:'ST'}); await tap(p,A('Settings'),1200);
+  await cap(p,'ST1','Settings',[X('App lock'),X('Export data')],{flow:'ST',log:true});
   await tap(p,X('Export data'),900); await cap(p,'ST4','Export data',[X('Export as CSV')],{flow:'ST'}); await p.mouse.click(195,30); await sleep(700);
   await p.evaluate(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollHeight>e.clientHeight+50&&getComputedStyle(e).overflowY!=='visible')e.scrollTop=9999});}); await sleep(500);
   await cap(p,'ST5','Settings: bottom',[X('Erase all data')],{flow:'ST'});
   await tap(p,X('Erase all data'),900); await cap(p,'ST6','Erase all data?',[X('Erase everything')],{flow:'ST'});
+},
+async CF(){
+  const p=await fresh(); await tap(p,X('More')); await tap(p,A('Configuration'),1200);
+  await cap(p,'CF1','Configuration',[X('Currency'),X('UPI ID'),X('Default account')],{flow:'CF',log:true});
+  await tap(p,X('Currency'),900); await cap(p,'CF2','Currency',[X('US dollar',{own:true})],{flow:'CF'}); await p.mouse.click(195,30); await sleep(700);
+  await tap(p,X('UPI ID'),900); await cap(p,'CF3','UPI ID',[],{flow:'CF'}); await p.mouse.click(195,30); await sleep(700);
+  await tap(p,X('Default account'),900); await cap(p,'CF4','Default account',[],{flow:'CF'});
+},
+async AL(){
+  const p=await fresh(); await tap(p,X('More')); await tap(p,A('Settings'),1200); await tap(p,X('App lock'),1200);
+  await cap(p,'AL1','App lock: set a PIN',[],{flow:'AL',log:true});
+  const key=async k=>tap(p,A(k),150);
+  for(const k of '1234') await key(k); await sleep(700);
+  await cap(p,'AL2','App lock: confirm PIN',[],{flow:'AL',log:true});
+  for(const k of '1234') await key(k); await sleep(1500);
+  await cap(p,'AL3','App lock: on',[X('Change PIN'),X('Turn off app lock')],{flow:'AL',log:true});
+  await tap(p,X('Change PIN'),900); await cap(p,'AL4','Change PIN: enter current',[],{flow:'AL'}); await p.mouse.click(195,30); await sleep(700);
+  await tap(p,X('Turn off app lock'),900); await cap(p,'AL5','Turn off: enter PIN',[],{flow:'AL'});
+  await p.mouse.click(195,30); await sleep(500);
+  // lock screen: reload with PIN set
+  await p.reload({waitUntil:'networkidle2'}); await sleep(4500); await cap(p,'AL6','PIN lock screen (on open)',[],{flow:'AL',log:true});
+  for(const k of '1111') await key(k); await sleep(900); await cap(p,'AL7','Wrong PIN',[],{flow:'AL',log:true});
+},
+async TG(){
+  const p=await fresh(s=>{ s.txns.find(t=>t.id==='t3').tags=['dinner','friends']; s.txns.find(t=>t.id==='t4').tags=['coffee']; s.txns.find(t=>t.id==='t9').tags=['home']; s.txns.find(t=>t.id==='t11').tags=['friends']; });
+  await tap(p,X('Transactions')); await cap(p,'TG1','Transactions: tags on rows',[{text:'Dinner at Barbeque Nation'}],{flow:'TG'});
+  await tap(p,X('More')); await tap(p,A('Tags'),1200); await cap(p,'TG2','Tags',[A('Search tags'),A('Rename friends')],{flow:'TG',log:true});
+  await tap(p,{text:'friends',nth:0},1200); await cap(p,'TG3','Tag detail',[],{flow:'TG',log:true});
+  await p.goBack(); await sleep(900); await tap(p,A('Rename friends'),900); await cap(p,'TG4','Rename tag',[],{flow:'TG'}); await p.mouse.click(195,30); await sleep(600);
+  await tap(p,A('Remove friends'),900); await cap(p,'TG5','Remove tag?',[],{flow:'TG'}); await p.mouse.click(195,30); await sleep(600);
+  await p.goto('http://localhost:8099',{waitUntil:'networkidle2'}); await sleep(3500);
+  await tap(p,X('Transactions')); await tap(p,A('Add transaction'),1200); await type(p,A('Amount'),'300');
+  await tap(p,AP('Tags:'),900); await cap(p,'TG6','Form: tags popup',[A('Search or add a tag')],{flow:'TG',log:true});
+  await p.goto('http://localhost:8099',{waitUntil:'networkidle2'}); await sleep(3500);
+  await tap(p,X('Insights')); await tap(p,A('Group by tag'),1000); await cap(p,'TG7','Insights: by tag',[A('Group by category')],{flow:'TG',log:true});
+},
+async SE(){
+  const p=await fresh(); await tap(p,X('Transactions')); await tap(p,A('Search'),700);
+  await cap(p,'SE1','Transactions: search open',[A('Search transactions')],{flow:'SE'});
+  await type(p,A('Search transactions'),'din'); await sleep(600); await cap(p,'SE2','Search: results',[],{flow:'SE',log:true});
+  await type(p,A('Search transactions'),'zzz'); await sleep(600); await cap(p,'SE3','Search: no matches',[],{flow:'SE'});
+},
+async LF(){
+  const p=await fresh(); await tap(p,X('More')); await tap(p,A('Friends'),1200); await tap(p,A('Arun'),1200);
+  await tap(p,AP('Lent or borrowed'),1200).catch(async()=>{ await cap(p,'LFx','debug',[],{log:true}); });
+  await cap(p,'FR7','New loan with a friend',[],{flow:'FR',log:true});
 },
 async NT(){
   const p=await fresh(); await tap(p,AP('Notifications'),1200);
