@@ -57,9 +57,9 @@ export default function Insights() {
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
                 <Txt v="h" style={{ fontSize: 16 }}>{by === 'tag' ? 'By tag' : 'By category'}</Txt>
                 <Pressable onPress={() => setBy(by === 'tag' ? 'category' : 'tag')} accessibilityRole="button" accessibilityLabel={by === 'tag' ? 'Group by category' : 'Group by tag'} hitSlop={8}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-                  <Icon name={by === 'tag' ? 'grid' : 'tag'} size={14} color={t.text} />
-                  <Txt v="semi" style={{ fontSize: 12.5 }}>{by === 'tag' ? 'Category' : 'Tag'}</Txt>
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 10, borderWidth: 1, borderColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+                  <Icon name={by === 'tag' ? 'grid' : 'tag'} size={12} color={t.muted} />
+                  <Txt v="semi" color="muted" style={{ fontSize: 11.5 }}>{by === 'tag' ? 'Category' : 'Tag'}</Txt>
                 </Pressable>
               </View>
               <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>

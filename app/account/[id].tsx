@@ -12,14 +12,13 @@ import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
-import { Poster, PosterSheet, usePosterColors } from '../../src/ui/Poster';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function AccountDetail() {
-  const t = useTheme(); const pc = usePosterColors(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
+  const t = useTheme(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
   const { accounts, txns, ledger, settings, setAccountArchived } = useStore(); const [ask, setAsk] = useState(false); const a = accounts.find(x => x.id === id);
   const before = useMemo(() => { // the balance at the end of the day 29 days ago, to show how much it moved
     if (!a) return 0;
@@ -36,9 +35,6 @@ export default function AccountDetail() {
   const transfers = txns.filter(x => x.toAccountId === a.id).reduce((n, x) => n + x.amount, 0) - sumOf(own, 'transfer');
   const other = bal - (a.opening + inAll - outAll + transfers); // settle-ups recorded before they became transactions
 
-  // The top is a coloured poster in the account's own green; the content slides up over it as a rounded sheet.
-  const ink = pc.ink, inkSoft = pc.soft;
-  const chg = change > 0 ? '#CFF7E5' : change < 0 ? '#FFD9CC' : inkSoft;
   const steps: { k: string; v: number; dot: string; tone?: 'income' | 'expense'; strong?: boolean }[] = [
     { k: 'Opening balance', v: a.opening, dot: t.muted },
     { k: 'Money in', v: inAll, dot: t.income, tone: inAll ? 'income' : undefined },
@@ -48,27 +44,21 @@ export default function AccountDetail() {
     { k: 'Balance', v: bal, dot: t.text, strong: true },
   ];
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Poster header={
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/accounts'))} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: pc.chip, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="chevron-left" size={20} color={pc.ink} />
-        </Pressable>}>
-        <View style={{ gap: 4 }}>
-          <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8, color: ink }} numberOfLines={1}>{a.name}</Txt>
-          <Txt v="label" style={{ color: inkSoft }}>{a.institution ? `${a.institution} · ` : ''}{a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <Txt v="display" style={{ fontSize: 44, letterSpacing: -1.6, color: ink, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(bal)}</Txt>
-            <Pressable onPress={() => router.push({ pathname: '/account/edit', params: { id: a.id } })} hitSlop={14} accessibilityRole="button" accessibilityLabel="Edit account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.5 : 1 })}>
-              <Icon name="edit-2" size={14} color={ink} /><Txt v="label" style={{ fontFamily: t.font.semi, color: ink }}>Edit</Txt>
-            </Pressable>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Txt v="label" style={{ color: chg }}>{change !== 0 ? signedInr(change) : inr(0)}</Txt>
-            <Txt v="caption" style={{ color: inkSoft }}>in the last 30 days</Txt>
-          </View>
+    <Screen header={
+      <View style={{ gap: 4 }}>
+        <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }} numberOfLines={1}>{a.name}</Txt>
+        <Txt v="label" color="muted">{a.institution ? `${a.institution} · ` : ''}{a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <Txt v="display" style={{ fontSize: 44, letterSpacing: -1.6, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(bal)}</Txt>
+          <Pressable onPress={() => router.push({ pathname: '/account/edit', params: { id: a.id } })} hitSlop={14} accessibilityRole="button" accessibilityLabel="Edit account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.5 : 1 })}>
+            <Icon name="edit-2" size={14} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Edit</Txt>
+          </Pressable>
         </View>
-      </Poster>
-      <PosterSheet>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Txt v="label" color={change > 0 ? 'income' : change < 0 ? 'expense' : 'muted'}>{change !== 0 ? signedInr(change) : inr(0)}</Txt>
+          <Txt v="caption" color="muted">in the last 30 days</Txt>
+        </View>
+      </View>}>
           <Card style={{ paddingVertical: 14, paddingHorizontal: 16 }}>
             <Txt v="semi">How the balance adds up</Txt>
             <Txt v="caption" color="muted" style={{ fontSize: 12, marginBottom: 6 }}>Since the opening balance</Txt>
@@ -97,7 +87,6 @@ export default function AccountDetail() {
             <View style={{ flex: 1 }}><Button label={a.archived ? 'Restore' : 'Archive'} onPress={() => { setAsk(false); setAccountArchived(a.id, !a.archived); if (!a.archived) router.back(); }} /></View>
           </View>
         </Popup>
-      </PosterSheet>
-    </View>
+    </Screen>
   );
 }

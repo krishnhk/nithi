@@ -13,20 +13,19 @@ import { Icon } from '../src/ui/Icon';
 import { inr } from '../src/ui/format';
 import { Avatar } from '../src/ui/Avatar';
 import { Button } from '../src/ui/Button';
-import { Poster, PosterSheet, usePosterColors } from '../src/ui/Poster';
 import { Popup } from '../src/ui/Popup';
 import { noOutline } from '../src/ui/TextField';
 
 /** Who owes you and whom you owe, from shared expenses. */
 export default function People() {
-  const t = useTheme(); const green = usePosterColors('green'), amber = usePosterColors('amber'); const router = useRouter(); const { people, ledger, addPerson } = useStore();
-  const [add, setAdd] = useState(false), [name, setName] = useState(''), [showSettled, setShowSettled] = useState(false);
+  const t = useTheme(); const router = useRouter(); const { people, ledger, addPerson } = useStore();
+  const [add, setAdd] = useState(false), [name, setName] = useState('');
   const rows = people.map(p => ({ p, bal: personBalance(ledger, p.id) }));
   const owes = rows.filter(r => r.bal > 0).sort((a, b) => b.bal - a.bal), owe = rows.filter(r => r.bal < 0).sort((a, b) => a.bal - b.bal), settled = rows.filter(r => r.bal === 0);
   const tot = ledgerTotals(ledger, people);
   const save = () => { if (name.trim()) addPerson(name); setName(''); setAdd(false); };
   const header = <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>People</Txt>;
-  const net = tot.owed - tot.owe, all = tot.owed + tot.owe, pc = net < 0 ? amber : green;
+  const net = tot.owed - tot.owe, all = tot.owed + tot.owe;
   const row = ({ p, bal }: (typeof rows)[number], i: number, n: number) => {
     const items = owedItems(ledger, p.id).length, days = oldestOwedDays(ledger, p.id, TODAY), owes = bal > 0, c = owes ? t.accent : t.warn;
     return (
@@ -55,25 +54,20 @@ export default function People() {
       {settled.length > 0 && (
         <>
           {active.length > 0 && (
-            <Pressable onPress={() => setShowSettled(v => !v)} accessibilityRole="button" accessibilityState={{ expanded: showSettled }} accessibilityLabel={`Settled, ${settled.length}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 20, paddingHorizontal: 16, minHeight: 52, opacity: pressed ? 0.7 : 1 })}>
-              <Txt v="semi" color="muted">Settled · {settled.length}</Txt>
-              <Icon name={showSettled ? 'chevron-up' : 'chevron-down'} size={18} color={t.muted} />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+              <Txt v="h">Settled</Txt>{countPill(settled.length)}
+            </View>
           )}
-          {(!active.length || showSettled) && (
-            <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
-              {settled.map(({ p }, i) => (
-                <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
-                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: i === settled.length - 1 ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-                  <View style={{ opacity: 0.6 }}><Avatar name={p.name} size={32} /></View>
-                  <Txt v="semi" color="muted" style={{ flex: 1 }} numberOfLines={1}>{p.name}</Txt>
-                  <Txt v="caption" color="muted">All settled</Txt>
-                  <Icon name="check" size={16} color={t.muted} />
-                </Pressable>
-              ))}
-            </Card>
-          )}
+          <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
+            {settled.map(({ p }, i) => (
+              <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+                <View style={{ opacity: 0.6 }}><Avatar name={p.name} size={32} /></View>
+                <Txt v="semi" color="muted" style={{ flex: 1 }} numberOfLines={1}>{p.name}</Txt>
+                <Icon name="chevron-right" size={16} color={t.muted} />
+              </Pressable>
+            ))}
+          </Card>
         </>
       )}
     </>
@@ -89,49 +83,45 @@ export default function People() {
         </View>
       </Popup>
   );
-  // The poster: net balance (or All square), with Add person beside it. The people lists slide up over it.
+  // Summary card on top: net balance (or All square), with Add person beside it.
   if (people.length) {
     const link = (
       <Pressable onPress={() => setAdd(true)} hitSlop={14} accessibilityRole="button" accessibilityLabel="Add person" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.5 : 1 })}>
-        <Icon name="plus" size={15} color={pc.ink} /><Txt v="label" style={{ fontFamily: t.font.semi, color: pc.ink }}>Add person</Txt>
+        <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add person</Txt>
       </Pressable>
     );
     return (
-      <View style={{ flex: 1, backgroundColor: t.bg }}>
-        <Poster tone={net < 0 ? 'amber' : 'green'} header={
-          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: pc.chip, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="chevron-left" size={20} color={pc.ink} />
-          </Pressable>}>
-          <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8, color: pc.ink }}>People</Txt>
+      <Screen rule ruleGap={14} header={header}>
+        <View style={{ gap: 4 }}>
           {all === 0 ? (
             <>
-              <Txt v="label" style={{ color: pc.soft }}>Nothing owed either way</Txt>
+              <Txt v="label" color="muted">Nothing owed either way</Txt>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: pc.chip, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={20} color={pc.ink} /></View>
-                  <Txt v="display" style={{ fontSize: 34, lineHeight: 44, letterSpacing: -1, color: pc.ink }}>All square</Txt>
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={20} color={t.text} /></View>
+                  <Txt v="display" style={{ fontSize: 34, lineHeight: 44, letterSpacing: -1 }}>All square</Txt>
                 </View>
                 {link}
               </View>
-              <Txt v="caption" style={{ color: pc.soft }}>No one owes anything right now.</Txt>
+              <Txt v="caption" color="muted">No one owes anything right now.</Txt>
             </>
           ) : (
             <>
-              <Txt v="label" style={{ color: pc.soft }}>{net > 0 ? 'Net, friends owe you' : 'Net, you owe friends'}</Txt>
+              <Txt v="label" color="muted">{net > 0 ? 'Net, friends owe you' : 'Net, you owe friends'}</Txt>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                <Txt v="display" style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4, color: pc.ink, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(Math.abs(net))}</Txt>
+                <Txt v="display" color={net < 0 ? 'warn' : 'accent'} style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(Math.abs(net))}</Txt>
                 {link}
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-                {tot.owed > 0 && <View style={{ backgroundColor: pc.chip, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}><Txt v="caption" style={{ color: pc.ink, fontFamily: t.font.semi }}>+ {inr(tot.owed)} owed to you</Txt></View>}
-                {tot.owe > 0 && <View style={{ backgroundColor: pc.chip, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}><Txt v="caption" style={{ color: pc.ink, fontFamily: t.font.semi }}>− {inr(tot.owe)} you owe</Txt></View>}
+                {tot.owed > 0 && <View style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}><Txt v="caption" style={{ fontFamily: t.font.semi }}>+ {inr(tot.owed)} owed to you</Txt></View>}
+                {tot.owe > 0 && <View style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}><Txt v="caption" style={{ fontFamily: t.font.semi }}>− {inr(tot.owe)} you owe</Txt></View>}
               </View>
             </>
           )}
-        </Poster>
-        <PosterSheet>{lists}</PosterSheet>
+        </View>
+        {lists}
         {popup}
-      </View>
+      </Screen>
     );
   }
   return (

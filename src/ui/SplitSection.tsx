@@ -44,7 +44,7 @@ export function SplitSection({ value: s, onChange, total, hasAccount, embedded }
   return (
     <Wrap style={embedded ? { paddingVertical: 15, gap: 16 } : { paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flex: 1 }}>{embedded ? <Txt v="h">Split with friends</Txt> : <><Txt v="semi">Split with friends</Txt><Txt v="caption" color="muted">Track who owes you</Txt></>}</View>
+        <View style={{ flex: 1 }}>{embedded ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icon name="users" size={18} color={t.muted} /><Txt v="h">Split with friends</Txt></View> : <><Txt v="semi">Split with friends</Txt><Txt v="caption" color="muted">Track who owes you</Txt></>}</View>
         <Pressable onPress={() => onChange(reset({ on: !s.on }))} accessibilityRole="switch" accessibilityState={{ checked: s.on }} accessibilityLabel="Split with friends" style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: s.on ? t.accent : t.surface2, borderWidth: 1, borderColor: s.on ? t.accent : t.line, justifyContent: 'center', paddingHorizontal: 3, alignItems: s.on ? 'flex-end' : 'flex-start' }}>
           <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: s.on ? t.onAccent : t.muted }} />
         </Pressable>
@@ -53,10 +53,10 @@ export function SplitSection({ value: s, onChange, total, hasAccount, embedded }
         <>
           {(
             <>
-          {s.sel.length > 0 && (
-              <Pressable onPress={() => setPaying(true)} accessibilityRole="button" accessibilityLabel="Paid by" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 40 }}>
+          {(
+              <Pressable onPress={() => setPaying(true)} disabled={!s.sel.length} accessibilityRole="button" accessibilityLabel="Paid by" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 40 }}>
                 <Txt v="caption" color="muted" style={{ fontSize: 14 }}>Paid by</Txt>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt v="semi" color="accent">{nameOf(s.payer ?? 'me')}</Txt><Icon name="chevron-down" size={16} color={t.accent} /></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt v="semi" color="accent">{nameOf(s.payer ?? 'me')}</Txt>{s.sel.length ? <Icon name="chevron-down" size={16} color={t.accent} /> : null}</View>
               </Pressable>
           )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderRadius: 12, backgroundColor: t.surface2, paddingHorizontal: 12 }}>

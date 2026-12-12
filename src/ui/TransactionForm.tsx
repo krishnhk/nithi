@@ -65,7 +65,7 @@ function PickCell({ label, value, icon, active, onPress }: { label: string; valu
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: active }}
-      style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, paddingHorizontal: 14, backgroundColor: t.surface, borderWidth: 1, borderColor: active ? t.accent : t.line, borderRadius: t.r, ...t.lift, opacity: pressed ? 0.6 : 1 })}>
+      style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: t.surface, borderWidth: 1, borderColor: active ? t.accent : t.line, borderRadius: t.r, ...t.lift, opacity: pressed ? 0.6 : 1 })}>
       <Icon name={icon as never} size={18} color={active ? t.accent : t.muted} />
       <View style={{ flex: 1, gap: 1 }}>
         <Txt v="caption" color="muted" style={{ fontSize: 12 }}>{label}</Txt>
@@ -106,6 +106,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   const v = watch(); const transfer = v.type === 'transfer';
   const cat = categories.find(c => c.id === v.categoryId), catRoot = cat ? rootOf(categories, cat) : undefined, from = accounts.find(a => a.id === v.accountId), to = accounts.find(a => a.id === v.toAccountId);
   const fromStyle = from ? accountStyle(from.type) : undefined, toStyle = to ? accountStyle(to.type) : undefined;
+  const withFriend = mode === 'new' && !!initial.loan && !!initial.person; // opened from a friend's screen: the friend is fixed
   const loan = v.loan === 'lent' || v.loan === 'borrowed' ? v.loan : null, who = people.find(p => p.id === v.person)?.name;
   const tagged = !transfer && !loan && !shared?.loanWith, picked = cleanTags(v.tags);
   const setTags = (l: string[]) => setValue('tags', cleanTags(l), { shouldDirty: true });
@@ -153,9 +154,9 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   const isOpen = (k: Exclude<Open, null>) => (DATE_TIME_AS_POPUP ? sheet === k : open === k);
 
   return (
-    <FormScreen title={edit ? `Edit ${shared?.loanWith ? (shared.settled ? 'repayment' : v.type === 'expense' ? 'loan (lent)' : 'loan (borrowed)') : loan ? 'loan' : v.type}` : 'New transaction'} footer={edit && onDelete ? <View style={{ flexDirection: 'row', gap: 10 }}><Pressable onPress={() => setSheet('delete')} accessibilityRole="button" accessibilityLabel="Delete transaction" style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: t.danger + '66', backgroundColor: t.danger + '14', opacity: pressed ? 0.7 : 1 })}><Icon name="trash-2" size={20} color={t.danger} /></Pressable><View style={{ flex: 1 }}><Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} /></View></View> : <Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
+    <FormScreen title={edit ? `Edit ${shared?.loanWith ? (shared.settled ? 'repayment' : v.type === 'expense' ? 'loan (lent)' : 'loan (borrowed)') : loan ? 'loan' : v.type}` : withFriend && who ? `Loan with ${who}` : 'New transaction'} footer={edit && onDelete ? <View style={{ flexDirection: 'row', gap: 10 }}><Pressable onPress={() => setSheet('delete')} accessibilityRole="button" accessibilityLabel="Delete transaction" style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: t.danger + '66', backgroundColor: t.danger + '14', opacity: pressed ? 0.7 : 1 })}><Icon name="trash-2" size={20} color={t.danger} /></Pressable><View style={{ flex: 1 }}><Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} /></View></View> : <Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
       {!edit && !shared?.loanWith && <Controller control={control} name="type" render={({ field }) => (
-        <Segmented options={TABS} value={(loan ?? field.value) as Kind} onChange={k => {
+        <Segmented options={withFriend ? TABS.filter(x => x.key === 'lent' || x.key === 'borrowed') : TABS} value={(loan ?? field.value) as Kind} onChange={k => {
           const quiet = (n: keyof Values, val: string) => setValue(n, val as never, { shouldValidate: false, shouldDirty: true });
           setOpen(null); quiet('categoryId', '');
           if (k === 'lent' || k === 'borrowed') { quiet('type', k === 'lent' ? 'expense' : 'income'); quiet('loan', k); setSp(emptySplit); }
@@ -167,7 +168,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
 
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         {edit && shared?.loanWith && <DetailRow label={v.type === 'income' ? 'Received from' : shared.settled ? 'Paid to' : 'Lent to'} value={people.find(p => p.id === shared.loanWith)?.name} icon="users" />}
-        {loan && <DetailRow label={loan === 'lent' ? 'Lent to' : 'Borrowed from'} value={who} placeholder="Choose" icon="users" onPress={() => { setOpen(null); setSheet('person'); }} />}
+        {loan && <DetailRow label={loan === 'lent' ? 'Lent to' : 'Borrowed from'} value={who} placeholder="Choose" icon="users" onPress={withFriend ? undefined : () => { setOpen(null); setSheet('person'); }} />}
         {!transfer && !loan && !shared?.loanWith && <DetailRow label="Category" value={cat?.name} placeholder="Choose" icon={catRoot?.icon} color={catRoot?.color} onPress={() => { setOpen(null); setSheet('category'); }} last={friendPaid && v.type === 'expense'} />}
         {!(friendPaid && v.type === 'expense') && <DetailRow label={transfer ? 'From' : v.type === 'income' ? 'Received in' : 'Paid from'} value={from?.name} placeholder="Choose" icon={fromStyle?.icon ?? 'credit-card'} color={fromStyle?.color} onPress={() => { setOpen(null); setSheet('account'); }} last={!transfer} />}
         {transfer && <DetailRow label="To" value={to?.name} placeholder="Choose" icon={toStyle?.icon ?? 'credit-card'} color={toStyle?.color} onPress={() => { setOpen(null); setSheet('to'); }} last />}
@@ -178,59 +179,61 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
       </View>
       {!DATE_TIME_AS_POPUP && open === 'date' && <Card style={{ paddingHorizontal: 16 }}><CalendarPanel value={v.date} onChange={d => { set('date', d); setOpen(null); }} /></Card>}
       {!DATE_TIME_AS_POPUP && open === 'time' && <Card style={{ paddingHorizontal: 16 }}><TimePanel value={v.time} onChange={tm => set('time', tm)} /></Card>}
-      {tagged && (
-        <View>
+      <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+        {tagged && (
           <Pressable onPress={() => { setOpen(null); setSheet('tags'); }} accessibilityRole="button" accessibilityLabel={`Tags: ${picked.length ? picked.join(', ') : 'none'}`}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}>
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}>
             <Icon name="tag" size={18} color={t.muted} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt v="h">Tags</Txt>
-              <Txt v="caption" color="muted" numberOfLines={1}>{picked.length ? picked.join(', ') : 'Add a tag'}</Txt>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, overflow: 'hidden' }}>
+              {picked.length ? <>
+                {picked.slice(0, 3).map(g => <View key={g} style={{ borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3, backgroundColor: t.accent + '1F', flexShrink: 1 }}><Txt v="semi" color="accent" numberOfLines={1} style={{ fontSize: 12.5 }}>{g}</Txt></View>)}
+                {picked.length > 3 ? <Txt v="semi" color="muted" style={{ fontSize: 12.5 }}>+{picked.length - 3}</Txt> : null}
+              </> : <Txt v="body" color="muted" style={{ fontSize: 15 }}>Add a tag</Txt>}
             </View>
-            {picked.length ? <View style={{ backgroundColor: t.accentSoft, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}><Txt v="semi" style={{ fontSize: 13, color: t.accent }}>{picked.length}</Txt></View> : null}
-            <Icon name="chevron-right" size={18} color={t.muted} />
+            <Icon name="chevron-right" size={16} color={t.muted} />
           </Pressable>
+        )}
+        <View style={{ borderTopWidth: tagged ? 1 : 0, borderTopColor: t.line }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icon name="message-square" size={18} color={t.muted} />
+            <Controller control={control} name="title" render={({ field }) => (
+              <TextInput value={field.value} onChangeText={field.onChange} placeholder="Add a note" placeholderTextColor={t.muted} accessibilityLabel="Description" style={[input, { minHeight: 54, flex: 1 }]} />
+            )} />
+          </View>
+          {!!v.note && <>{divider}<Controller control={control} name="note" render={({ field }) => (
+            <TextInput value={field.value} onChangeText={field.onChange} placeholder="Notes" placeholderTextColor={t.muted} accessibilityLabel="Notes" multiline style={[input, { minHeight: 56, textAlignVertical: 'top', paddingTop: 12 }]} />
+          )} /></>}
         </View>
-      )}
+      </Card>
       {loan && errors.person?.message ? err(errors.person.message) : null}
       {err(errors.title?.message ?? errors.categoryId?.message ?? errors.accountId?.message ?? errors.toAccountId?.message ?? errors.date?.message ?? errors.time?.message)}
 
       {edit && shared?.loanWith && <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>{shared.settled ? 'Repayments' : 'Loans'} don&apos;t count as income or expenses. Changing the amount or date also updates {people.find(p => p.id === shared.loanWith)?.name ?? 'your friend'}&apos;s balance.</Txt>}
 
-      <View style={{ paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Icon name="message-square" size={18} color={t.muted} />
-          <Controller control={control} name="title" render={({ field }) => (
-            <TextInput value={field.value} onChangeText={field.onChange} placeholder="Add a note" placeholderTextColor={t.muted} accessibilityLabel="Description" style={[input, { minHeight: 46, flex: 1 }]} />
-          )} />
-        </View>
-        {!!v.note && <>{divider}<Controller control={control} name="note" render={({ field }) => (
-          <TextInput value={field.value} onChangeText={field.onChange} placeholder="Notes" placeholderTextColor={t.muted} accessibilityLabel="Notes" multiline style={[input, { minHeight: 56, textAlignVertical: 'top', paddingTop: 12 }]} />
-        )} /></>}
-      </View>
-
-      {v.type === 'expense' && !loan && !edit && <View style={{ paddingHorizontal: 4, marginTop: 14 }}><SplitSection embedded value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} /></View>}
+      {v.type === 'expense' && !loan && !edit && <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}><SplitSection embedded value={sp} onChange={setSp} total={total} hasAccount={!!v.accountId} /></Card>}
 
       {edit && shared?.myShare !== undefined && (() => {
         const nameOf = (id?: string) => people.find(p => p.id === id)?.name ?? 'Friend', mine = shared.myShare ?? 0, payer = shared.paidBy;
         const rows = [{ k: 'You', v: mine, note: payer ? `you owe ${nameOf(payer)}` : 'your share' }, ...(payer ? [] : ledger.filter(e => e.txId === shared.id).map(e => ({ k: nameOf(e.personId), v: e.amount, note: 'owes you' })))];
         return (
-          <View style={{ paddingHorizontal: 4, marginTop: 14, gap: 4 }}>
+          <>
+          <Card style={{ paddingVertical: 12, paddingHorizontal: 16, gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Txt v="h">Split with friends</Txt>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icon name="users" size={18} color={t.muted} /><Txt v="h">Split with friends</Txt></View>
               <Txt v="caption" color="muted">Paid by {payer ? nameOf(payer) : 'you'}</Txt>
             </View>
             {rows.map((r, i) => (
               <View key={i} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 50 }}>
-                <View><Txt v="semi">{r.k}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>{r.note}</Txt></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Avatar name={r.k} size={30} /><View><Txt v="semi">{r.k}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>{r.note}</Txt></View></View>
                 <Txt v="semi">{inr(r.v)}</Txt>
               </View>
             ))}
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 40, borderTopWidth: 1, borderTopColor: t.line }}>
-              <Txt v="caption" color="muted">Total</Txt><Txt v="caption" color="muted">{inr(Number(v.amount) || 0)}</Txt>
-            </View>
-            <Txt v="caption" color="muted">Counts {inr(mine)} in your reports. To change the split, delete this and add it again.</Txt>
+          </Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4, marginTop: -4 }}>
+            <Icon name="mc:information" size={16} color={t.muted} />
+            <Txt v="caption" color="muted" style={{ flex: 1, fontSize: 12 }}>Delete and add again to change it.</Txt>
           </View>
+          </>
         );
       })()}
 
@@ -263,46 +266,43 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         ) : null}
         <View style={{ height: 8 }} />
       </Popup>
-      <Popup visible={sheet === 'tags'} onClose={() => { setSheet(null); setTagDraft(''); }} title="Tags"
-        action={picked.length ? <Txt v="caption" color="muted" style={{ fontFamily: t.font.semi }}>{picked.length} selected</Txt> : undefined}>
+      <Popup visible={sheet === 'tags'} onClose={() => { setSheet(null); setTagDraft(''); }} title="Tags">
         {(() => {
           const q = normTag(tagDraft), pool = allTags(useStore.getState().txns).filter(g => !picked.includes(g));
-          const long = q.length >= 3, found = q ? pool.filter(g => g.includes(q)) : [], matches = found.slice(0, TAG_LIMIT), hidden = found.length - matches.length, canCreate = long && !picked.includes(q) && !pool.includes(q);
-          const label = (x: string) => <Txt v="label" color="muted" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 0.8, paddingBottom: 8 }}>{x}</Txt>;
+          const sectionLabel = (x: string) => <Txt v="label" color="muted" style={{ fontFamily: t.font.semi, fontSize: 11, letterSpacing: 0.9, paddingBottom: 8 }}>{x}</Txt>;
+          const found = q ? pool.filter(g => g.includes(q)) : [], matches = found.slice(0, TAG_LIMIT), hidden = found.length - matches.length, canCreate = !!q && !picked.includes(q) && !pool.includes(q);
           return (
             <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, borderRadius: 14, backgroundColor: t.surface2, paddingHorizontal: 14, marginBottom: 16 }}>
-                <Icon name="tag" size={16} color={t.muted} />
-                <TextInput value={tagDraft} onChangeText={setTagDraft} placeholder="Search or add a tag" placeholderTextColor={t.muted} accessibilityLabel="Search or add a tag" maxLength={24} returnKeyType="done" onSubmitEditing={addTag}
-                  style={[{ flex: 1, height: 46, color: t.text, fontFamily: t.font.body, fontSize: 15 }, noOutline]} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, borderRadius: 14, backgroundColor: t.surface2, paddingHorizontal: 14 }}>
+                <Icon name="search" size={16} color={t.muted} />
+                <TextInput value={tagDraft} onChangeText={setTagDraft} placeholder="Search or add a tag" placeholderTextColor={t.muted} accessibilityLabel="Search or add a tag" maxLength={24} returnKeyType="done" onSubmitEditing={addTag} autoCapitalize="none" autoCorrect={false}
+                  style={[{ flex: 1, height: 46, color: t.text, fontFamily: t.font.medium, fontSize: 15 }, noOutline]} />
+                {tagDraft ? <Pressable onPress={() => setTagDraft('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear"><Icon name="x" size={16} color={t.muted} /></Pressable> : null}
               </View>
               {picked.length ? (
-                <View style={{ paddingBottom: 16 }}>
-                  {label('SELECTED')}
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                    {picked.map(g => (
-                      <Pressable key={g} onPress={() => toggleTag(g)} accessibilityRole="button" accessibilityLabel={`Remove tag ${g}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 11, paddingRight: 8, paddingVertical: 5, borderRadius: 999, backgroundColor: t.accent }}>
-                        <Txt v="semi" style={{ fontSize: 12.5, color: '#FFFFFF' }}>{g}</Txt><Icon name="x" size={13} color="#FFFFFF" />
-                      </Pressable>
-                    ))}
+                <View style={{ paddingTop: 20 }}>
+                  {sectionLabel(`SELECTED · ${picked.length}`)}
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {picked.map(g => (
+                    <Pressable key={g} onPress={() => toggleTag(g)} accessibilityRole="button" accessibilityLabel={`Remove tag ${g}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 8, paddingLeft: 10, paddingRight: 7, paddingVertical: 5, backgroundColor: t.accent + '26' }}>
+                      <Txt v="semi" color="accent" style={{ fontSize: 13 }}>{g}</Txt><Icon name="x" size={13} color={t.accent} />
+                    </Pressable>
+                  ))}
                   </View>
                 </View>
               ) : null}
-              {matches.length || canCreate ? (
-                <View style={{ paddingBottom: 16 }}>
-                  {matches.length ? label('MATCHING') : null}
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                    {canCreate ? <Pressable onPress={addTag} accessibilityRole="button" accessibilityLabel={`Create tag ${q}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 9, paddingRight: 11, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: t.accent }}><Icon name="plus" size={13} color={t.accent} /><Txt v="semi" style={{ fontSize: 12.5, color: t.accent }}>Create “{q}”</Txt></Pressable> : null}
-                    {matches.map(g => (
-                      <Pressable key={g} onPress={() => { toggleTag(g); setTagDraft(''); }} accessibilityRole="button" accessibilityLabel={`Add tag ${g}`} style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999, backgroundColor: t.surface2 }}>
-                        <Txt v="semi" style={{ fontSize: 12.5 }}>{g}</Txt>
-                      </Pressable>
-                    ))}
-                  </View>
-                  {hidden > 0 ? <Txt v="caption" color="muted" style={{ paddingTop: 8 }}>{`${hidden} more matches. Keep typing to narrow down.`}</Txt> : null}
+              {matches.length ? (
+                <View style={{ paddingTop: 20 }}>
+                  {sectionLabel('SUGGESTIONS')}
+                  {matches.map((g, i) => (
+                    <Pressable key={g} onPress={() => { toggleTag(g); setTagDraft(''); }} accessibilityRole="button" accessibilityLabel={`Add tag ${g}`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+                      <Icon name="tag" size={16} color={t.muted} /><Txt v="body" numberOfLines={1} style={{ flex: 1 }}>{g}</Txt>
+                    </Pressable>
+                  ))}
+                  {hidden > 0 ? <Txt v="caption" color="muted" style={{ paddingTop: 6 }}>{`${hidden} more matches. Keep typing to narrow down.`}</Txt> : null}
                 </View>
               ) : null}
-              <View style={{ paddingBottom: 8 }}><Button label="Done" onPress={() => { addTag(); setSheet(null); }} /></View>
+              <View style={{ paddingTop: 16, paddingBottom: 8 }}><Button variant={canCreate ? 'accent' : 'primary'} label={canCreate ? `Create “${q}”` : 'Done'} onPress={() => { addTag(); if (!canCreate) setSheet(null); }} /></View>
             </>
           );
         })()}

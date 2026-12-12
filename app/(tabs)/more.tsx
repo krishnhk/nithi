@@ -37,7 +37,7 @@ export default function More() {
             {g.rows.map((r, i) => (
               <Pressable key={r.label} onPress={() => router.push(r.to === '/category/manage' ? { pathname: '/category/manage', params: { kind: 'expense' } } : (r.to as never))} accessibilityRole="button" accessibilityLabel={r.label}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 58, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-                <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={r.icon} size={18} color={t.muted} /></View>
+                <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={r.icon} size={15} color={t.muted} /></View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Txt v="semi">{r.label}</Txt>
                   {r.hint && <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{r.hint}</Txt>}

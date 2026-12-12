@@ -14,7 +14,6 @@ import { Icon } from '../src/ui/Icon';
 import { Card } from '../src/ui/Card';
 import { Button } from '../src/ui/Button';
 import { inr } from '../src/ui/format';
-import { Poster, PosterSheet, usePosterColors } from '../src/ui/Poster';
 
 function AccountRow({ a, last }: { a: Account; last: boolean }) {
   const t = useTheme(); const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type);
@@ -38,7 +37,7 @@ function monthFlow(a: Account, txns: Txn[]) {
   return { inn, out };
 }
 
-/** One account as a neutral card: its type colour on the icon tile only, so it never blends with the green poster. */
+/** One account as a neutral card: its type colour on the icon tile only, so it never blends with the page. */
 function AccountCard({ a }: { a: Account }) {
   const router = useRouter(); const { txns, ledger, settings } = useStore(); const t = useTheme(), st = accountStyle(a.type), { inn, out } = monthFlow(a, txns);
   return (
@@ -64,7 +63,7 @@ function AccountCard({ a }: { a: Account }) {
 }
 
 export default function Accounts() {
-  const t = useTheme(); const pc = usePosterColors(); const router = useRouter(); const { accounts, txns, ledger } = useStore();
+  const t = useTheme(); const router = useRouter(); const { accounts, txns, ledger } = useStore();
   const active = accounts.filter(a => !a.archived), archived = accounts.filter(a => a.archived);
   const header = <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Accounts</Txt>;
   if (!active.length) {
@@ -82,26 +81,21 @@ export default function Accounts() {
   const flows = active.map(a => monthFlow(a, txns)), flowIn = flows.reduce((n, f) => n + f.inn, 0), flowOut = flows.reduce((n, f) => n + f.out, 0);
   const ordered = ACC_TYPES.flatMap(type => active.filter(a => a.type === type));
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Poster header={
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: pc.chip, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="chevron-left" size={20} color={pc.ink} />
-        </Pressable>}>
-        <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8, color: pc.ink }}>Accounts</Txt>
-        <Txt v="label" style={{ color: pc.soft }}>Combined balance</Txt>
+    <Screen rule ruleGap={14} header={header}>
+      <View style={{ gap: 4 }}>
+        <Txt v="label" color="muted">Combined balance</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <Txt v="display" style={{ fontSize: 40, lineHeight: 48, letterSpacing: -1.4, color: pc.ink, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(totalBalance(accounts, txns, ledger))}</Txt>
+          <Txt v="display" style={{ fontSize: 40, lineHeight: 48, letterSpacing: -1.4, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(totalBalance(accounts, txns, ledger))}</Txt>
           <Pressable onPress={() => router.push('/account/new')} hitSlop={14} accessibilityRole="button" accessibilityLabel="Add account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.5 : 1 })}>
-            <Icon name="plus" size={15} color={pc.ink} /><Txt v="label" style={{ fontFamily: t.font.semi, color: pc.ink }}>Add account</Txt>
+            <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add account</Txt>
           </Pressable>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
-          <Txt v="caption" style={{ color: pc.soft }}>This month</Txt>
-          <View style={{ backgroundColor: pc.chip, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt v="caption" style={{ color: pc.ink, fontFamily: t.font.semi }}>In {inr(flowIn)}</Txt></View>
-          <View style={{ backgroundColor: pc.chip, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt v="caption" style={{ color: pc.ink, fontFamily: t.font.semi }}>Out {inr(flowOut)}</Txt></View>
+          <Txt v="caption" color="muted">This month</Txt>
+          <View style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt v="caption" style={{ fontFamily: t.font.semi }}>In {inr(flowIn)}</Txt></View>
+          <View style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt v="caption" style={{ fontFamily: t.font.semi }}>Out {inr(flowOut)}</Txt></View>
         </View>
-      </Poster>
-      <PosterSheet>
+      </View>
       <Txt v="label" color="muted">{active.length} account{active.length === 1 ? '' : 's'}</Txt>
       <View style={{ gap: 12 }}>{ordered.map(a => <AccountCard key={a.id} a={a} />)}</View>
 
@@ -113,7 +107,6 @@ export default function Accounts() {
           </Card>
         </>
       )}
-      </PosterSheet>
-    </View>
+    </Screen>
   );
 }
