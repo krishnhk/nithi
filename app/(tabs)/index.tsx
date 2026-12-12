@@ -10,14 +10,13 @@ import { Screen } from '../../src/ui/Screen';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
-import { Poster, PosterSheet, usePosterColors } from '../../src/ui/Poster';
 import { NavIcon } from '../../src/ui/NavIcon';
 import { Button } from '../../src/ui/Button';
 import { inr } from '../../src/ui/format';
 import { useRouter } from 'expo-router';
 
 export default function Home() {
-  const t = useTheme(); const router = useRouter(); const pc = usePosterColors();
+  const t = useTheme(); const router = useRouter();
   const { txns, categories, accounts, ledger } = useStore(); const month = monthOf(TODAY); // Home always shows the current month; history lives in Insights
   const unread = useStore(s => s.notices.reduce((n, x) => n + (x.read || x.kind === 'daily' ? 0 : 1), 0));
   const [a, z] = monthBounds(month);
@@ -58,27 +57,15 @@ export default function Home() {
     );
   }
 
-  // Green poster with the coin and balance; this month and the biggest changes sit on a rounded sheet over it.
-  const ink = pc.ink, soft = pc.soft, chip = pc.chip;
+  // The coin and the balance sit centred on the page; this month and the biggest changes follow.
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Poster height={380} header={
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Txt accessibilityRole="header" style={{ fontFamily: t.font.brand, fontSize: 38, lineHeight: 44, color: ink }}>nithi</Txt>
-          <Pressable onPress={() => router.push('/notifications')} hitSlop={6} accessibilityRole="button" accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: chip, alignItems: 'center', justifyContent: 'center' }}>
-            <NavIcon name="bell" size={19} duo={unread > 0} color={ink} />
-            {unread > 0 && <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: t.danger, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 10, lineHeight: 13, color: '#FFFFFF' }}>{unread > 9 ? '9+' : unread}</Txt></View>}
-          </Pressable>
-        </View>}>
-        <View style={{ alignItems: 'center' }}>
-          <HomeAnimation height={104} onPoster />
-          <Txt v="label" style={{ color: soft, marginTop: 6 }}>Total available balance</Txt>
-          <Txt v="display" style={{ fontSize: 44, lineHeight: 52, letterSpacing: -1.4, color: ink }}>{inr(totalBalance(accounts, txns, ledger))}</Txt>
-          <RotateHint color={soft} />
-        </View>
-      </Poster>
-      <PosterSheet scroll={false}>
+    <Screen header={header} wash>
+      <View style={{ alignItems: 'center', paddingTop: 6, paddingBottom: 4 }}>
+        <HomeAnimation height={104} />
+        <Txt v="label" color="muted" style={{ marginTop: 6 }}>Total available balance</Txt>
+        <Txt v="display" style={{ fontSize: 46, lineHeight: 54, letterSpacing: -1.4 }}>{inr(totalBalance(accounts, txns, ledger))}</Txt>
+        <RotateHint />
+      </View>
           <Txt v="label" color="muted">This month · {MONTHS[+month.slice(5) - 1]}</Txt>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {([['Income', <Amt key="i" value={T.income} sign v="value" color="income" />], ['Expenses', <Amt key="e" value={-T.expense} sign v="value" color="expense" />]] as const).map(([label, val]) => (
@@ -101,7 +88,7 @@ export default function Home() {
             {movers.map((m, i) => {
               const fresh = m.was === 0, tone = fresh ? t.muted : m.d > 0 ? t.danger : t.income;
               return (
-                <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
                   <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: m.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={m.icon as never} size={18} color={m.color} /></View>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Txt v="semi" numberOfLines={1}>{m.name}</Txt>
@@ -120,7 +107,6 @@ export default function Home() {
           </View>
         </View>
       )}
-      </PosterSheet>
-    </View>
+    </Screen>
   );
 }
