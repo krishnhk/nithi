@@ -52,7 +52,8 @@
             "useLegacyPackaging": true
           }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "scheme": "nithi",
     "platforms": [

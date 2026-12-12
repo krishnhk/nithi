@@ -29,6 +29,7 @@ interface State {
   addAccount: (a: Omit<Account, "id" | "archived">) => string;
   setDefaultAccount: (id: string) => void;
   setReminder: (on: boolean, time?: string) => void;
+  setAppLock: (on: boolean, after?: number) => void;
   /** Replace everything with a backup. */
   restore: (d: Snapshot) => void;
   /** Remove all accounts, transactions and goals; categories return to the defaults. */
@@ -84,8 +85,9 @@ export const useStore = create<State>()(persist((set, get) => ({
   removeNotice: id => set(s => ({ notices: s.notices.filter(x => x.id !== id) })),
   pruneNotices: () => set(s => { const keep = s.notices.filter(n => Date.now() - new Date(n.at).getTime() < NOTICE_DAYS * 864e5); return keep.length === s.notices.length ? s : { notices: keep }; }),
   settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: CASH_ACCOUNT.id, reminderOn: false, reminderTime: '21:00', onboarded: false },
+  setAppLock: (on, after) => set(s => ({ settings: { ...s.settings, appLock: on, lockAfter: after ?? s.settings.lockAfter ?? 1 } })),
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
-  restore: d => set(s => ({ budgets: d.budgets ?? [], people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, onboarded: true } })),
+  restore: d => set(s => ({ budgets: d.budgets ?? [], people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, appLock: s.settings.appLock, lockAfter: s.settings.lockAfter, onboarded: true } })),
   eraseAll: () => set(s => ({ budgets: [], people: [], ledger: [], accounts: [CASH_ACCOUNT], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: CASH_ACCOUNT.id, upiId: '' } })),
   finishOnboarding: () => set(s => ({ settings: { ...s.settings, onboarded: true } })),
   setUpiId: upiId => set(s => ({ settings: { ...s.settings, upiId } })),

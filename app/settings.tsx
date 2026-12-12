@@ -10,11 +10,12 @@ import { Button } from '../src/ui/Button';
 import { pickBackup, shareText, stamp, toBackup, toCsv, type Snapshot } from '../src/lib/dataIO';
 import { cancelDaily, remindersScheduled, scheduleDaily } from '../src/lib/reminder';
 import { Label, Row } from '../src/ui/SettingsRow';
+import { useRouter } from 'expo-router';
 
 const THEMES: { key: SettingsT['theme']; label: string; hint: string }[] = [{ key: 'system', label: 'System', hint: 'Follows your phone' }, { key: 'light', label: 'Light', hint: 'Always light' }, { key: 'dark', label: 'Dark', hint: 'Always dark' }];
 
 export default function Settings() {
-  const t = useTheme();
+  const t = useTheme(); const router = useRouter();
   const { accounts, categories, txns, goals, people, ledger, budgets, settings, setTheme, setReminder, restore, eraseAll } = useStore();
   const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase'>(null);
   const [notice, setNotice] = useState<null | { title: string; body: string }>(null);
@@ -50,6 +51,9 @@ export default function Settings() {
 
       <Label>Reminders</Label>
       <Row icon="bell" title="Daily reminder" toggle={settings.reminderOn} onPress={flipReminder} last />
+
+      <Label>Security</Label>
+      <Row icon="lock" title="App lock" value={settings.appLock ? 'On' : 'Off'} onPress={() => router.push('/app-lock')} last />
 
       <Label>Backup</Label>
       <View>

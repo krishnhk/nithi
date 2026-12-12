@@ -21,6 +21,7 @@ import { TODAY } from '../src/domain/clock';
 import { inr } from '../src/ui/format';
 import { BlurTargetView } from 'expo-blur';
 import { BlurTargetContext } from '../src/ui/Popup';
+import { AppLock } from '../src/ui/AppLock';
 
 /** Keeps "X owes you" notifications in step with the ledger, and opens the person's reminder when one is tapped. */
 function OweAlerts() {
@@ -124,6 +125,7 @@ export default function Root() {
         <OweAlerts />
         <RotateToGraph />
         {!onboarded && <Redirect href="/welcome" />}
+        <AppLock />
         {intro && <AnimatedSplash onDone={done} />}
       </View>
     </SafeAreaProvider>
