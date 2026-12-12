@@ -13,7 +13,7 @@ import { inr } from '../../src/ui/format';
 import { Txt } from '../../src/ui/Txt';
 import { Icon } from '../../src/ui/Icon';
 import { Button } from '../../src/ui/Button';
-import { Popup } from '../../src/ui/Popup';
+import { ConfirmPopup } from '../../src/ui/ConfirmPopup';
 
 export default function Person() {
   const t = useTheme(); const insets = useSafeAreaInsets(); const router = useRouter(); const p = useLocalSearchParams<{ id: string }>();
@@ -75,13 +75,7 @@ export default function Person() {
         {!bal && (
           <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" accessibilityLabel="Remove person" hitSlop={10} style={{ alignSelf: 'center', paddingVertical: 12 }}><Txt v="semi" color="danger">Remove {person.name}</Txt></Pressable>
         )}
-        <Popup visible={confirm} onClose={() => setConfirm(false)} title={`Remove ${person.name}?`}>
-          <Txt v="caption" color="muted" style={{ fontSize: 14, marginTop: 4, marginBottom: 16 }}>Their shared history will be deleted. This can&apos;t be undone.</Txt>
-          <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
-            <View style={{ flex: 1 }}><Button label="Cancel" variant="secondary" onPress={() => setConfirm(false)} /></View>
-            <View style={{ flex: 1 }}><Button label="Remove" variant="danger" onPress={() => { setConfirm(false); removePerson(person.id); router.back(); }} /></View>
-          </View>
-        </Popup>
+        <ConfirmPopup visible={confirm} title={`Remove ${person.name}?`} detail="Their shared history will be deleted. This can't be undone." confirmLabel="Yes, remove" onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); removePerson(person.id); router.back(); }} />
       </Screen>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom }}>
         {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => router.push({ pathname: '/remind/[id]', params: { id: person.id } })} /></View>}<View style={{ flex: 1 }}><Button label={owes ? 'Settle up' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>You&apos;re all settled with {person.name}.</Txt>}

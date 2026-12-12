@@ -22,6 +22,7 @@ import { inr } from '../src/ui/format';
 import { BlurTargetView } from 'expo-blur';
 import { BlurTargetContext } from '../src/ui/Popup';
 import { AppLock } from '../src/ui/AppLock';
+import { useAutoBackup } from '../src/lib/autoBackup';
 
 /** Keeps "X owes you" notifications in step with the ledger, and opens the person's reminder when one is tapped. */
 function OweAlerts() {
@@ -98,6 +99,7 @@ export default function Root() {
   const [hydrated, setHydrated] = useState(useStore.persist.hasHydrated()); // saved data is read from the phone before any screen shows
   useEffect(() => { if (!hydrated) return useStore.persist.onFinishHydration(() => setHydrated(true)); }, [hydrated]);
   const ready = loaded && hydrated;
+  useAutoBackup();
   const onboarded = useStore(s => s.settings.onboarded);
   const t = useTheme(), currency = useStore(s => s.settings.currency ?? 'INR'); const [intro, setIntro] = useState(true); const done = useCallback(() => setIntro(false), []);
   useEffect(() => {

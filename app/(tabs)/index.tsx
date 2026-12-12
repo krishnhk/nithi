@@ -69,17 +69,13 @@ export default function Home() {
           <Txt v="label" color="muted">This month · {MONTHS[+month.slice(5) - 1]}</Txt>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {([['Income', <Amt key="i" value={T.income} sign v="value" color="income" />], ['Expenses', <Amt key="e" value={-T.expense} sign v="value" color="expense" />]] as const).map(([label, val]) => (
-              <View key={label} style={{ flex: 1, backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingVertical: 9, paddingHorizontal: 14, gap: 1 }}>
+              <View key={label} style={{ flex: 1, backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingVertical: 9, paddingHorizontal: 14, gap: 1, alignItems: 'center' }}>
                 <Txt v="label" color="muted">{label}</Txt>{val}
               </View>
             ))}
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingVertical: 9, paddingHorizontal: 14 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 11, backgroundColor: saved ? t.accentSoft : t.warn + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={saved ? 'arrow-up-right' : 'arrow-down-right'} size={18} color={saved ? t.accent : t.warn} /></View>
-            <View style={{ flex: 1, gap: 0 }}>
-              <Txt v="h">{inr(Math.abs(T.savings))} {saved ? 'saved' : 'overspent'}</Txt>
-              <Txt v="caption" color="muted">{T.income > 0 ? (saved ? `${Math.abs(T.rate)}% of your income this month` : `${Math.abs(T.rate)}% more than you earned this month`) : 'No income recorded this month'}</Txt>
-            </View>
+          <View style={{ alignItems: 'center', backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14 }}>
+            <Txt v="caption" color="muted"><Txt v="caption" style={{ color: saved ? t.accent : t.warn, fontFamily: t.font.bold }}>{inr(Math.abs(T.savings))} {saved ? 'saved' : 'overspent'}</Txt>{T.income > 0 ? ` · ${Math.abs(T.rate)}% of income` : ' · no income recorded'}</Txt>
           </View>
       {movers.length > 0 && (
         <View style={{ gap: 8 }}>

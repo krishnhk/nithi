@@ -20,6 +20,7 @@ import { AmountInput } from './AmountInput';
 import { CalendarPanel } from './CalendarPanel';
 import { TimePanel } from './TimePanel';
 import { AccountSheet, CategorySheet } from './Pickers';
+import { ConfirmPopup } from './ConfirmPopup';
 import { Popup } from './Popup';
 import { Segmented } from './Segmented';
 import { inr } from './format';
@@ -237,12 +238,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         );
       })()}
 
-      {edit && onDelete && (
-        <Popup visible={sheet === 'delete'} onClose={() => setSheet(null)} title="Delete this transaction?">
-          <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 16 }}>It will be removed from your balances, budgets and reports. This can&apos;t be undone.</Txt>
-          <View style={{ gap: 10, paddingBottom: 8 }}><Button label="Delete" variant="danger" onPress={() => { setSheet(null); onDelete(); }} /><Button label="Cancel" variant="secondary" onPress={() => setSheet(null)} /></View>
-        </Popup>
-      )}
+      {edit && onDelete && <ConfirmPopup visible={sheet === 'delete'} title="Delete this transaction?" detail="It will be removed from your balances, budgets and reports. This can't be undone." onCancel={() => setSheet(null)} onConfirm={() => { setSheet(null); onDelete(); }} />}
       {DATE_TIME_AS_POPUP && <>
         <Popup visible={sheet === 'date'} onClose={() => setSheet(null)} title="Choose date"><CalendarPanel value={v.date} onChange={d => { set('date', d); setSheet(null); }} /></Popup>
         <Popup visible={sheet === 'time'} onClose={() => setSheet(null)} title="Choose time" action={<Pressable onPress={() => set('time', nowHHmm())} hitSlop={10} accessibilityRole="button" accessibilityLabel="Set to now" style={{ height: 34, paddingHorizontal: 12, borderRadius: 999, backgroundColor: t.surface2, justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 13.5 }}>Now</Txt></Pressable>}><TimePanel value={v.time} onChange={tm => set('time', tm)} /><View style={{ paddingBottom: 8 }}><Button label="Done" onPress={() => setSheet(null)} /></View></Popup>

@@ -19,6 +19,7 @@ export default function Configuration() {
   const [pick, setPick] = useState(false);
   const [dlg, setDlg] = useState<null | 'upi' | 'currency'>(null);
   const [upi, setUpi] = useState('');
+  const upiOk = /^[a-z0-9._-]{2,}@[a-z][a-z0-9]{1,}$/i.test(upi.trim());
   const def = accounts.find(a => a.id === settings.defaultAccountId);
   return (
     <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Configuration</Txt>}>
@@ -47,9 +48,10 @@ export default function Configuration() {
         <View style={{ height: 12 }} />
       </Popup>
       <Popup visible={dlg === 'upi'} onClose={() => setDlg(null)} title="UPI ID">
-        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 12 }}>Added to payment reminders you send to friends, so they can pay you back in one tap.</Txt>
-        <TextField label="UPI ID" value={upi} onChangeText={setUpi} placeholder="name@bank" autoCapitalize="none" autoCorrect={false} />
-        <View style={{ paddingTop: 14, paddingBottom: 8 }}><Button label="Save" onPress={() => { setUpiId(upi.trim()); setDlg(null); }} /></View>
+        <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 12 }}>Used in payment reminders you send.</Txt>
+        <TextField label="UPI ID" value={upi} onChangeText={setUpi} placeholder="name@bank" autoCapitalize="none" autoCorrect={false} error={upi.trim() && upi.includes('@') && !upiOk ? 'Use the form name@bank' : undefined} />
+        {upiOk ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}><Icon name="check-circle" size={15} color={t.accent} /><Txt v="caption" color="accent">Looks good</Txt></View> : null}
+        <View style={{ paddingTop: 14, paddingBottom: 8 }}><Button label="Save" disabled={!!upi.trim() && !upiOk} onPress={() => { setUpiId(upi.trim()); setDlg(null); }} /></View>
       </Popup>
       <AccountSheet visible={pick} onClose={() => setPick(false)} title="Default account" selected={settings.defaultAccountId} onSelect={id => { setDefaultAccount(id); setPick(false); }} />
     </Screen>

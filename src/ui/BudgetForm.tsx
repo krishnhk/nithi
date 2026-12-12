@@ -8,6 +8,7 @@ import { Button } from './Button';
 import { AmountInput } from './AmountInput';
 import { FormScreen } from './FormScreen';
 import { Icon } from './Icon';
+import { ConfirmPopup } from './ConfirmPopup';
 import { Popup } from './Popup';
 import { inr } from './format';
 import { Txt } from './Txt';
@@ -86,12 +87,7 @@ export function BudgetForm({ month, categoryId, initialAmount, onSave, onDelete 
           </View>
         </>
       )}
-      {onDelete && (
-        <Popup visible={ask} onClose={() => setAsk(false)} title="Delete this budget?">
-          <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 16 }}>The {name} budget for {mLabel(month)} will be removed. Your spending is not affected.</Txt>
-          <View style={{ gap: 10, paddingBottom: 8 }}><Button label="Delete budget" variant="danger" onPress={() => { setAsk(false); onDelete(); }} /><Button label="Keep it" variant="secondary" onPress={() => setAsk(false)} /></View>
-        </Popup>
-      )}
+      {onDelete && <ConfirmPopup visible={ask} title="Delete this budget?" detail={`The ${name} budget for ${mLabel(month)} will be removed. Your spending is not affected.`} onCancel={() => setAsk(false)} onConfirm={() => { setAsk(false); onDelete(); }} />}
     </FormScreen>
   );
 }

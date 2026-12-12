@@ -32,7 +32,7 @@ export default function TabsLayout() {
         ),
         tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 9.5, marginTop: 2 }, tabBarItemStyle: { gap: 0, paddingHorizontal: 0, paddingVertical: 0, justifyContent: 'center', alignItems: 'center' } }}>
         {TABS.map(([name, title, icon]) => (
-          <Tabs.Screen key={name} name={name} options={{ title, tabBarLabel: ({ color }) => <Text style={{ fontFamily: t.font.semi, fontSize: 9.5, marginTop: 2, color }}>{title}</Text>, tabBarIcon: ({ focused }) => <NavIcon name={icon} size={23} duo={focused} color={focused ? t.accent : t.muted} /> }} />
+          <Tabs.Screen key={name} name={name} options={{ title, tabBarLabel: ({ color }) => <Text style={{ fontFamily: t.font.semi, fontSize: 9.5, marginTop: 2, color }}>{title}</Text>, tabBarIcon: ({ focused }) => <NavIcon name={icon} size={23} bold={focused} color={focused ? t.accent : t.muted + 'AA'} /> }} />
         ))}
       </Tabs>
       {showAdd && (

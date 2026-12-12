@@ -4,6 +4,7 @@ import { useStore } from '../store/useStore';
 import { blockedReason, categoryUsage } from '../domain/categories';
 import { Button } from './Button';
 import { Popup } from './Popup';
+import { ConfirmPopup } from './ConfirmPopup';
 import { Txt } from './Txt';
 
 /** Remove-category flow: a confirmation for unused categories, an explanation for ones that are in use. */
@@ -20,13 +21,7 @@ export function useCategoryRemoval() {
         <Txt v="caption" color="muted" style={body}>{blockedReason(cat.name, categoryUsage(cat.id, categories, txns))}</Txt>
         <View style={{ paddingBottom: 8 }}><Button label="OK" onPress={close} /></View>
       </Popup>
-      <Popup visible={mode === 'confirm'} onClose={close} title={`Remove ${cat.name}?`}>
-        <Txt v="caption" color="muted" style={body}>It will be removed from your category list. This can&apos;t be undone.</Txt>
-        <View style={{ gap: 10, paddingBottom: 8 }}>
-          <Button label="Remove" variant="danger" onPress={() => { deleteCategory(cat.id); close(); setTarget(null); }} />
-          <Button label="Cancel" variant="secondary" onPress={close} />
-        </View>
-      </Popup>
+      <ConfirmPopup visible={mode === 'confirm'} title={`Remove ${cat.name}?`} detail="It will be removed from your category list. This can't be undone." confirmLabel="Yes, remove" onCancel={close} onConfirm={() => { deleteCategory(cat.id); close(); setTarget(null); }} />
     </>
   ) : null;
   return { ask, node };

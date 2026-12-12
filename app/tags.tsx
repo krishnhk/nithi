@@ -7,12 +7,12 @@ import { allTags, normTag } from '../src/domain/tags';
 import { TODAY } from '../src/domain/clock';
 import { monthOf } from '../src/domain/dates';
 import { myShare } from '../src/domain/calc';
-import { Amt } from '../src/ui/Amt';
 import { Screen } from '../src/ui/Screen';
 import { Txt } from '../src/ui/Txt';
 import { Icon } from '../src/ui/Icon';
 import { Card } from '../src/ui/Card';
 import { Popup } from '../src/ui/Popup';
+import { ConfirmPopup } from '../src/ui/ConfirmPopup';
 import { Button } from '../src/ui/Button';
 import { noOutline } from '../src/ui/TextField';
 
@@ -60,7 +60,6 @@ export default function Tags() {
                       <Txt v="h" numberOfLines={1}>{g}</Txt>
                       <Txt v="caption" color="muted">{count(g)} {count(g) === 1 ? 'transaction' : 'transactions'}</Txt>
                     </View>
-                    {(money[g]?.exp ?? 0) > 0 ? <Amt value={money[g].exp} v="semi" style={{ fontSize: 14 }} /> : (money[g]?.inc ?? 0) > 0 ? <Amt value={money[g].inc} v="semi" color="income" style={{ fontSize: 14 }} /> : null}
                   </Pressable>
                   <Pressable onPress={() => { setEdit(g); setName(g); }} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Rename ${g}`} style={{ padding: 8 }}><Icon name="edit-2" size={18} color={t.muted} /></Pressable>
                   <Pressable onPress={() => setDel(g)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${g}`} style={{ padding: 8 }}><Icon name="trash-2" size={18} color={t.danger} /></Pressable>
@@ -85,13 +84,7 @@ export default function Tags() {
           <Button label={merging ? 'Merge' : 'Save'} disabled={!next || next === edit} onPress={() => { if (edit) renameTag(edit, next); close(); }} />
         </View>
       </Popup>
-      <Popup visible={!!del} onClose={close} title={`Remove “${del ?? ''}”?`}>
-        <Txt v="body" color="muted" style={{ paddingBottom: 14 }}>It is taken off {del ? count(del) : 0} transactions. The transactions themselves stay.</Txt>
-        <View style={{ gap: 10, paddingBottom: 8 }}>
-          <Button label="Remove" variant="danger" onPress={() => { if (del) renameTag(del, ''); close(); }} />
-          <Button label="Cancel" variant="secondary" onPress={close} />
-        </View>
-      </Popup>
+      <ConfirmPopup visible={!!del} title={`Remove “${del ?? ''}”?`} detail={`It is taken off ${del ? count(del) : 0} transactions. The transactions themselves stay.`} confirmLabel="Yes, remove" onCancel={close} onConfirm={() => { if (del) renameTag(del, ''); close(); }} />
     </Screen>
   );
 }

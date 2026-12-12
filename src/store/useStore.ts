@@ -14,6 +14,8 @@ interface State {
   /** Sets the limit for a category (null = overall) in one month, adding it or changing the existing one. */
   setBudget: (month: string, categoryId: string | null, amount: number) => void;
   removeBudget: (id: string) => void;
+  /** Remembers the automatic-backup folder (null turns it off) and when the last copy was written. */
+  setBackup: (folder: string | null, at?: string) => void;
   /** Copies the budgets of one month into another, leaving any the target month already has. Returns how many were added. */
   copyBudgets: (from: string, to: string) => number;
   /** Notifications received, newest first (kept to the latest 100). */
@@ -73,6 +75,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   budgets: [],
   setBudget: (month, categoryId, amount) => set(s => ({ budgets: s.budgets.some(b => b.month === month && b.categoryId === categoryId) ? s.budgets.map(b => (b.month === month && b.categoryId === categoryId ? { ...b, amount } : b)) : [...s.budgets, { id: 'b-' + Math.random().toString(36).slice(2, 8), month, categoryId, amount }] })),
   removeBudget: id => set(s => ({ budgets: s.budgets.filter(b => b.id !== id) })),
+  setBackup: (folder, at) => set(s => ({ settings: { ...s.settings, backupFolder: folder ?? undefined, backupAt: folder ? at ?? s.settings.backupAt : undefined } })),
   copyBudgets: (from, to) => {
     const have = new Set(get().budgets.filter(b => b.month === to).map(b => b.categoryId)), add = get().budgets.filter(b => b.month === from && !have.has(b.categoryId));
     if (add.length) set(s => ({ budgets: [...s.budgets, ...add.map(b => ({ ...b, id: 'b-' + Math.random().toString(36).slice(2, 8), month: to }))] }));
@@ -87,7 +90,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: CASH_ACCOUNT.id, reminderOn: false, reminderTime: '21:00', onboarded: false },
   setAppLock: (on, after) => set(s => ({ settings: { ...s.settings, appLock: on, lockAfter: after ?? s.settings.lockAfter ?? 1 } })),
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
-  restore: d => set(s => ({ budgets: d.budgets ?? [], people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, appLock: s.settings.appLock, lockAfter: s.settings.lockAfter, onboarded: true } })),
+  restore: d => set(s => ({ budgets: d.budgets ?? [], people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, appLock: s.settings.appLock, lockAfter: s.settings.lockAfter, backupFolder: s.settings.backupFolder, backupAt: s.settings.backupAt, onboarded: true } })),
   eraseAll: () => set(s => ({ budgets: [], people: [], ledger: [], accounts: [CASH_ACCOUNT], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: CASH_ACCOUNT.id, upiId: '' } })),
   finishOnboarding: () => set(s => ({ settings: { ...s.settings, onboarded: true } })),
   setUpiId: upiId => set(s => ({ settings: { ...s.settings, upiId } })),
