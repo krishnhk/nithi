@@ -53,14 +53,19 @@ export default function Transactions() {
           <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>Step to another month to see more.</Txt>
         </View>
       ) : (
-        <View style={{ marginTop: 4, paddingBottom: 72 }}>
+        <View style={{ marginTop: 4 }}>
           {groups.map(([date, items], gi) => (
             <View key={date} style={{ marginTop: gi === 0 ? 4 : 26, gap: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 2 }}>
-                <Txt v="label" color="muted" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 1 }}>{dayLabel(date, TODAY).toUpperCase()}</Txt>
+                <Txt v="body" style={{ fontFamily: t.font.bold, fontSize: 15 }}>{dayLabel(date, TODAY)}</Txt>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <View style={{ width: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 }}><Icon name="arrow-down" size={12} color={t.income} /><Amt value={sum(items, 'income')} v="label" color="income" style={{ fontSize: 12.5 }} /></View>
-                  <View style={{ width: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 }}><Icon name="arrow-up" size={12} color={t.expense} /><Amt value={sum(items, 'expense')} v="label" color="expense" style={{ fontSize: 12.5 }} /></View>
+                  <Amt value={sum(items, 'expense')} v="label" color="expense" style={{ fontSize: 12.5 }} />
+                  {sum(items, 'income') > 0 && (
+                    <>
+                      <Txt v="caption" color="muted">·</Txt>
+                      <Amt value={sum(items, 'income')} v="label" color="income" style={{ fontSize: 12.5 }} />
+                    </>
+                  )}
                 </View>
               </View>
               <Card style={{ paddingVertical: 0, paddingHorizontal: 14 }}>
