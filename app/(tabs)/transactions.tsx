@@ -38,7 +38,7 @@ export default function Transactions() {
         <Pressable onPress={() => router.push('/search')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Search" style={{ padding: 8 }}><Icon name="search" size={22} color={t.text} /></Pressable>
       </View>
     )}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">In</Txt><Amt value={sum(month, 'income')} v="label" color="income" /></View>
           <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">Out</Txt><Amt value={sum(month, 'expense')} v="label" color="expense" /></View>
@@ -59,9 +59,9 @@ export default function Transactions() {
           <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>Step to another month to see more.</Txt>
         </View>
       ) : (
-        <View style={{ marginTop: 4 }}>
+        <View>
           {groups.map(([date, items], gi) => (
-            <View key={date} style={{ marginTop: gi === 0 ? 4 : 26, gap: 10 }}>
+            <View key={date} style={{ marginTop: gi === 0 ? 0 : 26, gap: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 2 }}>
                 <Txt v="body" style={{ fontFamily: t.font.bold, fontSize: 15 }}>{dayLabel(date, TODAY)}</Txt>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
