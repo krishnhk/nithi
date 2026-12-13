@@ -5,6 +5,7 @@ import { useTheme } from '../src/theme/tokens';
 import { CURRENCIES, currencyOf } from '../src/domain/currency';
 import { Screen } from '../src/ui/Screen';
 import { Txt } from '../src/ui/Txt';
+import { ScreenTitle } from '../src/ui/ScreenTitle';
 import { Icon } from '../src/ui/Icon';
 import { AccountSheet } from '../src/ui/Pickers';
 import { Popup } from '../src/ui/Popup';
@@ -22,7 +23,7 @@ export default function Configuration() {
   const upiOk = /^[a-z0-9._-]{2,}@[a-z][a-z0-9]{1,}$/i.test(upi.trim());
   const def = accounts.find(a => a.id === settings.defaultAccountId);
   return (
-    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Configuration</Txt>}>
+    <Screen tabbar="more" header={<ScreenTitle title="Configuration" />}>
       <Label first>Money</Label>
       <View>
         <Row icon="credit-card" title="Default account" value={def?.name ?? (accounts.some(a => !a.archived) ? undefined : 'No accounts yet')} disabled={!accounts.some(a => !a.archived)} onPress={() => setPick(true)} />

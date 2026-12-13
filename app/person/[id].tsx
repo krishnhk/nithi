@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
@@ -9,14 +8,15 @@ import { fdate } from '../../src/domain/dates';
 import { personBalance } from '../../src/domain/people';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
-import { inr } from '../../src/ui/format';
+import { currencySymbol, inr } from '../../src/ui/format';
 import { Txt } from '../../src/ui/Txt';
+import { ScreenTitle } from '../../src/ui/ScreenTitle';
 import { Icon } from '../../src/ui/Icon';
 import { Button } from '../../src/ui/Button';
 import { ConfirmPopup } from '../../src/ui/ConfirmPopup';
 
 export default function Person() {
-  const t = useTheme(); const insets = useSafeAreaInsets(); const router = useRouter(); const p = useLocalSearchParams<{ id: string }>();
+  const t = useTheme(); const router = useRouter(); const p = useLocalSearchParams<{ id: string }>();
   const { people, ledger, removePerson } = useStore();
   const [confirm, setConfirm] = useState(false);
   const person = people.find(x => x.id === p.id);
@@ -27,16 +27,22 @@ export default function Person() {
     .reduce<{ e: (typeof ledger)[number]; after: number }[]>((acc, e) => [...acc, { e, after: (acc.at(-1)?.after ?? 0) + e.amount }], []).reverse();
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Screen header={
-        <View style={{ gap: 6 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Txt v="title" style={{ fontSize: 19 }}>{person.name.trim().charAt(0).toUpperCase()}</Txt></View>
-            <View style={{ flex: 1 }}>
-              <Txt v="title" numberOfLines={1} style={{ fontSize: 24, letterSpacing: -0.6 }}>{person.name}</Txt>
-              <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{owes ? 'owes you' : owe ? 'you owe them' : 'all settled'}</Txt>
+      <Screen tabbar="more" header={
+        <View style={{ paddingBottom: 8 }}>
+          <ScreenTitle title={person.name} />
+          <View style={{ alignItems: 'center', marginTop: 18 }}>
+            <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{owes ? 'owes you' : owe ? 'you owe them' : 'all settled'}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+              <Txt style={{ fontSize: 20, lineHeight: 54, color: owes ? t.accent : owe ? t.warn : t.muted, marginRight: 4 }}>{currencySymbol()}</Txt>
+              <Txt v="display" color={owes ? 'accent' : owe ? 'warn' : 'muted'} style={{ fontSize: 46, lineHeight: 54, letterSpacing: -1.4 }}>{inr(abs).replace(currencySymbol(), '').trim()}</Txt>
             </View>
           </View>
-          <Txt v="display" color={owes ? 'accent' : owe ? 'warn' : 'text'} style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4 }}>{inr(abs)}</Txt>
+          {bal ? (
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+              {owes && <View style={{ flex: 1 }}><Button small label="Remind" variant="secondary" onPress={() => router.push({ pathname: '/remind/[id]', params: { id: person.id } })} /></View>}
+              <View style={{ flex: 1 }}><Button small label={owes ? 'Settle up' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View>
+            </View>
+          ) : null}
         </View>}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Txt v="h">History</Txt>
@@ -77,10 +83,6 @@ export default function Person() {
         )}
         <ConfirmPopup visible={confirm} title={`Remove ${person.name}?`} detail="Their shared history will be deleted. This can't be undone." confirmLabel="Yes, remove" onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); removePerson(person.id); router.back(); }} />
       </Screen>
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 + insets.bottom }}>
-        {bal ? <View style={{ flexDirection: 'row', gap: 10 }}>{owes && <View style={{ flex: 1 }}><Button label="Remind" variant="secondary" onPress={() => router.push({ pathname: '/remind/[id]', params: { id: person.id } })} /></View>}<View style={{ flex: 1 }}><Button label={owes ? 'Settle up' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View></View> : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>You&apos;re all settled with {person.name}.</Txt>}
-      </View>
-
     </View>
   );
 }

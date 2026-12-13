@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useStore } from '../src/store/useStore';
 import { useTheme } from '../src/theme/tokens';
 import { TODAY } from '../src/domain/clock';
 import { myShare } from '../src/domain/calc';
 import { dayLabel } from '../src/domain/dates';
 import type { Txn } from '../src/domain/types';
-import { goBack } from '../src/lib/nav';
+import { BackButton } from '../src/ui/BackButton';
 import { Screen } from '../src/ui/Screen';
 import { Txt } from '../src/ui/Txt';
 import { Amt } from '../src/ui/Amt';
@@ -19,7 +18,7 @@ import { inr } from '../src/ui/format';
 
 /** Search across every month: title, note, category, account, friend, tag and amount. Slides in from the Transactions tab. */
 export default function Search() {
-  const t = useTheme(); const router = useRouter(); const { txns, categories, accounts, people } = useStore();
+  const t = useTheme(); const { txns, categories, accounts, people } = useStore();
   const [q, setQ] = useState(''); const needle = q.trim().toLowerCase();
   const found = useMemo(() => {
     if (!needle) return [];
@@ -36,7 +35,7 @@ export default function Search() {
 
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back" style={{ padding: 6 }}><Icon name="arrow-left" size={22} color={t.text} /></Pressable>
+      <BackButton />
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, height: 46 }}>
         <Icon name="search" size={18} color={t.muted} />
         <TextInput value={q} onChangeText={setQ} autoFocus placeholder="Search transactions" placeholderTextColor={t.muted} accessibilityLabel="Search transactions" autoCapitalize="none" autoCorrect={false} returnKeyType="search"

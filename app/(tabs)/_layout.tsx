@@ -4,16 +4,14 @@ import { Tabs, usePathname, useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../../src/ui/Icon';
-import { NavIcon, type NavIconName } from '../../src/ui/NavIcon';
+import { NavIcon } from '../../src/ui/NavIcon';
+import { BAR_GAP, BAR_H, TABS } from '../../src/ui/TabBarLite';
 import { useTheme } from '../../src/theme/tokens';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
 import { Txt } from '../../src/ui/Txt';
 import { useFab } from '../../src/store/fab';
 
-const TABS: [string, string, NavIconName][] = [['index', 'Home', 'home'], ['transactions', 'Transactions', 'list'], ['insights', 'Insights', 'chart'], ['budgets', 'Budgets', 'pie'], ['more', 'More', 'grid']];
-
-const BAR_GAP = 12, BAR_H = 52;
 
 export default function TabsLayout() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const hasAccount = useStore(s => s.accounts.some(a => !a.archived));

@@ -9,6 +9,7 @@ import { monthOf } from '../src/domain/dates';
 import { myShare } from '../src/domain/calc';
 import { Screen } from '../src/ui/Screen';
 import { Txt } from '../src/ui/Txt';
+import { ScreenTitle } from '../src/ui/ScreenTitle';
 import { Icon } from '../src/ui/Icon';
 import { Card } from '../src/ui/Card';
 import { Popup } from '../src/ui/Popup';
@@ -33,7 +34,7 @@ export default function Tags() {
   const close = () => { setEdit(null); setDel(null); setName(''); };
 
   return (
-    <Screen rule ruleGap={14} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Tags</Txt>}>
+    <Screen tabbar="more" rule ruleGap={14} header={<ScreenTitle title="Tags" />}>
       {used.length ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderRadius: 12, backgroundColor: t.surface2, paddingHorizontal: 12 }}>

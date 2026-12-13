@@ -5,6 +5,7 @@ import { useTheme } from '../src/theme/tokens';
 import { clearPin } from '../src/lib/pin';
 import { Screen } from '../src/ui/Screen';
 import { Txt } from '../src/ui/Txt';
+import { ScreenTitle } from '../src/ui/ScreenTitle';
 import { Card } from '../src/ui/Card';
 import { Icon } from '../src/ui/Icon';
 import { PinFlow, PinSteps, type PinMode } from '../src/ui/PinFlow';
@@ -17,7 +18,7 @@ export default function AppLockScreen() {
   const [flow, setFlow] = useState<null | { mode: PinMode; title: string; then: () => void }>(null);
   const on = !!settings.appLock;
   return (
-    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>App lock</Txt>}>
+    <Screen header={<ScreenTitle title="App lock" />}>
       {on ? (
         <View style={{ flex: 1 }}>
           <View style={{ alignItems: 'center', paddingTop: 18, paddingBottom: 26, gap: 4 }}>

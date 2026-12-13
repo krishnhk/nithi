@@ -6,6 +6,7 @@ import { useTheme } from '../src/theme/tokens';
 import { Screen } from '../src/ui/Screen';
 import { Card } from '../src/ui/Card';
 import { Txt } from '../src/ui/Txt';
+import { ScreenTitle } from '../src/ui/ScreenTitle';
 import { Icon } from '../src/ui/Icon';
 import { NavIcon, type NavIconName } from '../src/ui/NavIcon';
 import { SwipeRow } from '../src/ui/SwipeRow';
@@ -46,7 +47,7 @@ export default function Notifications() {
   const tile = (icon: NavIconName, tint = t.accent) => <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: tint + '1F', alignItems: 'center', justifyContent: 'center' }}><NavIcon name={icon} size={19} duo color={tint} /></View>;
 
   return (
-    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Notifications</Txt>}>
+    <Screen header={<ScreenTitle title="Notifications" />}>
       {owed.length > 0 && <Label>Reminders</Label>}
       {owed.length > 0 && <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
         {owed.map(({ p, bal, oldest }, i) => (

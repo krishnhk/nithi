@@ -11,6 +11,7 @@ import { Amt } from '../../src/ui/Amt';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
+import { ScreenTitle } from '../../src/ui/ScreenTitle';
 import { Button } from '../../src/ui/Button';
 import { AmountInput } from '../../src/ui/AmountInput';
 import { Chip } from '../../src/ui/Chip';
@@ -33,7 +34,7 @@ export default function Receive() {
   };
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Screen rule header={<Txt v="title" numberOfLines={1} style={{ fontSize: 26, letterSpacing: -0.8 }}>{got ? `Receive from ${person.name}` : `Pay ${person.name}`}</Txt>}>
+      <Screen rule header={<ScreenTitle title={got ? `Receive from ${person.name}` : `Pay ${person.name}`} />}>
         <AmountInput label="Amount" value={amt} onChange={v => setAmt(v.split('.')[0])} hint={got ? `${person.name} owes you ${inr(abs)}` : `You owe ${person.name} ${inr(abs)}`} error={tooMuch ? `Maximum ${inr(abs)}` : undefined} />
         <View style={{ flexDirection: 'row', gap: 8 }}><Chip label="Full" on={n === abs} onPress={() => setAmt(String(abs))} /><Chip label="Half" on={n === Math.floor(abs / 2)} onPress={() => setAmt(String(Math.floor(abs / 2)))} /></View>
         <Txt v="h" style={{ marginTop: 6 }}>{got ? 'Money went into' : 'Paid from'}</Txt>

@@ -8,6 +8,7 @@ import { ledgerTotals, oldestOwedDays, owedItems, personBalance } from '../src/d
 import { Screen } from '../src/ui/Screen';
 import { Card } from '../src/ui/Card';
 import { Txt } from '../src/ui/Txt';
+import { ScreenTitle } from '../src/ui/ScreenTitle';
 import { Amt } from '../src/ui/Amt';
 import { Icon } from '../src/ui/Icon';
 import { inr } from '../src/ui/format';
@@ -24,7 +25,7 @@ export default function People() {
   const owes = rows.filter(r => r.bal > 0).sort((a, b) => b.bal - a.bal), owe = rows.filter(r => r.bal < 0).sort((a, b) => a.bal - b.bal), settled = rows.filter(r => r.bal === 0);
   const tot = ledgerTotals(ledger, people);
   const save = () => { if (name.trim()) addPerson(name); setName(''); setAdd(false); };
-  const header = <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>People</Txt>;
+  const header = <ScreenTitle title="People" />;
   const net = tot.owed - tot.owe, all = tot.owed + tot.owe;
   const row = ({ p, bal }: (typeof rows)[number], i: number, n: number) => {
     const items = owedItems(ledger, p.id).length, days = oldestOwedDays(ledger, p.id, TODAY), owes = bal > 0, c = owes ? t.accent : t.warn;
@@ -91,7 +92,7 @@ export default function People() {
       </Pressable>
     );
     return (
-      <Screen rule ruleGap={14} header={header}>
+      <Screen tabbar="more" rule ruleGap={14} header={header}>
         <View style={{ gap: 4 }}>
           {all === 0 ? (
             <>
@@ -126,7 +127,7 @@ export default function People() {
   }
   return (
     <>
-    <Screen rule header={header}>
+    <Screen tabbar="more" rule header={header}>
       {!people.length ? (
         <View style={{ flex: 1, paddingBottom: 12 }}>
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 8 }}>

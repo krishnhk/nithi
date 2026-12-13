@@ -14,6 +14,7 @@ import { Icon } from '../src/ui/Icon';
 import { Card } from '../src/ui/Card';
 import { Button } from '../src/ui/Button';
 import { inr } from '../src/ui/format';
+import { ScreenTitle } from '../src/ui/ScreenTitle';
 
 function AccountRow({ a, last }: { a: Account; last: boolean }) {
   const t = useTheme(); const router = useRouter(); const { txns, ledger, settings } = useStore(); const st = accountStyle(a.type);
@@ -65,10 +66,10 @@ function AccountCard({ a }: { a: Account }) {
 export default function Accounts() {
   const t = useTheme(); const router = useRouter(); const { accounts, txns, ledger } = useStore();
   const active = accounts.filter(a => !a.archived), archived = accounts.filter(a => a.archived);
-  const header = <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Accounts</Txt>;
+  const header = <ScreenTitle title="Accounts" />;
   if (!active.length) {
     return (
-      <Screen rule header={header}>
+      <Screen tabbar="more" rule header={header}>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={'mc:bank' as never} size={30} color={t.muted} /></View>
           <Txt v="title" style={{ fontSize: 19 }}>No accounts yet</Txt>
@@ -81,7 +82,7 @@ export default function Accounts() {
   const flows = active.map(a => monthFlow(a, txns)), flowIn = flows.reduce((n, f) => n + f.inn, 0), flowOut = flows.reduce((n, f) => n + f.out, 0);
   const ordered = ACC_TYPES.flatMap(type => active.filter(a => a.type === type));
   return (
-    <Screen rule ruleGap={14} header={header}>
+    <Screen tabbar="more" rule ruleGap={14} header={header}>
       <View style={{ gap: 4 }}>
         <Txt v="label" color="muted">Combined balance</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>

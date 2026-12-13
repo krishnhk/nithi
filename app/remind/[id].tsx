@@ -12,6 +12,7 @@ import { remindMessage, upiCaption } from '../../src/lib/remind';
 import { Screen } from '../../src/ui/Screen';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
+import { ScreenTitle } from '../../src/ui/ScreenTitle';
 import { Icon } from '../../src/ui/Icon';
 import { Button } from '../../src/ui/Button';
 import { CardRef, RemindCard } from '../../src/ui/RemindCard';
@@ -44,7 +45,7 @@ export default function Remind() {
   };
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Screen rule header={<Txt v="title" numberOfLines={1} style={{ fontSize: 26, letterSpacing: -0.8 }}>Remind {person.name}</Txt>}>
+      <Screen rule header={<ScreenTitle title={`Remind ${person.name}`} />}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Txt v="h">What to include</Txt>
           <Pressable onPress={() => setOff(allTicked ? items.map(e => e.id) : [])} hitSlop={10} accessibilityRole="button"><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>{allTicked ? 'Clear all' : 'Select all'}</Txt></Pressable>

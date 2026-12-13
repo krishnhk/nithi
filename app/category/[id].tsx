@@ -14,6 +14,7 @@ import { Screen } from '../../src/ui/Screen';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
+import { BackButton } from '../../src/ui/BackButton';
 import { Amt } from '../../src/ui/Amt';
 import { TrendLine, type TrendPoint } from '../../src/ui/TrendLine';
 import { TxnRow } from '../../src/ui/TxnRow';
@@ -56,7 +57,7 @@ export default function CategoryDetail() {
   const groups = (() => { const m = new Map<string, Txn[]>(); list.forEach(x => m.set(x.date, [...(m.get(x.date) ?? []), x])); return [...m.entries()]; })();
 
   return (
-    <Screen {...periodSwipe(range, anchor, setAnchor)} header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: (root?.color ?? t.accent) + '22', alignItems: 'center', justifyContent: 'center' }}><Icon name={(root?.icon ?? 'tag') as never} size={20} color={root?.color ?? t.accent} /></View><View style={{ flexShrink: 1 }}><Txt v="title" style={{ fontSize: 24, lineHeight: 28, letterSpacing: -0.7 }} numberOfLines={1}>{name}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>Category</Txt></View></View>}>
+    <Screen tabbar={true} {...periodSwipe(range, anchor, setAnchor)} header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><BackButton /><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: (root?.color ?? t.accent) + '22', alignItems: 'center', justifyContent: 'center' }}><Icon name={(root?.icon ?? 'tag') as never} size={20} color={root?.color ?? t.accent} /></View><View style={{ flexShrink: 1 }}><Txt v="title" style={{ fontSize: 22, lineHeight: 26, letterSpacing: -0.6 }} numberOfLines={1}>{name}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>Category</Txt></View></View>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
         <Txt v="label" color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
         <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}

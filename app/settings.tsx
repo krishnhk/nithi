@@ -5,6 +5,7 @@ import { useTheme } from '../src/theme/tokens';
 import type { Settings as SettingsT } from '../src/domain/types';
 import { Screen } from '../src/ui/Screen';
 import { Txt } from '../src/ui/Txt';
+import { ScreenTitle } from '../src/ui/ScreenTitle';
 import { Popup } from '../src/ui/Popup';
 import { ConfirmPopup } from '../src/ui/ConfirmPopup';
 import { Button } from '../src/ui/Button';
@@ -38,7 +39,7 @@ export default function Settings() {
   const doRestore = () => run(async () => { if (pending) { restore(pending); setPending(null); setNotice({ title: 'Data imported', body: 'Your accounts, categories and transactions were replaced with the imported file.' }); } });
   const chooseFile = () => run(async () => { const d = await pickBackup(); if (d) { setPending(d); setDlg('restore'); } });
   return (
-    <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Settings</Txt>}>
+    <Screen tabbar="more" header={<ScreenTitle title="Settings" />}>
       <Label first>Appearance</Label>
       <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 4, gap: 4 }}>
         {THEMES.slice().sort((x, y) => ['light', 'dark', 'system'].indexOf(x.key) - ['light', 'dark', 'system'].indexOf(y.key)).map(o => {

@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTheme } from '../../src/theme/tokens';
 import { Screen } from '../../src/ui/Screen';
 import { Txt } from '../../src/ui/Txt';
+import { ScreenTitle } from '../../src/ui/ScreenTitle';
 import { Icon } from '../../src/ui/Icon';
 import { Segmented } from '../../src/ui/Segmented';
 import { CategoryManager } from '../../src/ui/CategoryManager';
@@ -17,11 +18,11 @@ export default function ManageCategories() {
   const [kind, setKind] = useState<Kind>(p.kind === 'income' ? 'income' : 'expense'); const [lock, setLock] = useState(false);
   const removal = useCategoryRemoval();
   const header = (
-    <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Categories</Txt>
+    <ScreenTitle title="Categories" />
   );
   return (
     <>
-      <Screen rule ruleGap={14} header={header} lock={lock}>
+      <Screen tabbar="more" rule ruleGap={14} header={header} lock={lock}>
         <Segmented options={[{ key: 'income', label: 'Income' }, { key: 'expense', label: 'Expense' }]} value={kind} onChange={setKind} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
           <Txt v="h">{kind === 'income' ? 'Income categories' : 'Expense categories'}</Txt>

@@ -9,6 +9,7 @@ import type { Txn } from '../../src/domain/types';
 import { Screen } from '../../src/ui/Screen';
 import { inr, signedInr } from '../../src/ui/format';
 import { Txt } from '../../src/ui/Txt';
+import { BackButton } from '../../src/ui/BackButton';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
@@ -44,9 +45,10 @@ export default function AccountDetail() {
     { k: 'Balance', v: bal, dot: t.text, strong: true },
   ];
   return (
-    <Screen header={
+    <Screen tabbar="more" header={
       <View style={{ gap: 4 }}>
-        <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }} numberOfLines={1}>{a.name}</Txt>
+        <View style={{ alignSelf: 'flex-start', marginBottom: 4 }}><BackButton /></View>
+        <Txt v="title" style={{ fontSize: 22, letterSpacing: -0.6 }} numberOfLines={1}>{a.name}</Txt>
         <Txt v="label" color="muted">{a.institution ? `${a.institution} · ` : ''}{a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <Txt v="display" style={{ fontSize: 44, letterSpacing: -1.6, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(bal)}</Txt>
