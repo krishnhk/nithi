@@ -13,6 +13,8 @@ function effectOn(t: Txn, id: string) {
 /** Settling up with a friend moves money in or out of an account but is not income or an expense. */
 const settledEffect = (ledger: LedgerEntry[], id: string) => ledger.reduce((s, e) => (e.kind === 'settle' && e.accountId === id ? s - e.amount : s), 0);
 export const balanceOf = (a: Account, txns: Txn[], ledger: LedgerEntry[] = []) => txns.reduce((b, t) => b + effectOn(t, a.id), a.opening) + settledEffect(ledger, a.id);
+/** True when nothing has ever been recorded on the account: no transactions in or out, and no settle-ups. Only such an account can be deleted. */
+export const accountIsEmpty = (id: string, txns: Txn[], ledger: LedgerEntry[] = []) => !txns.some(t => t.accountId === id || t.toAccountId === id) && !ledger.some(e => e.accountId === id);
 export const totalBalance = (accts: Account[], txns: Txn[], ledger: LedgerEntry[] = []) => accts.filter(a => !a.archived).reduce((s, a) => s + balanceOf(a, txns, ledger), 0);
 
 export function totals(l: Txn[]) {

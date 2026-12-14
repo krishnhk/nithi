@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
-import { balanceOf } from '../../src/domain/calc';
+import { accountIsEmpty, balanceOf } from '../../src/domain/calc';
 import type { Txn } from '../../src/domain/types';
 import { Screen } from '../../src/ui/Screen';
 import { currencySymbol, inr, signedInr } from '../../src/ui/format';
@@ -17,12 +17,13 @@ import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
+import { ConfirmPopup } from '../../src/ui/ConfirmPopup';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function AccountDetail() {
   const t = useTheme(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
-  const { accounts, txns, ledger, settings, setAccountArchived } = useStore(); const [ask, setAsk] = useState(false); const [tab, setTab] = useState<'overview' | 'txns'>('overview'); const a = accounts.find(x => x.id === id);
+  const { accounts, txns, ledger, settings, setAccountArchived, deleteAccount } = useStore(); const [ask, setAsk] = useState(false); const [del, setDel] = useState(false); const [tab, setTab] = useState<'overview' | 'txns'>('overview'); const a = accounts.find(x => x.id === id);
   const before = useMemo(() => { // the balance at the end of the day 29 days ago, to show how much it moved
     if (!a) return 0;
     const d = new Date(TODAY + 'T00:00:00'); d.setDate(d.getDate() - 29); const day = iso(d);
@@ -101,16 +102,31 @@ export default function AccountDetail() {
               ))}
             </View>
           )}
-        <View style={{ marginTop: 8 }}>
-        {!a.archived && accounts.filter(x => !x.archived).length <= 1
-          ? <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>Keep at least one active account.</Txt>
-          : (
-            <Pressable onPress={() => setAsk(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 14, opacity: pressed ? 0.5 : 1 })}>
-              <Icon name={(a.archived ? 'rotate-ccw' : 'archive') as never} size={15} color={a.archived ? t.accent : t.muted} />
-              <Txt v="label" color={a.archived ? 'accent' : 'muted'} style={{ fontFamily: t.font.semi }}>{a.archived ? 'Restore account' : 'Archive account'}</Txt>
-            </Pressable>
-          )}
-        </View>
+        {(() => {
+          const onlyActive = !a.archived && accounts.filter(x => !x.archived).length <= 1;
+          const canDelete = accountIsEmpty(a.id, txns, ledger) && !onlyActive;
+          const tone = a.archived ? t.accent : t.muted;
+          const btn = (color: string, fill: string) => ({ pressed }: { pressed: boolean }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 14, backgroundColor: fill, borderWidth: 1, borderColor: color + '66', opacity: pressed ? 0.6 : 1 } as const);
+          return (
+            <View style={{ marginTop: 14, gap: 10 }}>
+              {onlyActive ? <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>Keep at least one active account.</Txt> : (
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <Pressable onPress={() => setAsk(true)} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={btn(tone, a.archived ? t.accent + '14' : 'transparent')}>
+                    <Icon name={(a.archived ? 'rotate-ccw' : 'archive') as never} size={16} color={tone} />
+                    <Txt v="label" style={{ fontFamily: t.font.semi, color: tone }}>{a.archived ? 'Restore' : 'Archive'}</Txt>
+                  </Pressable>
+                  {canDelete && (
+                    <Pressable onPress={() => setDel(true)} accessibilityRole="button" accessibilityLabel="Delete account" style={btn(t.danger, t.danger + '12')}>
+                      <Icon name="trash-2" size={16} color={t.danger} />
+                      <Txt v="label" style={{ fontFamily: t.font.semi, color: t.danger }}>Delete</Txt>
+                    </Pressable>
+                  )}
+                </View>
+              )}
+            </View>
+          );
+        })()}
+        <ConfirmPopup visible={del} title={`Delete ${a.name}?`} detail="It has no transactions, so nothing else changes. This can't be undone." onCancel={() => setDel(false)} onConfirm={() => { setDel(false); router.back(); deleteAccount(a.id); }} />
         <Popup visible={ask} onClose={() => setAsk(false)} title={a.archived ? `Restore ${a.name}?` : `Archive ${a.name}?`}>
           <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 16 }}>{a.archived ? 'It returns to your balance and the account pickers, with all its transactions.' : 'It leaves your balance and the account pickers. Its transactions stay, and you can restore it any time from the Archived list.'}</Txt>
           <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>

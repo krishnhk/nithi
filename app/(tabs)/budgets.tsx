@@ -42,11 +42,15 @@ export default function Budgets() {
   const copy = (from: string) => { const n = copyBudgets(from, anchor); setPick(false); setDone(n ? `Copied ${n} budget${n === 1 ? '' : 's'} from ${mLabel(from)}` : `${mLabel(anchor)} already has everything from ${mLabel(from)}`); setTimeout(() => setDone(''), 3000); };
 
   return (
-    <Screen onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={nextDisabled ? undefined : () => setAnchor(shiftMonth(anchor, 1))} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Budgets</Txt>}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
-        <Txt v="caption" color="muted">{note}</Txt>
-        <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} nextDisabled={nextDisabled} />
+    <Screen onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={nextDisabled ? undefined : () => setAnchor(shiftMonth(anchor, 1))} header={(
+      <View>
+        <View style={{ minHeight: 40, justifyContent: 'center' }}><Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Budgets</Txt></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
+          <Txt v="caption" color="muted">{note}</Txt>
+          <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} nextDisabled={nextDisabled} />
+        </View>
       </View>
+    )}>
       {rows.length === 0 ? (
         <View style={{ gap: 10, paddingTop: 4 }}>
           <Txt v="caption" color="muted">Set up {MONTHS[+anchor.slice(5) - 1]}</Txt>

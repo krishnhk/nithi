@@ -33,19 +33,20 @@ export default function Transactions() {
 
   return (
     <Screen rule ruleGap={4} onSwipePrev={() => setAnchor(shiftMonth(anchor, -1))} onSwipeNext={() => setAnchor(shiftMonth(anchor, 1))} header={(
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Transactions</Txt>
-        <Pressable onPress={() => router.push('/search')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Search" style={{ padding: 8 }}><Icon name="search" size={22} color={t.text} /></Pressable>
+      <View style={{ paddingBottom: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Transactions</Txt>
+          <Pressable onPress={() => router.push('/search')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Search" style={{ padding: 8 }}><Icon name="search" size={22} color={t.text} /></Pressable>
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, flexShrink: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Txt v="label" color="income" style={{ fontSize: 13 }}>↓</Txt><Amt value={sum(month, 'income')} v="label" color="muted" style={{ fontSize: 13 }} /></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Txt v="label" color="expense" style={{ fontSize: 13 }}>↑</Txt><Amt value={sum(month, 'expense')} v="label" color="muted" style={{ fontSize: 13 }} /></View>
+          </View>
+          <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} />
+        </View>
       </View>
     )}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
-          <Amt value={sum(month, 'income')} v="label" color="income" style={{ fontSize: 13 }} prefix="↓ " />
-          <Amt value={sum(month, 'expense')} v="label" color="expense" style={{ fontSize: 13 }} prefix="↑ " />
-        </View>
-        <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} />
-      </View>
-
       {!txns.length ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="list" size={28} color={t.muted} /></View>

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useStore } from '../src/store/useStore';
 import { useTheme } from '../src/theme/tokens';
-import type { Settings as SettingsT } from '../src/domain/types';
 import { Screen } from '../src/ui/Screen';
 import { Txt } from '../src/ui/Txt';
 import { ScreenTitle } from '../src/ui/ScreenTitle';
@@ -16,7 +15,6 @@ import { cancelDaily, remindersScheduled, scheduleDaily } from '../src/lib/remin
 import { Label, Row } from '../src/ui/SettingsRow';
 import { useRouter } from 'expo-router';
 
-const THEMES: { key: SettingsT['theme']; label: string; hint: string }[] = [{ key: 'system', label: 'System', hint: 'Follows your phone' }, { key: 'light', label: 'Light', hint: 'Always light' }, { key: 'dark', label: 'Dark', hint: 'Always dark' }];
 
 export default function Settings() {
   const t = useTheme(); const router = useRouter();
@@ -41,17 +39,7 @@ export default function Settings() {
   return (
     <Screen tabbar="more" header={<ScreenTitle title="Settings" />}>
       <Label first>Appearance</Label>
-      <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 4, gap: 4 }}>
-        {THEMES.slice().sort((x, y) => ['light', 'dark', 'system'].indexOf(x.key) - ['light', 'dark', 'system'].indexOf(y.key)).map(o => {
-          const on = settings.theme === o.key;
-          return (
-            <Pressable key={o.key} onPress={() => setTheme(o.key)} accessibilityRole="radio" accessibilityLabel={`${o.label} theme`} accessibilityState={{ selected: on }}
-              style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, backgroundColor: on ? t.bg : 'transparent' }}>
-              <Txt v="semi" color={on ? 'text' : 'muted'} style={{ fontSize: 13.5 }}>{o.label}</Txt>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Row icon={t.dark ? 'moon' : 'sun'} title="Theme" value={t.dark ? 'Dark' : 'Light'} onPress={() => setTheme(t.dark ? 'light' : 'dark')} last />
 
       <Label>Reminders</Label>
       <Row icon="bell" title="Daily reminder" toggle={settings.reminderOn} onPress={flipReminder} last />

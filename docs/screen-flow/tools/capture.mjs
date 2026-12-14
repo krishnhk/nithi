@@ -61,7 +61,7 @@ async TX(){
   await tap(p,{text:'Lunch with team'},1200);
   await cap(p,'TX7','Edit transaction',[A('Delete transaction')],{flow:'TX',log:true});
   await tap(p,A('Delete transaction'),900);
-  await cap(p,'TX8','Delete this transaction?',[X('Delete',{own:true,nth:0})],{flow:'TX',log:true});
+  await cap(p,'TX8','Delete this transaction?',[X('Yes, delete',{own:true,nth:0})],{flow:'TX',log:true});
 },
 async TXL(){ // lent / borrowed / split
   const p=await fresh(); await tap(p,X('Transactions')); await tap(p,A('Add transaction'),1200);
@@ -108,18 +108,18 @@ async AC(){
 },
 async FR(){
   const p=await fresh(s=>s.people.push({id:'p-karan',name:'Karan'})); await tap(p,X('More')); await tap(p,A('Friends'),1200);
-  await cap(p,'FR1','Friends',[A('Arun'),A('Add person',{nth:0})],{flow:'FR'});
-  await tap(p,A('Add person',{nth:0}),900); await cap(p,'FR1a','Add person',[X('Add person',{own:true,nth:-1})],{flow:'FR'});
+  await cap(p,'FR1','Friends',[A('Arun'),A('Add friend',{nth:0})],{flow:'FR'});
+  await tap(p,A('Add friend',{nth:0}),900); await cap(p,'FR1a','Add friend',[X('Add friend',{own:true,nth:-1})],{flow:'FR'});
   await tap(p,A('Close'),600);
-  await tap(p,A('Arun'),1200); await cap(p,'FR2','Person detail: owes you',[X('Remind'),X('Settle up')],{flow:'FR'});
+  await tap(p,A('Arun'),1200); await cap(p,'FR2','Friend detail: owes you',[X('Remind'),X('Settle up')],{flow:'FR'});
   await tap(p,X('Remind'),1200); await cap(p,'FR3','Remind',[X('Share on WhatsApp'),X('Copy text')],{flow:'FR'});
   await tap(p,X('Copy text'),350); await cap(p,'FR3a','Remind: message copied',[],{flow:'FR'});
   await p.goBack(); await sleep(900);
   await tap(p,X('Settle up'),1200); await tap(p,X('Full'),500); await cap(p,'FR4','Settle up',[X('Full'),X('Record ₹925 received')],{flow:'FR'});
   await tap(p,X('Record ₹925 received'),450); await cap(p,'FR4a','Settled: toast',[],{flow:'FR'});
   await p.goto('http://localhost:8099/person/p-karan',{waitUntil:'networkidle2'}); await sleep(2500);
-  await cap(p,'FR6','Person detail: settled',[A('Remove person')],{flow:'FR'});
-  await tap(p,A('Remove person'),900); await cap(p,'FR5','Remove person?',[X('Remove',{own:true,nth:0})],{flow:'FR'});
+  await cap(p,'FR6','Friend detail: settled',[A('Remove friend')],{flow:'FR'});
+  await tap(p,A('Remove friend'),900); await cap(p,'FR5','Remove friend?',[X('Yes, remove',{own:true,nth:0})],{flow:'FR'});
 },
 async CT(){
   const p=await fresh(); await tap(p,X('Insights')); 
@@ -134,7 +134,7 @@ async CM(){
   await tap(p,A('Name'),300); await p.keyboard.type('Health'); await sleep(300);
   await cap(p,'CM3','New category: filled',[X('Add category',{own:true,nth:0})],{flow:'CM'});
   await tap(p,X('Add category',{own:true,nth:0}),1200); await cap(p,'CM4','Manage categories: added',[A('Edit Health'),A('Remove Health')],{flow:'CM'});
-  await tap(p,A('Remove Health'),900); await cap(p,'CM5','Remove category?',[X('Remove',{own:true,nth:0})],{flow:'CM'});
+  await tap(p,A('Remove Health'),900); await cap(p,'CM5','Remove category?',[X('Yes, remove',{own:true,nth:0})],{flow:'CM'});
   await tap(p,X('Cancel'),600); await tap(p,A('Edit Health'),1200); await cap(p,'CM6','Edit category',[X('Save changes')],{flow:'CM'});
 },
 async BD(){
@@ -143,7 +143,7 @@ async BD(){
   await tap(p,A('Add a budget'),1200); await cap(p,'BD2','New budget',[X('All spending'),X('Add budget',{own:true,nth:0})],{flow:'BD'});
   await p.goBack(); await sleep(900);
   await tap(p,AP('Food'),1200); await cap(p,'BD3','Budget detail',[A('Delete budget')],{flow:'BD',log:true});
-  await tap(p,A('Delete budget'),900); await cap(p,'BD4','Delete this budget?',[X('Delete budget',{own:true,nth:0})],{flow:'BD',log:true});
+  await tap(p,A('Delete budget'),900); await cap(p,'BD4','Delete this budget?',[X('Yes, delete',{own:true,nth:0})],{flow:'BD',log:true});
 },
 async ST(){
   const p=await fresh(); await tap(p,X('More')); await cap(p,'ST0','More',[A('Configuration'),A('Settings')],{flow:'ST'}); await tap(p,A('Settings'),1200);
@@ -156,7 +156,7 @@ async ST(){
 async CF(){
   const p=await fresh(); await tap(p,X('More')); await tap(p,A('Configuration'),1200);
   await cap(p,'CF1','Configuration',[X('Currency'),X('UPI ID'),X('Default account')],{flow:'CF',log:true});
-  await tap(p,X('Currency'),900); await cap(p,'CF2','Currency',[X('US dollar',{own:true})],{flow:'CF'}); await p.mouse.click(195,30); await sleep(700);
+  await tap(p,X('Currency'),900); await cap(p,'CF2','Currency',[A('Search currency')],{flow:'CF'}); await p.mouse.click(195,30); await sleep(700);
   await tap(p,X('UPI ID'),900); await cap(p,'CF3','UPI ID',[],{flow:'CF'}); await p.mouse.click(195,30); await sleep(700);
   await tap(p,X('Default account'),900); await cap(p,'CF4','Default account',[],{flow:'CF'});
 },

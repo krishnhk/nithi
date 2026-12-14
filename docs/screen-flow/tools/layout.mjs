@@ -30,7 +30,7 @@ export const SECTIONS=[
 {title:'6. Friends, reminders & settle-up',
  nodes:[['FR1',0,0],['FR2',0,1],['FR3',0,2],['FR3a',0,3],['FR1a',1,0],['FR4',1,1],['FR4a',1,2],['FR6',1,3],['FR5',1,4],['FR7',1,5]],
  entries:[['FR1','More › Friends']],
- edges:[['FR1','FR2',0,'Arun'],['FR2','FR3',0,'Remind'],['FR3','FR3a',1,'Copy text'],['FR1','FR1a',1,'Add person'],['FR2','FR4',1,'Settle up'],['FR4','FR4a',1,'Record received'],['FR1','FR6',-1,'Settled › Karan','dot'],['FR6','FR5',0,'Remove Karan'],['FR2','FR7',-1,'Lent or borrowed','dot']],
+ edges:[['FR1','FR2',0,'Arun'],['FR2','FR3',0,'Remind'],['FR3','FR3a',1,'Copy text'],['FR1','FR1a',1,'Add friend'],['FR2','FR4',1,'Settle up'],['FR4','FR4a',1,'Record received'],['FR1','FR6',-1,'Settled › Karan','dot'],['FR6','FR5',0,'Remove Karan'],['FR2','FR7',-1,'Lent or borrowed','dot']],
  notes:[[0,4,'"Share on WhatsApp" (screen 3) opens the OS share sheet with the reminder image. NOT CAPTURED: external app.'],[1,6,'Screen 10: "Lent or borrowed" opens a Loan with Arun form with the friend already chosen. Only Lent and Borrowed tabs show. Settled friends are listed under Settled without a toggle.']]},
 {title:'7. Insights & categories',
  nodes:[['CT1',0,0],['CT2',0,1],['CT3',0,2],['CM1',1,0],['CM2',1,1],['CM3',1,2],['CM4',1,3],['CM5',1,4],['CM6',2,3],['TG7',2,0]],

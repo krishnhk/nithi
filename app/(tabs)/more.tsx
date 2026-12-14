@@ -7,6 +7,7 @@ import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { Icon, type IconName } from '../../src/ui/Icon';
 import { usePosterColors } from '../../src/ui/Poster';
+import { LogoMark } from '../../src/ui/LogoMark';
 
 /** Everything that is not a main tab. Add new entries here. */
 export default function More() {
@@ -25,9 +26,12 @@ export default function More() {
   ];
   return (
     <Screen header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>More</Txt>}>
-      <View style={{ backgroundColor: pc.bg, borderRadius: 20, padding: 16, justifyContent: 'center' }}>
-        <Txt style={{ fontFamily: t.font.brand, fontSize: 32, lineHeight: 38, color: pc.ink }}>nithi</Txt>
-        <Txt v="caption" style={{ fontSize: 13, color: pc.soft }}>Your money, your control</Txt>
+      <View style={{ backgroundColor: pc.bg, borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <LogoMark height={40} bars={pc.ink} accent="#8FE3CF" />
+        <View style={{ flex: 1 }}>
+          <Txt style={{ fontFamily: t.font.brand, fontSize: 32, lineHeight: 38, color: pc.ink }}>nithi</Txt>
+          <Txt v="caption" style={{ fontSize: 13, color: pc.soft }}>Your money, your control</Txt>
+        </View>
         <View style={{ position: 'absolute', top: 14, right: 14, backgroundColor: pc.chip, borderRadius: 9, paddingHorizontal: 8, paddingVertical: 2 }}><Txt v="semi" style={{ fontSize: 11, color: pc.ink }}>v{Constants.expoConfig?.version ?? '1.0.0'}</Txt></View>
       </View>
       {groups.map(g => (

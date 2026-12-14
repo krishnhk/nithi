@@ -8,6 +8,7 @@ import { byCategory, totals, txnsIn } from '../../src/domain/calc';
 import { byTag } from '../../src/domain/tags';
 import { CAT_COLORS } from '../../src/domain/categories';
 import { rangeOf } from '../../src/domain/ranges';
+import { TODAY } from '../../src/domain/clock';
 import { usePeriod } from '../../src/lib/usePeriod';
 import { PeriodBar, periodSwipe } from '../../src/ui/PeriodBar';
 import { Screen } from '../../src/ui/Screen';
@@ -23,7 +24,7 @@ export default function Insights() {
   const { range, setRange, anchor, setAnchor } = usePeriod('/insights');
   const [a, z] = rangeOf(range, anchor);
   const list = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
-  const T = totals(list);
+  const T = totals(list), future = a > TODAY;
   const exp = byCategory(list, categories, 'expense'), inc = byCategory(list, categories, 'income');
   const open = (id: string) => router.push({ pathname: '/category/[id]', params: { id, range, anchor } });
   const [only, setOnly] = useState<'income' | 'expense'>('expense'), [by, setBy] = useState<'category' | 'tag'>('category');
@@ -32,14 +33,18 @@ export default function Insights() {
   const shown = by === 'tag' ? tagParts : only === 'expense' ? exp : inc, shownTotal = (only === 'expense' ? T.expense : T.income) || 1;
 
   return (
-    <Screen {...periodSwipe(range, anchor, setAnchor)} header={<Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Insights</Txt>}>
-      <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} choices={['month', 'year']} />
+    <Screen {...periodSwipe(range, anchor, setAnchor)} header={(
+      <View>
+        <View style={{ minHeight: 40, justifyContent: 'center' }}><Txt v="title" style={{ fontSize: 26, letterSpacing: -0.8 }}>Insights</Txt></View>
+        <PeriodBar range={range} anchor={anchor} onRange={setRange} onAnchor={setAnchor} choices={['month', 'year']} />
+      </View>
+    )}>
 
       {!list.length ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="bar-chart-2" size={28} color={t.muted} /></View>
-          <Txt v="title" style={{ fontSize: 19 }}>Not enough data for this period</Txt>
-          <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Insights appear once there are income or expense records in the range. Try a wider range.</Txt>
+          <Txt v="title" style={{ fontSize: 19 }}>{future ? 'Nothing recorded yet' : 'Not enough data for this period'}</Txt>
+          <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>{future ? 'This period has not started. Insights appear once there are records.' : 'Insights appear once there are income or expense records in the range. Try a wider range.'}</Txt>
         </View>
       ) : (
         <>

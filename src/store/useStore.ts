@@ -66,6 +66,8 @@ interface State {
   updateAccount: (id: string, patch: Partial<Omit<Account, "id" | "archived">>) => void;
   /** Hides an account from balances and pickers without deleting its history; restoring brings it back. */
   setAccountArchived: (id: string, archived: boolean) => void;
+  /** Removes an account that has no history. Does nothing if any transaction or settle-up uses it. */
+  deleteAccount: (id: string) => void;
 }
 /** Notifications are kept this many days, then removed. */
 const NOTICE_DAYS = 15;
@@ -144,6 +146,12 @@ export const useStore = create<State>()(persist((set, get) => ({
     const accounts = s.accounts.map(a => (a.id === id ? { ...a, archived } : a));
     const cur = accounts.find(a => a.id === s.settings.defaultAccountId && !a.archived); // the default can't be an archived account
     const next = cur ?? accounts.find(a => !a.archived);
+    return { accounts, settings: cur || !next ? s.settings : { ...s.settings, defaultAccountId: next.id } };
+  }),
+  deleteAccount: id => set(s => {
+    if (s.txns.some(x => x.accountId === id || x.toAccountId === id) || s.ledger.some(e => e.accountId === id)) return s;
+    const accounts = s.accounts.filter(a => a.id !== id);
+    const cur = accounts.find(a => a.id === s.settings.defaultAccountId && !a.archived), next = cur ?? accounts.find(a => !a.archived);
     return { accounts, settings: cur || !next ? s.settings : { ...s.settings, defaultAccountId: next.id } };
   }),
   addAccount: a => {
