@@ -40,17 +40,15 @@ export default function TagDetail() {
     <Screen tabbar={true} {...periodSwipe(range, anchor, setAnchor)} header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><BackButton /><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: (t.accent) + '22', alignItems: 'center', justifyContent: 'center' }}><Icon name={"tag"} size={20} color={t.accent} /></View><View style={{ flexShrink: 1 }}><Txt v="title" style={{ fontSize: 22, lineHeight: 26, letterSpacing: -0.6 }} numberOfLines={1}>{none ? 'No tag' : tag}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>Tag</Txt></View></View>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
         <Txt v="label" color="muted">{income ? 'Received' : 'Spent'}</Txt>
-        <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}
-          nextDisabled={range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) > TODAY.slice(0, 4) : shiftMonth(anchor, 1) > monthOf(TODAY)} />
+        <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))} />
       </View>
       <View style={{ marginTop: -10 }}>
         <Amt value={sumOf(list)} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
       </View>
-      {trend.some(p => p.value > 0) && (
-        <Card style={{ marginTop: 10, paddingHorizontal: 14, paddingTop: 4, paddingBottom: 8 }}>
-          <TrendLine data={trend} color={income ? t.income : t.accent} />
-        </Card>
-      )}
+      <Card style={{ marginTop: 10, paddingHorizontal: 14, paddingTop: 4, paddingBottom: 8 }}>
+        <TrendLine data={trend} color={income ? t.income : t.accent} />
+      </Card>
+
 
       <Txt v="h" style={{ marginTop: 14 }}>Transactions</Txt>
       {groups.length ? (

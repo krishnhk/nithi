@@ -61,8 +61,7 @@ export default function CategoryDetail() {
         <View style={{ minHeight: 40, alignItems: 'center', justifyContent: 'center' }}><View style={{ position: 'absolute', left: 0 }}><BackButton /></View><View style={{ alignItems: 'center', paddingHorizontal: 44 }}><Txt v="title" style={{ fontSize: 22, lineHeight: 26, letterSpacing: -0.6 }} numberOfLines={1}>{name}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>Category</Txt></View></View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
           <Txt v="label" color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
-          <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}
-            nextDisabled={range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) > TODAY.slice(0, 4) : shiftMonth(anchor, 1) > monthOf(TODAY)} />
+          <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))} />
         </View>
         <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
       </View>
@@ -88,11 +87,10 @@ export default function CategoryDetail() {
         </Card>
       )}
 
-      {trend.some(p => p.value > 0) && (
-        <Card style={{ marginTop: 10, paddingHorizontal: 14, paddingTop: 4, paddingBottom: 8 }}>
-          <TrendLine data={trend} color={color} />
-        </Card>
-      )}
+      <Card style={{ marginTop: 10, paddingHorizontal: 14, paddingTop: 4, paddingBottom: 8 }}>
+        <TrendLine data={trend} color={color} />
+      </Card>
+
 
       <Txt v="h" style={{ marginTop: 14 }}>{selName ? `${selName} transactions` : 'Transactions'}</Txt>
       {groups.length ? (
