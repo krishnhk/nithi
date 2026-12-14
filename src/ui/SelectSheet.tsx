@@ -4,6 +4,7 @@ import { useTheme } from '../theme/tokens';
 import { Popup } from './Popup';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
+import { picked } from './picked';
 
 /** Form dropdown: tappable field that opens a bottom sheet of options. */
 export function Select<T extends string>({ value, options, onChange, label, row }: { value: T; options: readonly T[]; onChange: (v: T) => void; label: string; row?: boolean }) {
@@ -19,9 +20,9 @@ export function Select<T extends string>({ value, options, onChange, label, row 
         </View>
       </Pressable>
       <Popup visible={open} onClose={() => setOpen(false)} title={label}>
-        {options.map(o => (
-          <Pressable key={o} onPress={() => { onChange(o); setOpen(false); }} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: t.line }}>
-            <Txt v="semi">{o}</Txt>{o === value && <Icon name="check" size={18} color={t.accent} />}
+        {options.map((o, i) => (
+          <Pressable key={o} onPress={() => { onChange(o); setOpen(false); }} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 15, borderBottomWidth: i < options.length - 1 ? 1 : 0, borderBottomColor: t.line, ...picked(t, o === value) }}>
+            <Txt v="semi">{o}</Txt>
           </Pressable>
         ))}
       </Popup>

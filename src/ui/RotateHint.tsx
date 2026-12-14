@@ -4,7 +4,7 @@ import { useTheme } from '../theme/tokens';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
 
-/** A quiet line on Home: the yearly income and spending graph is a turn of the phone away. The small phone tips onto its side now and then. */
+/** A quiet line on Insights: the yearly income and spending graph is a turn of the phone away. The small phone tips onto its side now and then. */
 export function RotateHint({ color }: { color?: string } = {}) {
   const t = useTheme(), [still, setStill] = useState(false), [tip] = useState(() => new Animated.Value(0));
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {}); }, []);

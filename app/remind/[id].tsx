@@ -26,7 +26,7 @@ export default function Remind() {
   const card = useRef<CardRef>(null);
   const [off, setOff] = useState<string[]>([]);
   const person = people.find(x => x.id === id);
-  if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Remind</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
+  if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Remind</Txt>}><Txt v="caption" color="muted">This friend could not be found.</Txt></Screen>;
   const bal = personBalance(ledger, person.id), items = owedItems(ledger, person.id);
   const ticked = items.filter(e => !off.includes(e.id)), allTicked = ticked.length === items.length;
   const list = ticked.map(e => ({ label: e.label, amount: e.amount, date: e.date }));

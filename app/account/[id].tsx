@@ -7,9 +7,11 @@ import { TODAY } from '../../src/domain/clock';
 import { balanceOf } from '../../src/domain/calc';
 import type { Txn } from '../../src/domain/types';
 import { Screen } from '../../src/ui/Screen';
-import { inr, signedInr } from '../../src/ui/format';
+import { currencySymbol, inr, signedInr } from '../../src/ui/format';
 import { Txt } from '../../src/ui/Txt';
-import { BackButton } from '../../src/ui/BackButton';
+import { ScreenTitle } from '../../src/ui/ScreenTitle';
+import { TxnRow } from '../../src/ui/TxnRow';
+import { dayLabel } from '../../src/domain/dates';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
@@ -20,7 +22,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 export default function AccountDetail() {
   const t = useTheme(); const router = useRouter(); const { id } = useLocalSearchParams<{ id: string }>();
-  const { accounts, txns, ledger, settings, setAccountArchived } = useStore(); const [ask, setAsk] = useState(false); const a = accounts.find(x => x.id === id);
+  const { accounts, txns, ledger, settings, setAccountArchived } = useStore(); const [ask, setAsk] = useState(false); const [tab, setTab] = useState<'overview' | 'txns'>('overview'); const a = accounts.find(x => x.id === id);
   const before = useMemo(() => { // the balance at the end of the day 29 days ago, to show how much it moved
     if (!a) return 0;
     const d = new Date(TODAY + 'T00:00:00'); d.setDate(d.getDate() - 29); const day = iso(d);
@@ -36,6 +38,8 @@ export default function AccountDetail() {
   const transfers = txns.filter(x => x.toAccountId === a.id).reduce((n, x) => n + x.amount, 0) - sumOf(own, 'transfer');
   const other = bal - (a.opening + inAll - outAll + transfers); // settle-ups recorded before they became transactions
 
+  const list = txns.filter(x => x.accountId === a.id || x.toAccountId === a.id).sort((p, r) => (r.date + r.time).localeCompare(p.date + p.time));
+  const groups = (() => { const m = new Map<string, Txn[]>(); list.forEach(x => m.set(x.date, [...(m.get(x.date) ?? []), x])); return [...m.entries()]; })();
   const steps: { k: string; v: number; dot: string; tone?: 'income' | 'expense'; strong?: boolean }[] = [
     { k: 'Opening balance', v: a.opening, dot: t.muted },
     { k: 'Money in', v: inAll, dot: t.income, tone: inAll ? 'income' : undefined },
@@ -46,21 +50,31 @@ export default function AccountDetail() {
   ];
   return (
     <Screen tabbar="more" header={
-      <View style={{ gap: 4 }}>
-        <View style={{ alignSelf: 'flex-start', marginBottom: 4 }}><BackButton /></View>
-        <Txt v="title" style={{ fontSize: 22, letterSpacing: -0.6 }} numberOfLines={1}>{a.name}</Txt>
-        <Txt v="label" color="muted">{a.institution ? `${a.institution} · ` : ''}{a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <Txt v="display" style={{ fontSize: 44, letterSpacing: -1.6, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(bal)}</Txt>
-          <Pressable onPress={() => router.push({ pathname: '/account/edit', params: { id: a.id } })} hitSlop={14} accessibilityRole="button" accessibilityLabel="Edit account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.5 : 1 })}>
-            <Icon name="edit-2" size={14} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Edit</Txt>
+      <View>
+        <ScreenTitle title={a.name} />
+        <View style={{ alignItems: 'center', gap: 4, marginTop: 6 }}>
+          <Txt v="label" color="muted">{a.institution ? `${a.institution} · ` : ''}{a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', maxWidth: '100%' }}>
+            <Txt style={{ fontSize: 20, lineHeight: 54, color: t.text, marginRight: 4 }}>{currencySymbol()}</Txt>
+            <Txt v="display" style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(bal).replace(currencySymbol(), '').trim()}</Txt>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Txt v="label" color={change > 0 ? 'income' : change < 0 ? 'expense' : 'muted'}>{change !== 0 ? signedInr(change) : inr(0)}</Txt>
+            <Txt v="caption" color="muted">in the last 30 days</Txt>
+          </View>
+          <Pressable onPress={() => router.push({ pathname: '/account/edit', params: { id: a.id } })} hitSlop={8} accessibilityRole="button" accessibilityLabel="Edit account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, borderWidth: 1, borderColor: t.accent, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 7, opacity: pressed ? 0.6 : 1 })}>
+            <Icon name="edit-2" size={14} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Edit account</Txt>
           </Pressable>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Txt v="label" color={change > 0 ? 'income' : change < 0 ? 'expense' : 'muted'}>{change !== 0 ? signedInr(change) : inr(0)}</Txt>
-          <Txt v="caption" color="muted">in the last 30 days</Txt>
+        <View style={{ flexDirection: 'row', marginTop: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
+          {([['overview', 'Overview'], ['txns', 'Transactions']] as const).map(([k, label]) => (
+            <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: tab === k ? t.accent : 'transparent', marginBottom: -1 }}>
+              <Txt v="semi" color={tab === k ? 'accent' : 'muted'}>{label}</Txt>
+            </Pressable>
+          ))}
         </View>
       </View>}>
+          {tab === 'overview' ? (
           <Card style={{ paddingVertical: 14, paddingHorizontal: 16 }}>
             <Txt v="semi">How the balance adds up</Txt>
             <Txt v="caption" color="muted" style={{ fontSize: 12, marginBottom: 6 }}>Since the opening balance</Txt>
@@ -73,12 +87,27 @@ export default function AccountDetail() {
               </View>
             ))}
           </Card>
-        <View style={{ marginTop: 'auto', alignItems: 'center' }}>
+          ) : !list.length ? (
+            <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingTop: 24 }}>No transactions in this account yet.</Txt>
+          ) : (
+            <View style={{ gap: 4 }}>
+              {groups.map(([date, items], gi) => (
+                <View key={date} style={{ marginTop: gi === 0 ? 4 : 18, gap: 8 }}>
+                  <Txt v="body" style={{ fontFamily: t.font.bold, fontSize: 15, paddingHorizontal: 2 }}>{dayLabel(date, TODAY)}</Txt>
+                  <Card style={{ paddingVertical: 0, paddingHorizontal: 14 }}>
+                    {items.map((x, i) => <TxnRow key={x.id} tx={x} meta="category" last={i === items.length - 1} />)}
+                  </Card>
+                </View>
+              ))}
+            </View>
+          )}
+        <View style={{ marginTop: 8 }}>
         {!a.archived && accounts.filter(x => !x.archived).length <= 1
-          ? <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14, }}>Keep at least one active account.</Txt>
+          ? <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 14 }}>Keep at least one active account.</Txt>
           : (
-            <Pressable onPress={() => setAsk(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={{ alignSelf: 'center', paddingVertical: 14 }}>
-              <Txt v="semi" color={a.archived ? 'accent' : 'muted'}>{a.archived ? 'Restore account' : 'Archive account'}</Txt>
+            <Pressable onPress={() => setAsk(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={a.archived ? 'Restore account' : 'Archive account'} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 14, opacity: pressed ? 0.5 : 1 })}>
+              <Icon name={(a.archived ? 'rotate-ccw' : 'archive') as never} size={15} color={a.archived ? t.accent : t.muted} />
+              <Txt v="label" color={a.archived ? 'accent' : 'muted'} style={{ fontFamily: t.font.semi }}>{a.archived ? 'Restore account' : 'Archive account'}</Txt>
             </Pressable>
           )}
         </View>

@@ -115,7 +115,7 @@ export default function Budgets() {
             </Pressable>
           );
         })}
-        <Txt v="caption" color="muted" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 14 }}>Budgets already set for this month are kept.</Txt>
+        <Txt v="caption" color="muted" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 6 }}>Budgets already set for this month are kept.</Txt>
       </Popup>
     </Screen>
   );

@@ -12,6 +12,7 @@ import { zodResolver } from '../lib/zodResolver';
 import { rootOf } from '../domain/categories';
 import { FormScreen } from './FormScreen';
 import { Txt } from './Txt';
+import { picked as pickedRow } from './picked';
 import { Card } from './Card';
 import { Icon } from './Icon';
 import { Avatar } from './Avatar';
@@ -134,7 +135,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
       const amounts = splitAmounts(sp, total), others = sp.sel.map((id, i) => ({ personId: id, amount: amounts[i + 1] })), owed = others.reduce((a, o) => a + o.amount, 0);
       saveSplitExpense({ txn: { ...base, amount: total, accountId: sp.payer ? '' : f.accountId }, payerId: sp.payer, myShare: amounts[0], others });
       const who = people.find(p => p.id === sp.payer)?.name, n = others.filter(o => o.amount > 0).length;
-      toast(sp.payer ? `Saved. You owe ${who} ${inr(amounts[0])}` : `Saved. ${n} ${n === 1 ? 'person owes' : 'people owe'} you ${inr(owed)}`);
+      toast(sp.payer ? `Saved. You owe ${who} ${inr(amounts[0])}` : `Saved. ${n} ${n === 1 ? 'friend owes' : 'friends owe'} you ${inr(owed)}`);
       router2.replace('/people'); return;
     }
     onSubmit({ ...base, accountId: shared?.paidBy ? '' : f.accountId });
@@ -155,7 +156,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
   const isOpen = (k: Exclude<Open, null>) => (DATE_TIME_AS_POPUP ? sheet === k : open === k);
 
   return (
-    <FormScreen title={edit ? `Edit ${shared?.loanWith ? (shared.settled ? 'repayment' : v.type === 'expense' ? 'loan (lent)' : 'loan (borrowed)') : loan ? 'loan' : v.type}` : withFriend && who ? `Loan with ${who}` : 'New transaction'} footer={edit && onDelete ? <View style={{ flexDirection: 'row', gap: 10 }}><Pressable onPress={() => setSheet('delete')} accessibilityRole="button" accessibilityLabel="Delete transaction" style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: t.danger + '66', backgroundColor: t.danger + '14', opacity: pressed ? 0.7 : 1 })}><Icon name="trash-2" size={20} color={t.danger} /></Pressable><View style={{ flex: 1 }}><Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} /></View></View> : <Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} people`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
+    <FormScreen title={edit ? `Edit ${shared?.loanWith ? (shared.settled ? 'repayment' : v.type === 'expense' ? 'loan (lent)' : 'loan (borrowed)') : loan ? 'loan' : v.type}` : withFriend && who ? `Loan with ${who}` : 'New transaction'} footer={edit && onDelete ? <View style={{ flexDirection: 'row', gap: 10 }}><Pressable onPress={() => setSheet('delete')} accessibilityRole="button" accessibilityLabel="Delete transaction" style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: t.danger + '66', backgroundColor: t.danger + '14', opacity: pressed ? 0.7 : 1 })}><Icon name="trash-2" size={20} color={t.danger} /></Pressable><View style={{ flex: 1 }}><Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 friend' : `${sp.sel.length} friends`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} /></View></View> : <Button label={edit ? 'Save changes' : sp.on && v.type === 'expense' && sp.sel.length ? `Add and split with ${sp.sel.length === 1 ? people.find(p => p.id === sp.sel[0])?.name ?? '1 person' : `${sp.sel.length} friends`}` : verb} disabled={(edit && !isDirty) || (v.type === 'expense' && !splitValid(sp, total))} onPress={submit} />}>
       {!edit && !shared?.loanWith && <Controller control={control} name="type" render={({ field }) => (
         <Segmented options={withFriend ? TABS.filter(x => x.key === 'lent' || x.key === 'borrowed') : TABS} value={(loan ?? field.value) as Kind} onChange={k => {
           const quiet = (n: keyof Values, val: string) => setValue(n, val as never, { shouldValidate: false, shouldDirty: true });
@@ -244,23 +245,22 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
         <Popup visible={sheet === 'time'} onClose={() => setSheet(null)} title="Choose time" action={<Pressable onPress={() => set('time', nowHHmm())} hitSlop={10} accessibilityRole="button" accessibilityLabel="Set to now" style={{ height: 34, paddingHorizontal: 12, borderRadius: 999, backgroundColor: t.surface2, justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 13.5 }}>Now</Txt></Pressable>}><TimePanel value={v.time} onChange={tm => set('time', tm)} /><View style={{ paddingBottom: 8 }}><Button label="Done" onPress={() => setSheet(null)} /></View></Popup>
       </>}
       <Popup visible={sheet === 'person'} onClose={() => { setSheet(null); setAdding(false); }} title={loan === 'lent' ? 'Lent to' : 'Borrowed from'}
-        action={adding ? undefined : <Pressable onPress={() => setAdding(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add person" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="plus" size={15} color={t.accent} /><Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add person</Txt></Pressable>}>
+        action={adding ? undefined : <Pressable onPress={() => setAdding(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add friend" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="plus" size={15} color={t.accent} /><Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add friend</Txt></Pressable>}>
         {people.length ? people.map((p, i) => (
           <Pressable key={p.id} onPress={() => { set('person', p.id); setSheet(null); }} accessibilityRole="button" accessibilityLabel={p.name}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-            <Avatar name={p.name} size={34} /><Txt v="semi" style={{ flex: 1 }} numberOfLines={1}>{p.name}</Txt>{v.person === p.id && <Icon name="check" size={18} color={t.accent} />}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1, ...pickedRow(t, v.person === p.id) })}>
+            <Avatar name={p.name} size={34} /><Txt v="semi" style={{ flex: 1 }} numberOfLines={1}>{p.name}</Txt>
           </Pressable>
         )) : null}
         {adding ? (
           <View style={{ flexDirection: 'row', gap: 10, marginTop: people.length ? 8 : 4 }}>
-            <TextInput value={newName} onChangeText={setNewName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="New person name" autoFocus returnKeyType="done"
+            <TextInput value={newName} onChangeText={setNewName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="New friend name" autoFocus returnKeyType="done"
               onSubmitEditing={() => { if (newName.trim()) { set('person', addPerson(newName)); setNewName(''); setAdding(false); setSheet(null); } }}
               style={{ flex: 1, minWidth: 0, fontFamily: t.font.medium, fontSize: 16, color: t.text, backgroundColor: t.surface2, borderRadius: 12, paddingHorizontal: 14, height: 46, ...noOutline }} />
-            <Pressable onPress={() => { if (newName.trim()) { set('person', addPerson(newName)); setNewName(''); setAdding(false); setSheet(null); } }} disabled={!newName.trim()} accessibilityRole="button" accessibilityLabel="Save person"
+            <Pressable onPress={() => { if (newName.trim()) { set('person', addPerson(newName)); setNewName(''); setAdding(false); setSheet(null); } }} disabled={!newName.trim()} accessibilityRole="button" accessibilityLabel="Save friend"
               style={{ width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: newName.trim() ? t.accent : t.surface2 }}><Icon name="check" size={20} color={newName.trim() ? t.onAccent : t.muted} /></Pressable>
           </View>
         ) : null}
-        <View style={{ height: 8 }} />
       </Popup>
       <Popup visible={sheet === 'tags'} onClose={() => { setSheet(null); setTagDraft(''); }} title="Tags">
         {(() => {

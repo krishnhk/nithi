@@ -12,6 +12,7 @@ import { ConfirmPopup } from './ConfirmPopup';
 import { Popup } from './Popup';
 import { inr } from './format';
 import { Txt } from './Txt';
+import { picked } from './picked';
 
 const ALL = 'All spending';
 
@@ -36,7 +37,7 @@ export function BudgetForm({ month, categoryId, initialAmount, onSave, onDelete 
               <Icon name="trash-2" size={20} color={t.danger} />
             </Pressable>
           )}
-          <View style={{ flex: 1 }}><Button label={edit ? 'Save changes' : 'Add budget'} onPress={save} disabled={none} /></View>
+          <View style={{ flex: 1 }}><Button label={edit ? 'Save changes' : 'Add budget'} onPress={save} disabled={none || (edit && Number(amount) === (initialAmount ?? 0))} /></View>
         </View>}>
       {none ? <Txt v="caption" color="muted">Every category already has a budget for {mLabel(month)}.</Txt> : (
         <>
@@ -58,13 +59,11 @@ export function BudgetForm({ month, categoryId, initialAmount, onSave, onDelete 
               <Popup visible={open} onClose={() => setOpen(false)} title="Choose a category">
                 {free.map((f, i) => (
                   <Pressable key={String(f.id)} onPress={() => { setPick(f.id); setOpen(false); }} accessibilityRole="radio" accessibilityState={{ selected: f.id === pick }}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, ...picked(t, f.id === pick) }}>
                     <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: f.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={f.icon as never} size={17} color={f.color} /></View>
                     <Txt v="semi" style={{ flex: 1 }}>{f.name}</Txt>
-                    {f.id === pick && <Icon name="check" size={18} color={t.text} />}
                   </Pressable>
                 ))}
-                <View style={{ height: 12 }} />
               </Popup>
             </>
           )}

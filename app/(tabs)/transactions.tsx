@@ -39,9 +39,9 @@ export default function Transactions() {
       </View>
     )}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">In</Txt><Amt value={sum(month, 'income')} v="label" color="income" /></View>
-          <View style={{ flexDirection: 'row', gap: 5 }}><Txt v="caption" color="muted">Out</Txt><Amt value={sum(month, 'expense')} v="label" color="expense" /></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
+          <Amt value={sum(month, 'income')} v="label" color="income" style={{ fontSize: 13 }} prefix="↓ " />
+          <Amt value={sum(month, 'expense')} v="label" color="expense" style={{ fontSize: 13 }} prefix="↑ " />
         </View>
         <PeriodStepper minWidth={64} label={mShort(anchor)} onPrev={() => setAnchor(shiftMonth(anchor, -1))} onNext={() => setAnchor(shiftMonth(anchor, 1))} />
       </View>

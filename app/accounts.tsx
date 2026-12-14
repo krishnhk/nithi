@@ -13,7 +13,7 @@ import { Amt } from '../src/ui/Amt';
 import { Icon } from '../src/ui/Icon';
 import { Card } from '../src/ui/Card';
 import { Button } from '../src/ui/Button';
-import { inr } from '../src/ui/format';
+import { currencySymbol, inr } from '../src/ui/format';
 import { ScreenTitle } from '../src/ui/ScreenTitle';
 
 function AccountRow({ a, last }: { a: Account; last: boolean }) {
@@ -38,25 +38,21 @@ function monthFlow(a: Account, txns: Txn[]) {
   return { inn, out };
 }
 
-/** One account as a neutral card: its type colour on the icon tile only, so it never blends with the page. */
+/** One account as a card with its type colour as a left edge; month in/out sits under the balance. */
 function AccountCard({ a }: { a: Account }) {
   const router = useRouter(); const { txns, ledger, settings } = useStore(); const t = useTheme(), st = accountStyle(a.type), { inn, out } = monthFlow(a, txns);
   return (
     <Pressable onPress={() => router.push({ pathname: '/account/[id]', params: { id: a.id } })} accessibilityRole="button" accessibilityLabel={a.name}
-      style={({ pressed }) => ({ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, padding: 16, gap: 14, opacity: pressed ? 0.7 : 1 })}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: st.color + '2E', alignItems: 'center', justifyContent: 'center' }}><Icon name={st.icon as never} size={19} color={st.color} /></View>
-        <View style={{ flex: 1, gap: 1 }}>
-          <Txt v="h" numberOfLines={1}>{a.name}</Txt>
-          <Txt v="caption" color="muted" numberOfLines={1}>{a.institution || a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
-        </View>
-        <Amt value={balanceOf(a, txns, ledger)} v="h" />
+      style={({ pressed }) => ({ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderLeftWidth: 4, borderLeftColor: st.color, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.7 : 1 })}>
+      <View style={{ flex: 1, gap: 1 }}>
+        <Txt v="h" numberOfLines={1}>{a.name}</Txt>
+        <Txt v="caption" color="muted" numberOfLines={1}>{a.institution || a.type}{settings.defaultAccountId === a.id ? ' · Default' : ''}</Txt>
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Txt v="caption" color="muted" style={{ fontSize: 12 }}>This month</Txt>
-        <View style={{ flexDirection: 'row', gap: 16 }}>
-          <Txt v="caption" color="muted">In <Amt value={inn} v="caption" style={{ fontFamily: t.font.semi }} /></Txt>
-          <Txt v="caption" color="muted">Out <Amt value={out} v="caption" style={{ fontFamily: t.font.semi }} /></Txt>
+      <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        <Amt value={balanceOf(a, txns, ledger)} v="h" />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Amt value={inn} v="caption" color="income" prefix="↓ " />
+          <Amt value={out} v="caption" color="expense" prefix="↑ " />
         </View>
       </View>
     </Pressable>
@@ -83,19 +79,20 @@ export default function Accounts() {
   const ordered = ACC_TYPES.flatMap(type => active.filter(a => a.type === type));
   return (
     <Screen tabbar="more" rule ruleGap={14} header={header}>
-      <View style={{ gap: 4 }}>
+      <View style={{ alignItems: 'center', gap: 4 }}>
         <Txt v="label" color="muted">Combined balance</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <Txt v="display" style={{ fontSize: 40, lineHeight: 48, letterSpacing: -1.4, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(totalBalance(accounts, txns, ledger))}</Txt>
-          <Pressable onPress={() => router.push('/account/new')} hitSlop={14} accessibilityRole="button" accessibilityLabel="Add account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.5 : 1 })}>
-            <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add account</Txt>
-          </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', maxWidth: '100%' }}>
+          <Txt style={{ fontSize: 20, lineHeight: 54, color: t.text, marginRight: 4 }}>{currencySymbol()}</Txt>
+          <Txt v="display" style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(totalBalance(accounts, txns, ledger)).replace(currencySymbol(), '').trim()}</Txt>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Txt v="caption" color="muted">This month</Txt>
-          <View style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt v="caption" style={{ fontFamily: t.font.semi }}>In {inr(flowIn)}</Txt></View>
-          <View style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}><Txt v="caption" style={{ fontFamily: t.font.semi }}>Out {inr(flowOut)}</Txt></View>
+          <Amt value={flowIn} v="caption" color="income" prefix="↓ " style={{ fontFamily: t.font.semi }} />
+          <Amt value={flowOut} v="caption" color="expense" prefix="↑ " style={{ fontFamily: t.font.semi }} />
         </View>
+        <Pressable onPress={() => router.push('/account/new')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, borderWidth: 1, borderColor: t.accent, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}>
+          <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add account</Txt>
+        </Pressable>
       </View>
       <Txt v="label" color="muted">{active.length} account{active.length === 1 ? '' : 's'}</Txt>
       <View style={{ gap: 12 }}>{ordered.map(a => <AccountCard key={a.id} a={a} />)}</View>

@@ -5,6 +5,7 @@ import { useTheme } from '../theme/tokens';
 import { equalSplit, exactDiff, SplitMode, weightedSplit } from '../domain/split';
 import { Card } from './Card';
 import { Txt } from './Txt';
+import { picked } from './picked';
 import { Icon } from './Icon';
 import { Avatar } from './Avatar';
 import { Popup } from './Popup';
@@ -108,9 +109,9 @@ export function SplitSection({ value: s, onChange, total, hasAccount, embedded }
         </>
       )}
       <Popup visible={paying} onClose={() => setPaying(false)} title="Paid by">
-        {ids.map(id => (
-          <Pressable key={id} onPress={() => { onChange({ ...s, payer: id === 'me' ? null : id }); setPaying(false); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.line }}>
-            <Avatar name={nameOf(id)} size={32} /><Txt v="semi" style={{ flex: 1 }}>{nameOf(id)}</Txt>{(s.payer ?? 'me') === id && <Icon name="check" size={18} color={t.accent} />}
+        {ids.map((id, i) => (
+          <Pressable key={id} onPress={() => { onChange({ ...s, payer: id === 'me' ? null : id }); setPaying(false); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: i < ids.length - 1 ? 1 : 0, borderBottomColor: t.line, ...picked(t, (s.payer ?? 'me') === id) }}>
+            <Avatar name={nameOf(id)} size={32} /><Txt v="semi" style={{ flex: 1 }}>{nameOf(id)}</Txt>
           </Pressable>
         ))}
       </Popup>

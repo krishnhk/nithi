@@ -16,6 +16,7 @@ import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
 import { Donut } from '../../src/ui/Donut';
+import { RotateHint } from '../../src/ui/RotateHint';
 
 export default function Insights() {
   const t = useTheme(); const router = useRouter(); const { txns, categories } = useStore();
@@ -54,6 +55,7 @@ export default function Insights() {
           {shown.length ? (
             <>
               <Donut parts={shown.map((c, i) => ({ key: c.id, value: c.value, color: c.color }))} total={shownTotal} label={only === 'expense' ? 'Spent' : 'Earned'} replay={`${only}|${range}|${anchor}`} />
+              <RotateHint />
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
                 <Txt v="h" style={{ fontSize: 16 }}>{by === 'tag' ? 'By tag' : 'By category'}</Txt>
                 <Pressable onPress={() => setBy(by === 'tag' ? 'category' : 'tag')} accessibilityRole="button" accessibilityLabel={by === 'tag' ? 'Group by category' : 'Group by tag'} hitSlop={8}

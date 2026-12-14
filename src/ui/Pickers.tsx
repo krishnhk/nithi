@@ -7,10 +7,11 @@ import { Amt } from './Amt';
 import { Popup } from './Popup';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
+import { picked } from './picked';
 
 function Row({ icon, color, label, sub, right, selected, disabled, indent, last, onPress }: { icon: string; color: string; label: string; sub?: string; right?: React.ReactNode; selected?: boolean; disabled?: boolean; indent?: boolean; last?: boolean; onPress: () => void }) {
   const t = useTheme();
-  const style = { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, marginHorizontal: -10, paddingLeft: indent ? 30 : 10, paddingRight: 10, borderRadius: 14, backgroundColor: selected ? t.text + "1F" : "transparent", borderWidth: 1, borderColor: selected ? t.text + "26" : "transparent", opacity: disabled ? 0.4 : 1 } as const;
+  const style = { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, ...picked(t, !!selected), borderWidth: 1, borderTopWidth: 1, borderBottomWidth: 1, borderColor: selected ? t.line : "transparent", borderTopColor: selected ? t.line : "transparent", borderBottomColor: selected ? t.line : "transparent", paddingLeft: indent ? 30 : 10, opacity: disabled ? 0.4 : 1 } as const;
   const content = (
     <>
       {indent

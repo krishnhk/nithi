@@ -25,11 +25,11 @@ export function DropdownMenu<T extends string>({ value, options, onChange, label
         <Pressable style={{ flex: 1 }} onPress={close} accessibilityLabel="Close menu">
           {pos && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)', opacity: p }} />}
           {pos && (
-            <Animated.View style={{ position: 'absolute', top: pos.top, left: pos.left, right: pos.right, minWidth: 156, backgroundColor: t.dark ? t.surface2 : t.surface, borderRadius: 14, borderWidth: 1, borderColor: t.dark ? '#4A5550' : t.line, paddingVertical: 6, elevation: 8, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 },
+            <Animated.View style={{ position: 'absolute', top: pos.top, left: pos.left, right: pos.right, minWidth: 156, backgroundColor: t.surface, borderRadius: 14, borderWidth: 1, borderColor: t.line, paddingVertical: 6, elevation: 8, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 },
               opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
               {options.map(o => (
-                <Pressable key={o} onPress={() => { onChange(o); close(); }} accessibilityRole="menuitem" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: pressed ? t.surface2 : 'transparent' })}>
-                  <Txt v="semi">{o}</Txt>{o === value ? <Icon name="check" size={16} color={t.accent} /> : <View style={{ width: 16 }} />}
+                <Pressable key={o} onPress={() => { onChange(o); close(); }} accessibilityRole="menuitem" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: o === value || pressed ? t.surface2 : 'transparent' })}>
+                  <Txt v="semi">{o}</Txt>
                 </Pressable>
               ))}
             </Animated.View>

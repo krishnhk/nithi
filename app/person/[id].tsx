@@ -20,7 +20,7 @@ export default function Person() {
   const { people, ledger, removePerson } = useStore();
   const [confirm, setConfirm] = useState(false);
   const person = people.find(x => x.id === p.id);
-  if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Person</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
+  if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Friend</Txt>}><Txt v="caption" color="muted">This friend could not be found.</Txt></Screen>;
   const bal = personBalance(ledger, person.id), owes = bal > 0, owe = bal < 0, abs = Math.abs(bal);
   // Oldest first to work out what they owed after each line, then shown newest first.
   const entries = ledger.map((e, n) => ({ e, n })).filter(x => x.e.personId === person.id).sort((a, b) => a.e.date.localeCompare(b.e.date) || a.n - b.n).map(x => x.e)
@@ -31,7 +31,7 @@ export default function Person() {
         <View style={{ paddingBottom: 8 }}>
           <ScreenTitle title={person.name} />
           <View style={{ alignItems: 'center', marginTop: 18 }}>
-            <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{owes ? 'owes you' : owe ? 'you owe them' : 'all settled'}</Txt>
+            <Txt v="label" style={{ color: owes ? t.accent : owe ? t.warn : t.muted, fontFamily: t.font.semi, marginBottom: 2 }}>{owes ? 'Owes you' : owe ? 'You owe them' : 'All settled'}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
               <Txt style={{ fontSize: 20, lineHeight: 54, color: owes ? t.accent : owe ? t.warn : t.muted, marginRight: 4 }}>{currencySymbol()}</Txt>
               <Txt v="display" color={owes ? 'accent' : owe ? 'warn' : 'muted'} style={{ fontSize: 46, lineHeight: 54, letterSpacing: -1.4 }}>{inr(abs).replace(currencySymbol(), '').trim()}</Txt>
@@ -79,7 +79,7 @@ export default function Person() {
           </Card>
         ) : <Txt v="caption" color="muted">Nothing shared with {person.name} yet.</Txt>}
         {!bal && (
-          <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" accessibilityLabel="Remove person" hitSlop={10} style={{ alignSelf: 'center', paddingVertical: 12 }}><Txt v="semi" color="danger">Remove {person.name}</Txt></Pressable>
+          <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" accessibilityLabel="Remove friend" hitSlop={10} style={{ alignSelf: 'center', paddingVertical: 12 }}><Txt v="semi" color="danger">Remove {person.name}</Txt></Pressable>
         )}
         <ConfirmPopup visible={confirm} title={`Remove ${person.name}?`} detail="Their shared history will be deleted. This can't be undone." confirmLabel="Yes, remove" onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); removePerson(person.id); router.back(); }} />
       </Screen>

@@ -9,10 +9,13 @@ export function FormScreen({ title, children, footer }: { title: string; childre
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-        <View style={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 10 }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 28, paddingBottom: 14 }}>
           <Txt v="title">{title}</Txt>
         </View>
-        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 16 }}>{children}{footer ? <View style={{ paddingTop: 8 }}>{footer}</View> : null}</ScrollView>
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 24, gap: 16 }}>
+          {children}
+          {footer ? <View style={{ marginTop: 8 }}>{footer}</View> : null}
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

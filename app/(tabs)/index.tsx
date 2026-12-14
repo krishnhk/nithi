@@ -4,7 +4,6 @@ import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
 import { MONTHS, monthBounds, monthOf, shiftMonth } from '../../src/domain/dates';
 import { byCategory, totalBalance, totals, txnsIn } from '../../src/domain/calc';
-import { RotateHint } from '../../src/ui/RotateHint';
 import { HomeAnimation } from '../../src/ui/HomeAnimation';
 import { Screen } from '../../src/ui/Screen';
 import { Txt } from '../../src/ui/Txt';
@@ -36,9 +35,9 @@ export default function Home() {
       <Txt accessibilityRole="header" style={{ fontFamily: t.font.brand, fontSize: 38, lineHeight: 44, color: t.brand }}>nithi</Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Pressable onPress={() => router.push('/notifications')} hitSlop={6} accessibilityRole="button" accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <NavIcon name="bell" size={19} duo={unread > 0} color={t.text} />
-          {unread > 0 && <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: t.danger, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 10, lineHeight: 13, color: '#FFFFFF' }}>{unread > 9 ? '9+' : unread}</Txt></View>}
+          style={({ pressed }) => ({ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
+          <NavIcon name="bell" size={23} duo={unread > 0} color={t.text} />
+          {unread > 0 && <View style={{ position: 'absolute', top: 7, right: 8, width: 10, height: 10, borderRadius: 5, backgroundColor: t.danger, borderWidth: 2, borderColor: t.bg }} />}
         </Pressable>
       </View>
     </View>
@@ -64,11 +63,10 @@ export default function Home() {
         <HomeAnimation height={104} />
         <Txt v="label" color="muted" style={{ marginTop: 6 }}>Total available balance</Txt>
         <Txt v="display" style={{ fontSize: 46, lineHeight: 54, letterSpacing: -1.4 }}>{inr(totalBalance(accounts, txns, ledger))}</Txt>
-        <RotateHint />
       </View>
           <Txt v="label" color="muted">This month · {MONTHS[+month.slice(5) - 1]}</Txt>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            {([['Income', <Amt key="i" value={T.income} sign v="value" color="income" />], ['Expenses', <Amt key="e" value={-T.expense} sign v="value" color="expense" />]] as const).map(([label, val]) => (
+            {([['Income', <Amt key="i" value={T.income} v="value" color="income" />], ['Expenses', <Amt key="e" value={T.expense} v="value" color="expense" />]] as const).map(([label, val]) => (
               <View key={label} style={{ flex: 1, backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingVertical: 9, paddingHorizontal: 14, gap: 1, alignItems: 'center' }}>
                 <Txt v="label" color="muted">{label}</Txt>{val}
               </View>
@@ -78,7 +76,7 @@ export default function Home() {
             <Txt v="caption" color="muted"><Txt v="caption" style={{ color: saved ? t.accent : t.warn, fontFamily: t.font.bold }}>{inr(Math.abs(T.savings))} {saved ? 'saved' : 'overspent'}</Txt>{T.income > 0 ? ` · ${Math.abs(T.rate)}% of income` : ' · no income recorded'}</Txt>
           </View>
       {movers.length > 0 && (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: 8, marginTop: 14 }}>
           <Txt v="label" color="muted">Biggest changes since {MONTHS[+prevM.slice(5) - 1]}</Txt>
           <View style={{ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingHorizontal: 16 }}>
             {movers.map((m, i) => {
