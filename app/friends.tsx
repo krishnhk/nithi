@@ -26,11 +26,11 @@ export default function People() {
   const tot = ledgerTotals(ledger, people);
   const save = () => { if (name.trim()) addPerson(name); setName(''); setAdd(false); };
   const header = <ScreenTitle title="Friends" />;
-  const net = tot.owed - tot.owe, all = tot.owed + tot.owe;
+  const net = tot.owed - tot.owe, all = tot.owed + tot.owe, bigWarn = t.dark ? t.warn : '#B8740F'; // the big figure can be a brighter amber than small text, which needs the darker one for contrast
   const row = ({ p, bal }: (typeof rows)[number], i: number, n: number) => {
     const items = owedItems(ledger, p.id).length, days = oldestOwedDays(ledger, p.id, TODAY), owes = bal > 0, c = owes ? t.accent : t.warn;
     return (
-      <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
+      <Pressable key={p.id} onPress={() => router.push({ pathname: '/friend/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: i === n - 1 ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
         <Avatar name={p.name} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -61,7 +61,7 @@ export default function People() {
           )}
           <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
             {settled.map(({ p }, i) => (
-              <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
+              <Pressable key={p.id} onPress={() => router.push({ pathname: '/friend/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
                 <View style={{ opacity: 0.6 }}><Avatar name={p.name} size={32} /></View>
                 <Txt v="semi" color="muted" style={{ flex: 1 }} numberOfLines={1}>{p.name}</Txt>
@@ -109,8 +109,8 @@ export default function People() {
                 <View style={{ flexShrink: 1 }}>
                   <Txt v="label" style={{ color: net < 0 ? t.warn : t.accent, fontFamily: t.font.semi, marginBottom: 2 }}>{net > 0 ? 'Friends owe you' : 'You owe friends'}</Txt>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Txt style={{ fontSize: 18, lineHeight: 48, color: net < 0 ? t.warn : t.accent, marginRight: 3 }}>{currencySymbol()}</Txt>
-                    <Txt v="display" color={net < 0 ? 'warn' : 'accent'} style={{ fontSize: 38, lineHeight: 48, letterSpacing: -1.2, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(Math.abs(net)).replace(currencySymbol(), '').trim()}</Txt>
+                    <Txt style={{ fontSize: 18, lineHeight: 48, color: net < 0 ? bigWarn : t.accent, marginRight: 3 }}>{currencySymbol()}</Txt>
+                    <Txt v="display" style={{ color: net < 0 ? bigWarn : t.accent, fontSize: 38, lineHeight: 48, letterSpacing: -1.2, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(Math.abs(net)).replace(currencySymbol(), '').trim()}</Txt>
                   </View>
                 </View>
                 <Pressable onPress={() => setAdd(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add friend" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, opacity: pressed ? 0.5 : 1 })}>

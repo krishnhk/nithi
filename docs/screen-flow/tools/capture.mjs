@@ -117,7 +117,7 @@ async FR(){
   await p.goBack(); await sleep(900);
   await tap(p,X('Settle up'),1200); await tap(p,X('Full'),500); await cap(p,'FR4','Settle up',[X('Full'),X('Record ₹925 received')],{flow:'FR'});
   await tap(p,X('Record ₹925 received'),450); await cap(p,'FR4a','Settled: toast',[],{flow:'FR'});
-  await p.goto('http://localhost:8099/person/p-karan',{waitUntil:'networkidle2'}); await sleep(2500);
+  await p.goto('http://localhost:8099/friend/p-karan',{waitUntil:'networkidle2'}); await sleep(2500);
   await cap(p,'FR6','Friend detail: settled',[A('Remove friend')],{flow:'FR'});
   await tap(p,A('Remove friend'),900); await cap(p,'FR5','Remove friend?',[X('Yes, remove',{own:true,nth:0})],{flow:'FR'});
 },
@@ -168,9 +168,9 @@ async AL(){
   await cap(p,'AL2','App lock: confirm PIN',[],{flow:'AL',log:true});
   for(const k of '1234') await key(k); await sleep(1500);
   await cap(p,'AL3','App lock: on',[X('Change PIN'),X('Turn off app lock')],{flow:'AL',log:true});
-  await tap(p,X('Change PIN'),900); await cap(p,'AL4','Change PIN: enter current',[],{flow:'AL'}); await p.mouse.click(195,30); await sleep(700);
+  await tap(p,X('Change PIN'),900); await cap(p,'AL4','Change PIN: enter current',[],{flow:'AL'}); await tap(p,A('Cancel'),700);
   await tap(p,X('Turn off app lock'),900); await cap(p,'AL5','Turn off: enter PIN',[],{flow:'AL'});
-  await p.mouse.click(195,30); await sleep(500);
+  await tap(p,A('Cancel'),500);
   // lock screen: reload with PIN set
   await p.reload({waitUntil:'networkidle2'}); await sleep(4500); await cap(p,'AL6','PIN lock screen (on open)',[],{flow:'AL',log:true});
   for(const k of '1111') await key(k); await sleep(900); await cap(p,'AL7','Wrong PIN',[],{flow:'AL',log:true});

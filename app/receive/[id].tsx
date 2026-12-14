@@ -1,3 +1,4 @@
+import { goBack } from '../../src/lib/nav';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -29,7 +30,7 @@ export default function Receive() {
   const active = accounts.filter(a => !a.archived), pick = acct || (active.find(a => a.id === settings.defaultAccountId) ?? active[0])?.id || '';
   const n = Math.floor(Number(amt) || 0), tooMuch = n > abs, left = abs - n;
   const record = () => {
-    settleUp({ personId: person.id, amount: n, accountId: pick, date: TODAY }); router.back();
+    settleUp({ personId: person.id, amount: n, accountId: pick, date: TODAY }); goBack(router);
     toast(left === 0 ? `${person.name} is all settled` : got ? `${person.name} still owes you ${inr(left)}` : `You still owe ${person.name} ${inr(left)}`);
   };
   return (

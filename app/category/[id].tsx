@@ -11,7 +11,6 @@ import type { Txn } from '../../src/domain/types';
 import { PeriodStepper } from '../../src/ui/PeriodStepper';
 import { periodSwipe } from '../../src/ui/PeriodBar';
 import { Screen } from '../../src/ui/Screen';
-import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
 import { Txt } from '../../src/ui/Txt';
 import { BackButton } from '../../src/ui/BackButton';
@@ -42,8 +41,8 @@ export default function CategoryDetail() {
   const selName = sel === 'self' ? 'Other' : sel ? categories.find(c => c.id === sel)?.name : null;
   const color = (sel && sel !== 'self' ? categories.find(c => c.id === sel)?.color : root?.color) ?? t.accent;
 
-  // The subcategory rows, biggest first. Money logged on the main category itself comes last as "Other".
-  const subs = kids.map(k => ({ key: k.id as Sel, name: k.name, color: k.color, value: sumOf(base.filter(x => x.categoryId === k.id)) })).sort((a, b) => b.value - a.value);
+  // The subcategory rows, biggest first. Subcategories with no records in the period are left out. Money logged on the main category itself comes last as "Other".
+  const subs = kids.filter(k => base.some(x => x.categoryId === k.id)).map(k => ({ key: k.id as Sel, name: k.name, color: k.color, value: sumOf(base.filter(x => x.categoryId === k.id)) })).sort((a, b) => b.value - a.value);
   const general = sumOf(base.filter(x => x.categoryId === id));
   const parts = general > 0 ? [...subs, { key: 'self' as Sel, name: 'Other', color: t.muted, value: general }] : subs;
 
@@ -57,19 +56,19 @@ export default function CategoryDetail() {
   const groups = (() => { const m = new Map<string, Txn[]>(); list.forEach(x => m.set(x.date, [...(m.get(x.date) ?? []), x])); return [...m.entries()]; })();
 
   return (
-    <Screen tabbar={true} {...periodSwipe(range, anchor, setAnchor)} header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><BackButton /><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: (root?.color ?? t.accent) + '22', alignItems: 'center', justifyContent: 'center' }}><Icon name={(root?.icon ?? 'tag') as never} size={20} color={root?.color ?? t.accent} /></View><View style={{ flexShrink: 1 }}><Txt v="title" style={{ fontSize: 22, lineHeight: 26, letterSpacing: -0.6 }} numberOfLines={1}>{name}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>Category</Txt></View></View>}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
-        <Txt v="label" color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
-        <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}
-          nextDisabled={range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) > TODAY.slice(0, 4) : shiftMonth(anchor, 1) > monthOf(TODAY)} />
-      </View>
-      <View style={{ marginTop: -10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-          <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
+    <Screen tabbar={true} {...periodSwipe(range, anchor, setAnchor)} header={(
+      <View>
+        <View style={{ minHeight: 40, alignItems: 'center', justifyContent: 'center' }}><View style={{ position: 'absolute', left: 0 }}><BackButton /></View><View style={{ alignItems: 'center', paddingHorizontal: 44 }}><Txt v="title" style={{ fontSize: 22, lineHeight: 26, letterSpacing: -0.6 }} numberOfLines={1}>{name}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>Category</Txt></View></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
+          <Txt v="label" color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{selName ? `${selName} · ` : ''}{income ? 'Received' : 'Spent'}</Txt>
+          <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => setAnchor(shiftMonth(anchor, range === 'year' ? -12 : -1))} onNext={() => setAnchor(shiftMonth(anchor, range === 'year' ? 12 : 1))}
+            nextDisabled={range === 'year' ? shiftMonth(anchor, 12).slice(0, 4) > TODAY.slice(0, 4) : shiftMonth(anchor, 1) > monthOf(TODAY)} />
         </View>
+        <Amt value={total} v="display" color={income ? 'income' : 'text'} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.2 }} />
       </View>
+    )}>
 
-      {kids.length > 0 && baseTotal > 0 && (
+      {subs.length > 0 && baseTotal > 0 && (
         <Card style={{ marginTop: 12, padding: 0, overflow: 'hidden' }}>
           {[{ key: null as Sel, name: 'All', color: root?.color ?? color, value: baseTotal }, ...parts].map((x, i) => {
             const on = sel === x.key;

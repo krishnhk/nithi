@@ -15,7 +15,7 @@ export default function More() {
   const groups: { title: string; rows: { icon: IconName; label: string; hint?: string; to: string }[] }[] = [
     { title: 'Money', rows: [
       { icon: 'credit-card', label: 'Accounts', hint: 'Banks, cash and wallets', to: '/accounts' },
-      { icon: 'users', label: 'Friends', hint: 'Loans and shared expenses', to: '/people' },
+      { icon: 'users', label: 'Friends', hint: 'Loans and shared expenses', to: '/friends' },
       { icon: 'tag', label: 'Categories', hint: 'Group your spending', to: '/category/manage' },
       { icon: 'hash', label: 'Tags', hint: 'Label your transactions', to: '/tags' },
     ] },

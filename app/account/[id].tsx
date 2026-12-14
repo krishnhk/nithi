@@ -1,3 +1,4 @@
+import { goBack } from '../../src/lib/nav';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -126,12 +127,12 @@ export default function AccountDetail() {
             </View>
           );
         })()}
-        <ConfirmPopup visible={del} title={`Delete ${a.name}?`} detail="It has no transactions, so nothing else changes. This can't be undone." onCancel={() => setDel(false)} onConfirm={() => { setDel(false); router.back(); deleteAccount(a.id); }} />
+        <ConfirmPopup visible={del} title={`Delete ${a.name}?`} detail="It has no transactions, so nothing else changes. This can't be undone." onCancel={() => setDel(false)} onConfirm={() => { setDel(false); goBack(router); deleteAccount(a.id); }} />
         <Popup visible={ask} onClose={() => setAsk(false)} title={a.archived ? `Restore ${a.name}?` : `Archive ${a.name}?`}>
           <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 16 }}>{a.archived ? 'It returns to your balance and the account pickers, with all its transactions.' : 'It leaves your balance and the account pickers. Its transactions stay, and you can restore it any time from the Archived list.'}</Txt>
           <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
             <View style={{ flex: 1 }}><Button label="Cancel" variant="secondary" onPress={() => setAsk(false)} /></View>
-            <View style={{ flex: 1 }}><Button label={a.archived ? 'Restore' : 'Archive'} onPress={() => { setAsk(false); setAccountArchived(a.id, !a.archived); if (!a.archived) router.back(); }} /></View>
+            <View style={{ flex: 1 }}><Button label={a.archived ? 'Restore' : 'Archive'} onPress={() => { setAsk(false); setAccountArchived(a.id, !a.archived); if (!a.archived) goBack(router); }} /></View>
           </View>
         </Popup>
     </Screen>

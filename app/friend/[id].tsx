@@ -1,3 +1,4 @@
+import { goBack } from '../../src/lib/nav';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -38,9 +39,9 @@ export default function Person() {
             </View>
           </View>
           {bal ? (
-            <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 12 }}>
               {owes && <View style={{ flex: 1 }}><Button small label="Remind" variant="secondary" onPress={() => router.push({ pathname: '/remind/[id]', params: { id: person.id } })} /></View>}
-              <View style={{ flex: 1 }}><Button small label={owes ? 'Settle up' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View>
+              <View style={owes ? { flex: 1 } : { width: 230 }}><Button small variant="accent" label={owes ? 'Settle up' : 'Pay'} onPress={() => router.push({ pathname: '/receive/[id]', params: { id: person.id } })} /></View>
             </View>
           ) : null}
         </View>}>
@@ -81,7 +82,7 @@ export default function Person() {
         {!bal && (
           <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" accessibilityLabel="Remove friend" hitSlop={10} style={{ alignSelf: 'center', paddingVertical: 12 }}><Txt v="semi" color="danger">Remove {person.name}</Txt></Pressable>
         )}
-        <ConfirmPopup visible={confirm} title={`Remove ${person.name}?`} detail="Their shared history will be deleted. This can't be undone." confirmLabel="Yes, remove" onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); removePerson(person.id); router.back(); }} />
+        <ConfirmPopup visible={confirm} title={`Remove ${person.name}?`} detail="Their shared history will be deleted. This can't be undone." confirmLabel="Yes, remove" onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); removePerson(person.id); goBack(router); }} />
       </Screen>
     </View>
   );

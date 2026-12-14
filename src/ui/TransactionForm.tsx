@@ -136,7 +136,7 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared }: {
       saveSplitExpense({ txn: { ...base, amount: total, accountId: sp.payer ? '' : f.accountId }, payerId: sp.payer, myShare: amounts[0], others });
       const who = people.find(p => p.id === sp.payer)?.name, n = others.filter(o => o.amount > 0).length;
       toast(sp.payer ? `Saved. You owe ${who} ${inr(amounts[0])}` : `Saved. ${n} ${n === 1 ? 'friend owes' : 'friends owe'} you ${inr(owed)}`);
-      router2.replace('/people'); return;
+      router2.replace('/friends'); return;
     }
     onSubmit({ ...base, accountId: shared?.paidBy ? '' : f.accountId });
   });
