@@ -17,11 +17,11 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const ease = Easing.out(Easing.cubic);
     Animated.sequence([
-      Animated.timing(back, { toValue: 1, duration: 300, easing: ease, useNativeDriver: true }),
-      Animated.stagger(150, [b0, b1, b2].map(b => Animated.timing(b, { toValue: 1, duration: 520, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }))),
-      Animated.timing(word, { toValue: 1, duration: 380, easing: ease, useNativeDriver: true }),
-      Animated.delay(550),
-      Animated.timing(out, { toValue: 0, duration: 350, useNativeDriver: true }),
+      Animated.timing(back, { toValue: 1, duration: 450, easing: ease, useNativeDriver: true }),
+      Animated.stagger(260, [b0, b1, b2].map(b => Animated.timing(b, { toValue: 1, duration: 800, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }))),
+      Animated.timing(word, { toValue: 1, duration: 600, easing: ease, useNativeDriver: true }),
+      Animated.delay(900),
+      Animated.timing(out, { toValue: 0, duration: 500, useNativeDriver: true }),
     ]).start(({ finished }) => { if (finished) onDone(); });
   }, [back, b0, b1, b2, word, out, onDone]);
 
