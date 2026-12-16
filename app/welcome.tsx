@@ -47,7 +47,7 @@ export default function Welcome() {
   const slides = [
     { body: <>{h('Your money,', 'made simple.')}{sub('Works offline, with no account needed. Your data never leaves this phone.')}
       <View style={{ gap: 14, marginTop: 10 }}>
-        {([['trending-up', 'Expenses and income', 'Log in seconds, see where it goes'], ['users', 'Split with friends', 'Share a bill and settle up later'], ['repeat', 'Lent and borrowed', 'Never lose track of who owes what']] as const).map(([icon, title, note]) => (
+        {([['trending-up', 'Expenses and income', 'Log in seconds, see where it goes'], ['users', 'Split with people', 'Share a bill and settle up later'], ['repeat', 'Lent and borrowed', 'Never lose track of who owes what']] as const).map(([icon, title, note]) => (
           <View key={title} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={19} color={t.accent} /></View>
             <View style={{ flex: 1 }}><Txt v="h">{title}</Txt><Txt v="caption" color="muted">{note}</Txt></View>
@@ -89,7 +89,7 @@ export default function Welcome() {
           <Icon name="chevron-right" size={18} color={t.muted} />
         </Pressable>
       </View>
-      <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>Your UPI ID lets friends pay you straight from your reminders.</Txt></>,
+      <Txt v="caption" color="muted" style={{ paddingHorizontal: 4 }}>Your UPI ID lets people pay you straight from your reminders.</Txt></>,
       foot: <Button label="Next" onPress={saveSetup} /> },
     { body: <>{h('Never forget', 'to log.')}{sub('A few gentle nudges through the day so nothing goes unlogged.')}
       <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 20, padding: 16, gap: 14, marginTop: 6 }}>

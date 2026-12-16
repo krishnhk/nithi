@@ -27,7 +27,7 @@ export async function pickBackupFolder(): Promise<string | null> {
 export function writeBackupNow(): string {
   const s = useStore.getState(); const folder = s.settings.backupFolder;
   if (!folder) throw new Error('Choose a backup folder first.');
-  const text = toBackup({ accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings, people: s.people, ledger: s.ledger, budgets: s.budgets });
+  const text = toBackup({ accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, settings: s.settings, people: s.people, ledger: s.ledger, budgets: s.budgets, repeats: s.repeats });
   try {
     const dir = new Directory(folder);
     const old = dir.list().find(e => e.name === NAME && 'write' in e);

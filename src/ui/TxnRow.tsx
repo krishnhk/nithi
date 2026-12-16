@@ -13,7 +13,7 @@ import { Txt } from './Txt';
 /** One transaction line: category icon, title, meta, signed amount. */
 export function TxnRow({ tx, last, from, meta: mode = 'category-date', receipt, hideTag }: { tx: Txn; last?: boolean; from?: string; receipt?: boolean; /** A tag not worth repeating, because the list is already about it. */ hideTag?: string; meta?: 'category-date' | 'account-date' | 'category-account' | 'category' }) {
   const t = useTheme(); const router = useRouter(); const { categories, accounts, people } = useStore();
-  const transfer = tx.type === 'transfer', own = categories.find(x => x.id === tx.categoryId), c = own ? rootOf(categories, own) : undefined, label = tx.loanWith ? (people.find(x => x.id === tx.loanWith)?.name ?? 'Friend') : own?.name;
+  const transfer = tx.type === 'transfer', own = categories.find(x => x.id === tx.categoryId), c = own ? rootOf(categories, own) : undefined, label = tx.loanWith ? (people.find(x => x.id === tx.loanWith)?.name ?? 'Person') : own?.name;
   const neutral = !!tx.loanWith, color = neutral ? t.muted : transfer ? t.accent : (c?.color ?? t.muted);
   const acct = accounts.find(a => a.id === tx.accountId)?.name;
   const meta = transfer ? `${accounts.find(a => a.id === tx.accountId)?.name} → ${accounts.find(a => a.id === tx.toAccountId)?.name}` : mode === 'account-date' ? `${acct} · ${fdateShort(tx.date)}` : mode === 'category' ? `${label}` : mode === 'category-account' ? `${label} · ${acct}` : `${label} · ${fdateShort(tx.date)}`;
@@ -35,6 +35,7 @@ export function TxnRow({ tx, last, from, meta: mode = 'category-date', receipt, 
   const amount = <Amt value={outgoing ? -tx.amount : tx.amount} sign={outgoing || incoming || tx.type === 'income'} v="h" color={neutral ? 'text' : outgoing ? 'expense' : incoming ? 'income' : 'text'} />;
   // Day lists: a calm amount, semi-bold, so it reads clearly.
   const amountCalm = <Amt value={split && mode !== 'account-date' ? (tx.myShare ?? tx.amount) : tx.amount} v="h" color={neutral ? 'text' : outgoing ? 'expense' : incoming ? 'income' : 'text'} style={{ fontFamily: t.font.semi }} />;
+  const repeatMark = tx.repeatId ? <View accessibilityLabel="Repeats" style={{ marginLeft: 6 }}><Icon name="repeat" size={12} color={t.muted} /></View> : null;
   const badge = status ? <Txt v="caption" color="muted" style={{ fontSize: 11, fontFamily: t.font.semi }}>{status}</Txt> : null;
   if (receipt) {
     return (
@@ -52,7 +53,7 @@ export function TxnRow({ tx, last, from, meta: mode = 'category-date', receipt, 
     <Pressable onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} accessibilityRole='button' accessibilityLabel={tx.title}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
         <View><View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={(transfer ? 'repeat' : tx.loanWith ? 'users' : c?.icon ?? 'tag') as never} size={14} color={color} /></View>{corner}</View>
-      <View style={{ flex: 1, gap: 2 }}><Txt v="h" numberOfLines={1}>{heading}</Txt>{metaLine}</View>
+      <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Txt v="h" numberOfLines={1} style={{ flexShrink: 1 }}>{heading}</Txt>{repeatMark}</View>{metaLine}</View>
       <View style={{ alignItems: 'flex-end', gap: 1 }}>{amountCalm}{!transfer && acct ? <Txt v="caption" color="muted" numberOfLines={1} style={{ fontSize: 11 }}>{acct}</Txt> : null}</View>
     </Pressable>
   );

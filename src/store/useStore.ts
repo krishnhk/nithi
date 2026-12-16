@@ -2,15 +2,28 @@ import { money } from '../domain/currency';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { deviceStorage } from './storage';
-import type { Account, Budget, Category, Goal, LedgerEntry, Notice, Person, Settings, Txn } from '../domain/types';
+import type { Account, Budget, Category, Goal, LedgerEntry, Notice, Person, Repeat, Settings, Txn, TxnType } from '../domain/types';
 import type { Snapshot } from '../lib/dataIO';
 import { refreshCategoryColors } from '../domain/categories';
 import { CASH_ACCOUNT, dropLoanCategories, SEED_CATEGORIES, withCash } from '../data/seed';
 import { nowHHmm } from '../domain/dates';
+import { dueOccurrences } from '../domain/repeat';
 
 interface State {
   accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[]; budgets: Budget[];
   settings: Settings;
+  repeats: Repeat[];
+  /** Adds a repeat rule. Made from a transaction, that transaction is occurrence 0, so one is already done (the default); made from the Repeats screen, pass done: 0 so the first date is still due. */
+  addRepeat: (r: Omit<Repeat, 'active' | 'done' | 'problem'> & { done?: number }) => void;
+  /** Changes what future transactions will look like (amount, title, schedule). Past ones are not touched. */
+  updateRepeat: (id: string, patch: Partial<Omit<Repeat, 'id'>>) => void;
+  setRepeatActive: (id: string, active: boolean) => void;
+  /** Deletes a rule. Transactions it already added stay, no longer linked to it. */
+  removeRepeat: (id: string) => void;
+  /** Adds every repeating transaction that has come due up to `today` (catching up after days away). Returns how many were added. */
+  runRepeats: (today: string) => number;
+  /** For a repeat that waits for you: adds its oldest due entry (optionally on another date or for another amount), skips it, or adds every due one at its own date. Returns how many were added. */
+  takeDue: (id: string, today: string, mode: 'add' | 'skip' | 'all', o?: { date?: string; time?: string; amount?: number; note?: string; title?: string; categoryId?: string | null; accountId?: string; toAccountId?: string | null; type?: TxnType; tags?: string[] }) => number;
   /** Sets the limit for a category (null = overall) in one month, adding it or changing the existing one. */
   setBudget: (month: string, categoryId: string | null, amount: number) => void;
   removeBudget: (id: string) => void;
@@ -74,7 +87,43 @@ const NOTICE_DAYS = 15;
 /** The app starts empty (only the default categories). Everything is saved on the device and reloaded on launch. */
 export const useStore = create<State>()(persist((set, get) => ({
   accounts: [CASH_ACCOUNT], categories: SEED_CATEGORIES, txns: [], goals: [],
-  budgets: [],
+  budgets: [], repeats: [],
+  addRepeat: r => set(s => ({ repeats: [...s.repeats, { done: 1, ...r, active: true }] })),
+  updateRepeat: (id, patch) => set(s => ({ repeats: s.repeats.map(r => (r.id === id ? { ...r, ...patch } : r)) })),
+  setRepeatActive: (id, active) => set(s => ({ repeats: s.repeats.map(r => (r.id === id ? { ...r, active, problem: undefined } : r)) })),
+  removeRepeat: id => set(s => ({ repeats: s.repeats.filter(r => r.id !== id), txns: s.txns.map(x => (x.repeatId === id ? (({ repeatId, ...rest }) => rest)(x) : x)) })),
+  runRepeats: today => {
+    let added = 0;
+    set(s => {
+      const usable = (id: string | null) => !!id && s.accounts.some(a => a.id === id && !a.archived);
+      const fresh: Txn[] = []; let changed = false;
+      const repeats = s.repeats.map(r => {
+        if (!r.active || !r.auto) return r;
+        const due = dueOccurrences(r, today);
+        if (!due.length) return r;
+        if (!usable(r.accountId) || (r.type === 'transfer' && !usable(r.toAccountId))) { changed = true; return { ...r, active: false, problem: 'account' as const }; }
+        changed = true;
+        for (const { date } of due) fresh.push({ id: 't-' + Math.random().toString(36).slice(2, 8), type: r.type, amount: r.amount, date, time: r.time, title: r.title, categoryId: r.categoryId, accountId: r.accountId, toAccountId: r.toAccountId, note: r.note, ...(r.tags?.length ? { tags: r.tags } : {}), repeatId: r.id });
+        return { ...r, done: r.done + due.length };
+      });
+      if (!changed) return s;
+      added = fresh.length;
+      return { repeats, txns: [...s.txns, ...fresh] };
+    });
+    return added;
+  },
+  takeDue: (id, today, mode, o) => {
+    let added = 0;
+    set(s => {
+      const r = s.repeats.find(x => x.id === id); if (!r) return s;
+      const due = dueOccurrences(r, today); if (!due.length) return s;
+      const take = mode === 'all' ? due : [due[0]];
+      const fresh: Txn[] = mode === 'skip' ? [] : take.map(({ date }) => ({ id: 't-' + Math.random().toString(36).slice(2, 8), type: mode === 'add' && o?.type ? o.type : r.type, amount: mode === 'add' && o?.amount ? o.amount : r.amount, date: mode === 'add' && o?.date ? o.date : date, time: mode === 'add' && o?.time ? o.time : r.time, title: mode === 'add' && o?.title ? o.title : r.title, categoryId: mode === 'add' && o?.categoryId !== undefined ? o.categoryId : r.categoryId, accountId: mode === 'add' && o?.accountId ? o.accountId : r.accountId, toAccountId: mode === 'add' && o?.toAccountId !== undefined ? o.toAccountId : r.toAccountId, note: mode === 'add' && o?.note !== undefined ? o.note : r.note, ...((mode === 'add' && o?.tags ? o.tags : r.tags)?.length ? { tags: mode === 'add' && o?.tags ? o.tags : r.tags } : {}), repeatId: r.id }));
+      added = fresh.length;
+      return { repeats: s.repeats.map(x => (x.id === id ? { ...x, done: x.done + take.length } : x)), txns: [...s.txns, ...fresh] };
+    });
+    return added;
+  },
   setBudget: (month, categoryId, amount) => set(s => ({ budgets: s.budgets.some(b => b.month === month && b.categoryId === categoryId) ? s.budgets.map(b => (b.month === month && b.categoryId === categoryId ? { ...b, amount } : b)) : [...s.budgets, { id: 'b-' + Math.random().toString(36).slice(2, 8), month, categoryId, amount }] })),
   removeBudget: id => set(s => ({ budgets: s.budgets.filter(b => b.id !== id) })),
   setBackup: (folder, at) => set(s => ({ settings: { ...s.settings, backupFolder: folder ?? undefined, backupAt: folder ? at ?? s.settings.backupAt : undefined } })),
@@ -92,8 +141,8 @@ export const useStore = create<State>()(persist((set, get) => ({
   settings: { theme: 'system', dateFormat: 'DD MMM YYYY', weekStart: 'Mon', defaultAccountId: CASH_ACCOUNT.id, reminderOn: false, reminderTime: '21:00', onboarded: false },
   setAppLock: (on, after) => set(s => ({ settings: { ...s.settings, appLock: on, lockAfter: after ?? s.settings.lockAfter ?? 1 } })),
   setReminder: (on, time) => set(s => ({ settings: { ...s.settings, reminderOn: on, reminderTime: time ?? s.settings.reminderTime } })),
-  restore: d => set(s => ({ budgets: d.budgets ?? [], people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, appLock: s.settings.appLock, lockAfter: s.settings.lockAfter, backupFolder: s.settings.backupFolder, backupAt: s.settings.backupAt, onboarded: true } })),
-  eraseAll: () => set(s => ({ budgets: [], people: [], ledger: [], accounts: [CASH_ACCOUNT], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: CASH_ACCOUNT.id, upiId: '' } })),
+  restore: d => set(s => ({ budgets: d.budgets ?? [], repeats: d.repeats ?? [], people: d.people ?? [], ledger: d.ledger ?? [], accounts: withCash(d.accounts), categories: refreshCategoryColors(dropLoanCategories(d.categories)), txns: d.txns, goals: d.goals, settings: { ...s.settings, ...d.settings, theme: s.settings.theme, reminderOn: s.settings.reminderOn, reminderTime: s.settings.reminderTime, appLock: s.settings.appLock, lockAfter: s.settings.lockAfter, backupFolder: s.settings.backupFolder, backupAt: s.settings.backupAt, onboarded: true } })),
+  eraseAll: () => set(s => ({ budgets: [], repeats: [], people: [], ledger: [], accounts: [CASH_ACCOUNT], txns: [], goals: [], categories: SEED_CATEGORIES, settings: { ...s.settings, defaultAccountId: CASH_ACCOUNT.id, upiId: '' } })),
   finishOnboarding: () => set(s => ({ settings: { ...s.settings, onboarded: true } })),
   setUpiId: upiId => set(s => ({ settings: { ...s.settings, upiId } })),
   setTheme: theme => set(s => ({ settings: { ...s.settings, theme } })),
@@ -132,7 +181,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   },
   settleUp: ({ personId, amount, accountId, date }) => set(s => {
     const bal = s.ledger.filter(e => e.personId === personId).reduce((b, e) => b + e.amount, 0), got = bal > 0;
-    const rid = Math.random().toString(36).slice(2, 8), txId = 't-' + rid, name = s.people.find(p => p.id === personId)?.name ?? 'friend', title = got ? `Received from ${name}` : `Paid to ${name}`;
+    const rid = Math.random().toString(36).slice(2, 8), txId = 't-' + rid, name = s.people.find(p => p.id === personId)?.name ?? 'person', title = got ? `Received from ${name}` : `Paid to ${name}`;
     // The repayment is a Transactions row that moves the account; its ledger entry carries no accountId so the balance is not applied twice.
     return {
       txns: [...s.txns, { id: txId, type: got ? 'income' : 'expense', amount, date, time: nowHHmm(), title, categoryId: null, accountId, toAccountId: null, note: '', loanWith: personId, settled: true }],
@@ -149,7 +198,7 @@ export const useStore = create<State>()(persist((set, get) => ({
     return { accounts, settings: cur || !next ? s.settings : { ...s.settings, defaultAccountId: next.id } };
   }),
   deleteAccount: id => set(s => {
-    if (s.txns.some(x => x.accountId === id || x.toAccountId === id) || s.ledger.some(e => e.accountId === id)) return s;
+    if (s.txns.some(x => x.accountId === id || x.toAccountId === id) || s.ledger.some(e => e.accountId === id) || s.repeats.some(r => r.accountId === id || r.toAccountId === id)) return s;
     const accounts = s.accounts.filter(a => a.id !== id);
     const cur = accounts.find(a => a.id === s.settings.defaultAccountId && !a.archived), next = cur ?? accounts.find(a => !a.archived);
     return { accounts, settings: cur || !next ? s.settings : { ...s.settings, defaultAccountId: next.id } };
@@ -164,5 +213,5 @@ export const useStore = create<State>()(persist((set, get) => ({
   },
 }), {
   name: 'nithi-data', version: 7, migrate: (p) => { const d = p as { categories?: Category[]; accounts?: Account[]; settings?: Settings }; if (Array.isArray(d.accounts)) d.accounts = d.accounts.map(a => (a.icon === 'mc:currency-inr' ? { ...a, icon: 'mc:cash' } : a)); /* the cash icon is no longer a rupee sign */ if (d.settings) d.settings.onboarded = true; /* anyone with saved data has already set up the app */ if (Array.isArray(d.categories)) d.categories = refreshCategoryColors(dropLoanCategories(d.categories)); if (Array.isArray(d.accounts) && !d.accounts.length) { d.accounts = [CASH_ACCOUNT]; if (d.settings) d.settings.defaultAccountId = CASH_ACCOUNT.id; } return d as never; }, storage: createJSONStorage(() => deviceStorage),
-  partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, budgets: s.budgets, settings: s.settings, notices: s.notices }),
+  partialize: s => ({ people: s.people, ledger: s.ledger, accounts: s.accounts, categories: s.categories, txns: s.txns, goals: s.goals, budgets: s.budgets, repeats: s.repeats, settings: s.settings, notices: s.notices }),
 }));

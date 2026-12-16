@@ -16,7 +16,7 @@ import { Card } from '../src/ui/Card';
 import { noOutline } from '../src/ui/TextField';
 import { inr } from '../src/ui/format';
 
-/** Search across every month: title, note, category, account, friend, tag and amount. Slides in from the Transactions tab. */
+/** Search across every month: title, note, category, account, person, tag and amount. Slides in from the Transactions tab. */
 export default function Search() {
   const t = useTheme(); const { txns, categories, accounts, people } = useStore();
   const [q, setQ] = useState(''); const needle = q.trim().toLowerCase();
@@ -51,7 +51,7 @@ export default function Search() {
         <View style={{ alignItems: 'center', gap: 8, paddingTop: 60, paddingHorizontal: 24 }}>
           <Icon name="search" size={26} color={t.muted} />
           <Txt v="h">Search all your transactions</Txt>
-          <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>By title, note, category, tag, account, friend or amount. Every month is included.</Txt>
+          <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>By title, note, category, tag, account, person or amount. Every month is included.</Txt>
         </View>
       ) : !found.length ? (
         <View style={{ alignItems: 'center', gap: 8, paddingTop: 60, paddingHorizontal: 24 }}>

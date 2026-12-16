@@ -10,6 +10,7 @@ import { Card } from '../src/ui/Card';
 import { Txt } from '../src/ui/Txt';
 import { ScreenTitle } from '../src/ui/ScreenTitle';
 import { Amt } from '../src/ui/Amt';
+import { AddChip } from '../src/ui/AddChip';
 import { Icon } from '../src/ui/Icon';
 import { currencySymbol, inr } from '../src/ui/format';
 import { Avatar } from '../src/ui/Avatar';
@@ -25,12 +26,12 @@ export default function People() {
   const owes = rows.filter(r => r.bal > 0).sort((a, b) => b.bal - a.bal), owe = rows.filter(r => r.bal < 0).sort((a, b) => a.bal - b.bal), settled = rows.filter(r => r.bal === 0);
   const tot = ledgerTotals(ledger, people);
   const save = () => { if (name.trim()) addPerson(name); setName(''); setAdd(false); };
-  const header = <ScreenTitle title="Friends" />;
-  const net = tot.owed - tot.owe, all = tot.owed + tot.owe, bigWarn = t.dark ? t.warn : '#B8740F'; // the big figure can be a brighter amber than small text, which needs the darker one for contrast
+  const header = <ScreenTitle title="People" />;
+  const net = tot.owed - tot.owe, all = tot.owed + tot.owe, good = t.income, bad = t.expense;
   const row = ({ p, bal }: (typeof rows)[number], i: number, n: number) => {
-    const items = owedItems(ledger, p.id).length, days = oldestOwedDays(ledger, p.id, TODAY), owes = bal > 0, c = owes ? t.accent : t.warn;
+    const items = owedItems(ledger, p.id).length, days = oldestOwedDays(ledger, p.id, TODAY), owes = bal > 0, c = owes ? good : bad;
     return (
-      <Pressable key={p.id} onPress={() => router.push({ pathname: '/friend/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
+      <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: i === n - 1 ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
         <Avatar name={p.name} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -49,7 +50,7 @@ export default function People() {
   const lists = (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt v="h">{active.length ? 'Pending' : 'Friends'}</Txt>{countPill(active.length ? active.length : settled.length)}
+        <Txt v="h">{active.length ? 'Pending' : 'People'}</Txt>{countPill(active.length ? active.length : settled.length)}
       </View>
       {active.length > 0 && <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>{active.map((r, i) => row(r, i, active.length))}</Card>}
       {settled.length > 0 && (
@@ -61,7 +62,7 @@ export default function People() {
           )}
           <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
             {settled.map(({ p }, i) => (
-              <Pressable key={p.id} onPress={() => router.push({ pathname: '/friend/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
+              <Pressable key={p.id} onPress={() => router.push({ pathname: '/person/[id]', params: { id: p.id } })} accessibilityRole="button" accessibilityLabel={p.name}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
                 <View style={{ opacity: 0.6 }}><Avatar name={p.name} size={32} /></View>
                 <Txt v="semi" color="muted" style={{ flex: 1 }} numberOfLines={1}>{p.name}</Txt>
@@ -74,56 +75,44 @@ export default function People() {
     </>
   );
   const popup = (
-      <Popup visible={add} onClose={() => setAdd(false)} title="Add friend" action={<Pressable onPress={() => setAdd(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} color={t.muted} /></Pressable>}>
+      <Popup visible={add} onClose={() => setAdd(false)} title="Add person" action={<Pressable onPress={() => setAdd(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} color={t.muted} /></Pressable>}>
         <View style={{ alignItems: 'center', gap: 6, marginTop: 6, paddingBottom: 8 }}>
           {name.trim() ? <Avatar name={name.trim()} size={64} /> : <View style={{ width: 64, height: 64, borderRadius: 32, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.muted + '88', alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={24} color={t.muted} /></View>}
           <Txt v="caption" color="muted" style={{ marginBottom: 6 }}>Someone you split expenses with</Txt>
           <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={save} returnKeyType="done"
             style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: t.font.semi, fontSize: 18, color: t.text, backgroundColor: t.surface2, borderRadius: 14, paddingHorizontal: 14, height: 52, ...noOutline }} />
-          <View style={{ alignSelf: 'stretch', marginTop: 10 }}><Button label="Add friend" onPress={save} disabled={!name.trim()} /></View>
+          <View style={{ alignSelf: 'stretch', marginTop: 10 }}><Button label="Add person" onPress={save} disabled={!name.trim()} /></View>
         </View>
       </Popup>
   );
-  // Summary card on top: net balance (or All square), with Add friend beside it.
+  // Summary card on top: net balance (or All square), with Add person beside it.
   if (people.length) {
     return (
       <Screen tabbar="more" rule ruleGap={14} header={header}>
-        <View style={{ gap: 4 }}>
-          {all === 0 ? (
-            <>
-              <Txt v="label" color="muted">Nothing owed either way</Txt>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={20} color={t.text} /></View>
-                  <Txt v="display" style={{ fontSize: 34, lineHeight: 44, letterSpacing: -1 }}>All square</Txt>
-                </View>
-                <Pressable onPress={() => setAdd(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add friend" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, opacity: pressed ? 0.5 : 1 })}>
-                  <Icon name="plus" size={13} color={t.accent} /><Txt v="caption" color="accent" style={{ fontFamily: t.font.semi, fontSize: 13 }}>Add friend</Txt>
-                </Pressable>
+        <View style={{ gap: 20, paddingTop: 10, paddingBottom: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            {all === 0 ? (
+              <View style={{ flexShrink: 1, gap: 4 }}>
+                <Txt v="label" color="muted">Nothing owed either way</Txt>
+                <Txt v="display" style={{ fontSize: 34, lineHeight: 44, letterSpacing: -1 }}>All square</Txt>
               </View>
-              <Txt v="caption" color="muted">No one owes anything right now.</Txt>
-            </>
-          ) : (
-            <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                <View style={{ flexShrink: 1 }}>
-                  <Txt v="label" style={{ color: net < 0 ? t.warn : t.accent, fontFamily: t.font.semi, marginBottom: 2 }}>{net > 0 ? 'Friends owe you' : 'You owe friends'}</Txt>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Txt style={{ fontSize: 18, lineHeight: 48, color: net < 0 ? bigWarn : t.accent, marginRight: 3 }}>{currencySymbol()}</Txt>
-                    <Txt v="display" style={{ color: net < 0 ? bigWarn : t.accent, fontSize: 38, lineHeight: 48, letterSpacing: -1.2, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(Math.abs(net)).replace(currencySymbol(), '').trim()}</Txt>
-                  </View>
+            ) : (
+              <View style={{ flexShrink: 1, gap: 6 }}>
+                <Txt v="label" style={{ color: net < 0 ? bad : good, fontFamily: t.font.semi }}>{net > 0 ? 'People owe you' : 'You owe people'}</Txt>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Txt style={{ fontSize: 16, lineHeight: 44, color: net < 0 ? bad : good, marginRight: 3 }}>{currencySymbol()}</Txt>
+                  <Txt v="display" style={{ color: net < 0 ? bad : good, fontSize: 34, lineHeight: 44, letterSpacing: -1, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(Math.abs(net)).replace(currencySymbol(), '').trim()}</Txt>
                 </View>
-                <Pressable onPress={() => setAdd(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add friend" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, opacity: pressed ? 0.5 : 1 })}>
-                  <Icon name="plus" size={13} color={t.accent} /><Txt v="caption" color="accent" style={{ fontFamily: t.font.semi, fontSize: 13 }}>Add friend</Txt>
-                </Pressable>
               </View>
-              <Txt v="label" color="muted" style={{ marginTop: 6 }}>
-                {tot.owed > 0 && <>Owed to you <Txt v="label" style={{ color: t.accent, fontFamily: t.font.bold }}>{inr(tot.owed)}</Txt></>}
-                {tot.owed > 0 && tot.owe > 0 && ' · '}
-                {tot.owe > 0 && <>You owe <Txt v="label" style={{ color: t.warn, fontFamily: t.font.bold }}>{inr(tot.owe)}</Txt></>}
-              </Txt>
-            </>
-          )}
+            )}
+            <AddChip onPress={() => setAdd(true)} label="Add" accessibilityLabel="Add person" />
+          </View>
+          {all !== 0 ? (
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              {tot.owed > 0 ? <View style={{ flex: 1, backgroundColor: t.surface2, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, gap: 4 }}><Txt v="caption" color="muted" style={{ fontSize: 12 }}>Owed to you</Txt><Txt v="semi" style={{ color: good, fontSize: 15 }} numberOfLines={1} adjustsFontSizeToFit>{inr(tot.owed)}</Txt></View> : null}
+              {tot.owe > 0 ? <View style={{ flex: 1, backgroundColor: t.surface2, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, gap: 4 }}><Txt v="caption" color="muted" style={{ fontSize: 12 }}>You owe</Txt><Txt v="semi" style={{ color: bad, fontSize: 15 }} numberOfLines={1} adjustsFontSizeToFit>{inr(tot.owe)}</Txt></View> : null}
+            </View>
+          ) : null}
         </View>
         {lists}
         {popup}
@@ -143,10 +132,10 @@ export default function People() {
                 </View>
               ))}
             </View>
-            <Txt v="title" style={{ fontSize: 24, letterSpacing: -0.6, textAlign: 'center' }}>Split with friends</Txt>
+            <Txt v="title" style={{ fontSize: 24, letterSpacing: -0.6, textAlign: 'center' }}>Split with people</Txt>
             <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14, maxWidth: 270 }}>Keep a running tally of who owes whom. No awkward reminders.</Txt>
             <View style={{ alignSelf: 'stretch', marginTop: 22, gap: 14 }}>
-              {['Add a friend', 'Split an expense with them', 'Settle up when they pay you back'].map((s, i) => (
+              {['Add a person', 'Split an expense with them', 'Settle up when they pay you back'].map((s, i) => (
                 <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" color="accent" style={{ fontSize: 12.5 }}>{i + 1}</Txt></View>
                   <Txt v="body" color="muted" style={{ flex: 1 }}>{s}</Txt>
@@ -154,7 +143,7 @@ export default function People() {
               ))}
             </View>
           </View>
-          <Button label="Add friend" onPress={() => setAdd(true)} />
+          <Button label="Add person" onPress={() => setAdd(true)} />
         </View>
       ) : null}
       {popup}

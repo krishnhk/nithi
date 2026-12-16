@@ -2,9 +2,9 @@ import { Platform } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
-import type { Account, Category, Goal, LedgerEntry, Person, Settings, Txn, Budget } from '../domain/types';
+import type { Account, Category, Goal, LedgerEntry, Person, Repeat, Settings, Txn, Budget } from '../domain/types';
 
-export interface Snapshot { accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[]; settings: Settings; people?: Person[]; ledger?: LedgerEntry[]; budgets?: Budget[] }
+export interface Snapshot { accounts: Account[]; categories: Category[]; txns: Txn[]; goals: Goal[]; settings: Settings; people?: Person[]; ledger?: LedgerEntry[]; budgets?: Budget[]; repeats?: Repeat[] }
 
 const csvCell = (v: string | number) => { const s = String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
@@ -23,7 +23,7 @@ export function parseBackup(text: string): Snapshot {
   let d: any;
   try { d = JSON.parse(text); } catch { throw new Error('This file is not a valid nithi backup.'); }
   if (d?.app !== 'nithi' || !Array.isArray(d.accounts) || !Array.isArray(d.categories) || !Array.isArray(d.txns)) throw new Error('This file is not a nithi backup.');
-  return { accounts: d.accounts, categories: d.categories, txns: d.txns, goals: Array.isArray(d.goals) ? d.goals : [], settings: d.settings, people: Array.isArray(d.people) ? d.people : [], budgets: Array.isArray(d.budgets) ? d.budgets : [], ledger: Array.isArray(d.ledger) ? d.ledger : [] };
+  return { accounts: d.accounts, categories: d.categories, txns: d.txns, goals: Array.isArray(d.goals) ? d.goals : [], settings: d.settings, people: Array.isArray(d.people) ? d.people : [], budgets: Array.isArray(d.budgets) ? d.budgets : [], ledger: Array.isArray(d.ledger) ? d.ledger : [], repeats: Array.isArray(d.repeats) ? d.repeats : [] };
 }
 
 /** Writes a text file and opens the system share sheet (a plain download on web). */

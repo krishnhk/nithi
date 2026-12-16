@@ -25,7 +25,7 @@ export function splitAmounts(s: SplitState, total: number): number[] {
 }
 export const splitValid = (s: SplitState, total: number) => !s.on || (s.sel.length > 0 && total > 0 && (s.mode !== 'exact' || exactDiff(total, splitAmounts(s, total)) === 0));
 
-/** "Split with friends": who paid, who shares it, and how to divide it. Controlled by the transaction form. */
+/** "Split with people": who paid, who shares it, and how to divide it. Controlled by the transaction form. */
 export function SplitSection({ value: s, onChange, total, hasAccount, embedded }: { value: SplitState; onChange: (s: SplitState) => void; total: number; hasAccount: boolean; embedded?: boolean }) {
   const t = useTheme(); const { people, addPerson } = useStore();
   const [paying, setPaying] = useState(false), [q, setQ] = useState('');
@@ -45,8 +45,8 @@ export function SplitSection({ value: s, onChange, total, hasAccount, embedded }
   return (
     <Wrap style={embedded ? { paddingVertical: 15, gap: 16 } : { paddingVertical: 14, paddingHorizontal: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flex: 1 }}>{embedded ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icon name="users" size={18} color={t.muted} /><Txt v="h">Split with friends</Txt></View> : <><Txt v="semi">Split with friends</Txt><Txt v="caption" color="muted">Track who owes you</Txt></>}</View>
-        <Pressable onPress={() => onChange(reset({ on: !s.on }))} accessibilityRole="switch" accessibilityState={{ checked: s.on }} accessibilityLabel="Split with friends" style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: s.on ? t.accent : t.surface2, borderWidth: 1, borderColor: s.on ? t.accent : t.line, justifyContent: 'center', paddingHorizontal: 3, alignItems: s.on ? 'flex-end' : 'flex-start' }}>
+        <View style={{ flex: 1 }}>{embedded ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icon name="users" size={18} color={t.muted} /><Txt v="h">Split with people</Txt></View> : <><Txt v="semi">Split with people</Txt><Txt v="caption" color="muted">Track who owes you</Txt></>}</View>
+        <Pressable onPress={() => onChange(reset({ on: !s.on }))} accessibilityRole="switch" accessibilityState={{ checked: s.on }} accessibilityLabel="Split with people" style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: s.on ? t.accent : t.surface2, borderWidth: 1, borderColor: s.on ? t.accent : t.line, justifyContent: 'center', paddingHorizontal: 3, alignItems: s.on ? 'flex-end' : 'flex-start' }}>
           <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: s.on ? t.onAccent : t.muted }} />
         </Pressable>
       </View>
@@ -62,7 +62,7 @@ export function SplitSection({ value: s, onChange, total, hasAccount, embedded }
           )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderRadius: 12, backgroundColor: t.surface2, paddingHorizontal: 12 }}>
             <Icon name="search" size={16} color={t.muted} />
-            <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => (canAdd ? addNew() : matches[0] && pickPerson(matches[0].id))} placeholder="Search or add a friend" placeholderTextColor={t.muted} accessibilityLabel="Search or add a friend" returnKeyType="done"
+            <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => (canAdd ? addNew() : matches[0] && pickPerson(matches[0].id))} placeholder="Search or add a person" placeholderTextColor={t.muted} accessibilityLabel="Search or add a person" returnKeyType="done"
               style={{ flex: 1, fontFamily: t.font.medium, fontSize: 15, color: t.text, ...noOutline }} />
             {canAdd ? <Pressable onPress={addNew} accessibilityRole="button" accessibilityLabel={`Add ${q.trim()}`} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 30, paddingHorizontal: 12, borderRadius: 999, backgroundColor: t.accentSoft }}><Icon name="plus" size={14} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add</Txt></Pressable> : null}
           </View>

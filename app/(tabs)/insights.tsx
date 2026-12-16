@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { inr } from '../../src/ui/format';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
@@ -48,11 +47,11 @@ export default function Insights() {
         </View>
       ) : (
         <>
-          <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 3, gap: 2 }}>
-            {([['expense', 'Expenses', T.expense], ['income', 'Income', T.income]] as const).map(([k, label, val]) => (
-              <Pressable key={k} onPress={() => setOnly(k)} accessibilityRole="button" accessibilityState={{ selected: only === k }} accessibilityLabel={`Show ${label.toLowerCase()}`}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 11, backgroundColor: only === k ? t.surface : 'transparent', borderWidth: 1, borderColor: only === k ? t.line : 'transparent' }}>
-                <Txt v="semi" color={only === k ? 'text' : 'muted'} style={{ fontSize: 13 }}>{label} {inr(val)}</Txt>
+          <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.line, borderRadius: 14, overflow: 'hidden' }}>
+            {([['expense', 'Expense'], ['income', 'Income']] as const).map(([k, label], i) => (
+              <Pressable key={k} onPress={() => setOnly(k)} accessibilityRole="tab" accessibilityState={{ selected: only === k }} accessibilityLabel={`Show ${label.toLowerCase()}`}
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line, backgroundColor: only === k ? t.surface2 : 'transparent' }}>
+                <Txt v="semi" style={{ fontSize: 14, color: only === k ? t.accent : t.muted }}>{label}</Txt>
               </Pressable>
             ))}
           </View>

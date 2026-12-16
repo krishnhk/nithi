@@ -9,7 +9,7 @@ import { Txt } from './Txt';
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 /** Inline month calendar (Monday-first). Renders in place so it can expand inside a card. */
-export function CalendarPanel({ value, onChange }: { value: string; onChange: (iso: string) => void }) {
+export function CalendarPanel({ value, onChange, min }: { value: string; onChange: (iso: string) => void; /** Earlier days cannot be chosen. */ min?: string }) {
   const t = useTheme(); const [view, setView] = useState(monthOf(value));
   const [y, m] = view.split('-').map(Number);
   const offset = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -34,9 +34,9 @@ export function CalendarPanel({ value, onChange }: { value: string; onChange: (i
           <View key={r} style={{ flexDirection: 'row' }}>
             {row.map((d, i) => {
               if (!d) return <View key={i} style={{ flex: 1, height: 40 }} />;
-              const iso = ymd(y, m, d), sel = iso === value, today = iso === TODAY, future = iso > TODAY;
+              const iso = ymd(y, m, d), sel = iso === value, today = iso === TODAY, future = iso > TODAY, off = !!min && iso < min;
               return (
-                <Pressable key={i} onPress={() => onChange(iso)} accessibilityLabel={iso} accessibilityState={{ selected: sel }} style={{ flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+                <Pressable key={i} onPress={() => onChange(iso)} disabled={off} accessibilityLabel={iso} accessibilityState={{ selected: sel, disabled: off }} style={{ flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.3 : 1 }}>
                   <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.accent : 'transparent', borderWidth: today && !sel ? 1.5 : 0, borderColor: t.accent }}>
                     <Txt style={{ fontFamily: sel || today ? t.font.bold : t.font.medium, fontSize: 14, color: sel ? t.onAccent : future ? t.muted : t.text }}>{d}</Txt>
                   </View>

@@ -9,7 +9,7 @@ export const TABS: [string, string, NavIconName, string][] = [['index', 'Home', 
 export const BAR_H = 52, BAR_GAP = 12;
 export type TabKey = 'index' | 'transactions' | 'insights' | 'budgets' | 'more';
 
-/** The bottom bar for screens opened from a tab (Accounts, Friends, Settings and so on), so you can jump to any tab without backing out. Looks like the real tab bar. */
+/** The bottom bar for screens opened from a tab (Accounts, People, Settings and so on), so you can jump to any tab without backing out. Looks like the real tab bar. */
 export function TabBarLite({ active }: { active?: TabKey }) {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets();
   return (

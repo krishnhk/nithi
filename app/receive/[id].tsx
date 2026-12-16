@@ -19,13 +19,13 @@ import { Chip } from '../../src/ui/Chip';
 import { toast } from '../../src/ui/Toast';
 import { inr } from '../../src/ui/format';
 
-/** Settle up with a friend: money received from them, or paid to them. Moves the account you pick. */
+/** Settle up with a person: money received from them, or paid to them. Moves the account you pick. */
 export default function Receive() {
   const t = useTheme(); const router = useRouter(); const insets = useSafeAreaInsets(); const { id } = useLocalSearchParams<{ id: string }>();
   const { people, ledger, txns, accounts, settings, settleUp } = useStore();
   const person = people.find(p => p.id === id);
   const [amt, setAmt] = useState(''), [acct, setAcct] = useState('');
-  if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Settle up</Txt>}><Txt v="caption" color="muted">This friend could not be found.</Txt></Screen>;
+  if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Settle up</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
   const bal = personBalance(ledger, person.id), got = bal > 0, abs = Math.abs(bal);
   const active = accounts.filter(a => !a.archived), pick = acct || (active.find(a => a.id === settings.defaultAccountId) ?? active[0])?.id || '';
   const n = Math.floor(Number(amt) || 0), tooMuch = n > abs, left = abs - n;

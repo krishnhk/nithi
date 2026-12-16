@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useStore } from '../src/store/useStore';
@@ -10,6 +11,7 @@ import type { Account, Txn } from '../src/domain/types';
 import { Screen } from '../src/ui/Screen';
 import { Txt } from '../src/ui/Txt';
 import { Amt } from '../src/ui/Amt';
+import { AddChip } from '../src/ui/AddChip';
 import { Icon } from '../src/ui/Icon';
 import { Card } from '../src/ui/Card';
 import { Button } from '../src/ui/Button';
@@ -61,6 +63,7 @@ function AccountCard({ a }: { a: Account }) {
 
 export default function Accounts() {
   const t = useTheme(); const router = useRouter(); const { accounts, txns, ledger } = useStore();
+  const [showArchived, setShowArchived] = useState(false);
   const active = accounts.filter(a => !a.archived), archived = accounts.filter(a => a.archived);
   const header = <ScreenTitle title="Accounts" />;
   if (!active.length) {
@@ -79,30 +82,37 @@ export default function Accounts() {
   const ordered = ACC_TYPES.flatMap(type => active.filter(a => a.type === type));
   return (
     <Screen tabbar="more" rule ruleGap={14} header={header}>
-      <View style={{ alignItems: 'center', gap: 4 }}>
-        <Txt v="label" color="muted">Combined balance</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', maxWidth: '100%' }}>
-          <Txt style={{ fontSize: 20, lineHeight: 54, color: t.text, marginRight: 4 }}>{currencySymbol()}</Txt>
-          <Txt v="display" style={{ fontSize: 44, lineHeight: 54, letterSpacing: -1.4, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(totalBalance(accounts, txns, ledger)).replace(currencySymbol(), '').trim()}</Txt>
+      <View style={{ paddingTop: 12, paddingBottom: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <View style={{ flexShrink: 1, gap: 8 }}>
+            <Txt v="label" color="muted">Combined balance</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Txt style={{ fontSize: 16, lineHeight: 44, color: t.text, marginRight: 3 }}>{currencySymbol()}</Txt>
+              <Txt v="display" style={{ fontSize: 34, lineHeight: 44, letterSpacing: -1, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>{inr(totalBalance(accounts, txns, ledger)).replace(currencySymbol(), '').trim()}</Txt>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
+              <Txt v="caption" color="muted">This month</Txt>
+              <Amt value={flowIn} v="caption" color="income" prefix="↓ " style={{ fontFamily: t.font.semi }} />
+              <Amt value={flowOut} v="caption" color="expense" prefix="↑ " style={{ fontFamily: t.font.semi }} />
+            </View>
+          </View>
+          <AddChip onPress={() => router.push('/account/new')} label="Add" accessibilityLabel="Add account" />
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Txt v="caption" color="muted">This month</Txt>
-          <Amt value={flowIn} v="caption" color="income" prefix="↓ " style={{ fontFamily: t.font.semi }} />
-          <Amt value={flowOut} v="caption" color="expense" prefix="↑ " style={{ fontFamily: t.font.semi }} />
-        </View>
-        <Pressable onPress={() => router.push('/account/new')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add account" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, borderWidth: 1, borderColor: t.accent, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}>
-          <Icon name="plus" size={15} color={t.accent} /><Txt v="label" color="accent" style={{ fontFamily: t.font.semi }}>Add account</Txt>
-        </Pressable>
       </View>
-      <Txt v="label" color="muted">{active.length} account{active.length === 1 ? '' : 's'}</Txt>
+      <Txt v="label" color="muted" style={{ marginTop: 6 }}>{active.length} account{active.length === 1 ? '' : 's'}</Txt>
       <View style={{ gap: 12 }}>{ordered.map(a => <AccountCard key={a.id} a={a} />)}</View>
 
       {archived.length > 0 && (
         <>
-          <Txt v="h" style={{ marginTop: 6 }}>Archived</Txt>
-          <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
-            {archived.map((a, i) => <AccountRow key={a.id} a={a} last={i === archived.length - 1} />)}
-          </Card>
+          <Pressable onPress={() => setShowArchived(v => !v)} accessibilityRole="button" accessibilityState={{ expanded: showArchived }} accessibilityLabel={`Archived, ${archived.length} account${archived.length === 1 ? '' : 's'}`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
+            <Txt v="h" style={{ fontSize: 16 }}>Archived <Txt v="caption" color="muted">· {archived.length} account{archived.length === 1 ? '' : 's'}</Txt></Txt>
+            <Icon name={showArchived ? 'chevron-down' : 'chevron-right'} size={18} color={t.muted} />
+          </Pressable>
+          {showArchived && (
+            <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>
+              {archived.map((a, i) => <AccountRow key={a.id} a={a} last={i === archived.length - 1} />)}
+            </Card>
+          )}
         </>
       )}
     </Screen>

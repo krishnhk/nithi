@@ -23,6 +23,8 @@ import { BlurTargetView } from 'expo-blur';
 import { BlurTargetContext } from '../src/ui/Popup';
 import { AppLock } from '../src/ui/AppLock';
 import { useAutoBackup } from '../src/lib/autoBackup';
+import { useRepeatRunner } from '../src/lib/repeats';
+import { syncRepeatAlerts } from '../src/lib/repeatAlerts';
 
 /** Keeps "X owes you" notifications in step with the ledger, and opens the person's reminder when one is tapped. */
 function OweAlerts() {
@@ -71,9 +73,9 @@ function OweAlerts() {
   return null;
 }
 
-const ROTATABLE = ['/', '/transactions', '/insights', '/budgets', '/yearly'];
+const ROTATABLE = ['/insights', '/yearly']; // the only screens that may turn sideways: Insights opens the yearly graph, everything else stays upright
 
-/** The app stays upright, except on the main tabs: turning the phone sideways there opens the yearly graph, and turning it back returns. */
+/** The app stays upright everywhere except Insights: turning the phone sideways there opens the yearly graph, and turning it back returns. */
 function RotateToGraph() {
   const router = useRouter(), path = usePathname(), { width, height } = useWindowDimensions(), landscape = width > height;
   const auto = useRef(false), muted = useRef(false), prev = useRef(path);
@@ -100,6 +102,9 @@ export default function Root() {
   useEffect(() => { if (!hydrated) return useStore.persist.onFinishHydration(() => setHydrated(true)); }, [hydrated]);
   const ready = loaded && hydrated;
   useAutoBackup();
+  useRepeatRunner(hydrated);
+  const repeats = useStore(s => s.repeats);
+  useEffect(() => { if (hydrated) syncRepeatAlerts(repeats).catch(() => {}); }, [hydrated, repeats]);
   const onboarded = useStore(s => s.settings.onboarded);
   const t = useTheme(), currency = useStore(s => s.settings.currency ?? 'INR'); const [intro, setIntro] = useState(true); const done = useCallback(() => setIntro(false), []);
   useEffect(() => {

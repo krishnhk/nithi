@@ -18,11 +18,11 @@ import { useRouter } from 'expo-router';
 
 export default function Settings() {
   const t = useTheme(); const router = useRouter();
-  const { accounts, categories, txns, goals, people, ledger, budgets, settings, setTheme, setReminder, restore, eraseAll, setBackup } = useStore();
+  const { accounts, categories, txns, goals, people, ledger, budgets, repeats, settings, setTheme, setReminder, restore, eraseAll, setBackup } = useStore();
   const [dlg, setDlg] = useState<null | 'export' | 'restore' | 'erase' | 'auto'>(null);
   const [notice, setNotice] = useState<null | { title: string; body: string }>(null);
   const [pending, setPending] = useState<Snapshot | null>(null);
-    const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings, people, ledger, budgets });
+    const snap = (): Snapshot => ({ accounts, categories, txns, goals, settings, people, ledger, budgets, repeats });
   const fail = (e: unknown) => setNotice({ title: 'Something went wrong', body: e instanceof Error ? e.message : 'Please try again.' });
   const run = async (fn: () => Promise<void>) => { setDlg(null); try { await fn(); } catch (e) { fail(e); } };
 
@@ -83,7 +83,7 @@ export default function Settings() {
         </View>
       </Popup>
       <ConfirmPopup visible={dlg === 'restore'} title="Import this data?" detail={`${pending ? `${pending.accounts.length} accounts, ${pending.txns.length} transactions and ${pending.categories.length} categories. ` : ''}This replaces everything currently in the app.`} confirmLabel="Import" onCancel={() => { setDlg(null); setPending(null); }} onConfirm={doRestore} />
-      <ConfirmPopup visible={dlg === 'erase'} title="Erase all data?" detail="All accounts, transactions, friends and your UPI ID will be deleted and categories reset to the defaults. Back up first if you may need them. This can't be undone." confirmLabel="Erase everything" onCancel={() => setDlg(null)} onConfirm={() => run(async () => { eraseAll(); await cancelDaily(); setReminder(false); setNotice({ title: 'Data erased', body: 'nithi is now empty. Add an account to start again.' }); })} />
+      <ConfirmPopup visible={dlg === 'erase'} title="Erase all data?" detail="All accounts, transactions, people and your UPI ID will be deleted and categories reset to the defaults. Back up first if you may need them. This can't be undone." confirmLabel="Erase everything" onCancel={() => setDlg(null)} onConfirm={() => run(async () => { eraseAll(); await cancelDaily(); setReminder(false); setNotice({ title: 'Data erased', body: 'nithi is now empty. Add an account to start again.' }); })} />
       <Popup visible={!!notice} onClose={() => setNotice(null)} title={notice?.title ?? ''}>
         <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20, marginBottom: 16 }}>{notice?.body}</Txt>
         <View style={{ paddingBottom: 8 }}><Button label="OK" onPress={() => setNotice(null)} /></View>
