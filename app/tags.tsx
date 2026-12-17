@@ -37,9 +37,9 @@ export default function Tags() {
     <Screen tabbar="more" rule ruleGap={14} header={<ScreenTitle title="Tags" />}>
       {used.length ? (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderRadius: 12, backgroundColor: t.surface2, paddingHorizontal: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderRadius: 12, backgroundColor: t.surface2, paddingHorizontal: 12 }}>
             <Icon name="search" size={16} color={t.muted} />
-            <TextInput value={q} onChangeText={setQ} placeholder="Search tags" placeholderTextColor={t.muted} accessibilityLabel="Search tags" autoCapitalize="none" autoCorrect={false}
+            <TextInput maxFontSizeMultiplier={1.3} value={q} onChangeText={setQ} placeholder="Search tags" placeholderTextColor={t.muted} accessibilityLabel="Search tags" autoCapitalize="none" autoCorrect={false}
               style={[{ flex: 1, fontFamily: t.font.medium, fontSize: 15, color: t.text }, noOutline]} />
             {q ? <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search"><Icon name="x" size={16} color={t.muted} /></Pressable> : null}
           </View>
@@ -47,7 +47,7 @@ export default function Tags() {
             {([['used', 'Most used'], ['az', 'A–Z'], ['recent', 'Recent']] as const).map(([k, label]) => (
               <Pressable key={k} onPress={() => setSort(k)} accessibilityRole="button" accessibilityState={{ selected: sort === k }} accessibilityLabel={`Sort by ${label}`}
                 style={{ paddingHorizontal: 13, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: sort === k ? t.accent : t.line, backgroundColor: t.surface }}>
-                <Txt v="semi" color={sort === k ? 'text' : 'muted'} style={{ fontSize: 12.5 }}>{label}</Txt>
+                <Txt v="semi" color={sort === k ? 'text' : 'muted'} style={{ fontSize: 13 }}>{label}</Txt>
               </Pressable>
             ))}
           </View>
@@ -78,8 +78,8 @@ export default function Tags() {
       )}
 
       <Popup visible={!!edit} onClose={close} title="Rename tag">
-        <TextInput value={name} onChangeText={setName} autoFocus maxLength={24} accessibilityLabel="Tag name" placeholder="Tag name" placeholderTextColor={t.muted}
-          style={[{ height: 48, borderRadius: 14, backgroundColor: t.surface2, paddingHorizontal: 14, color: t.text, fontFamily: t.font.body, fontSize: 16 }, noOutline]} />
+        <TextInput maxFontSizeMultiplier={1.3} value={name} onChangeText={setName} autoFocus maxLength={24} accessibilityLabel="Tag name" placeholder="Tag name" placeholderTextColor={t.muted}
+          style={[{ minHeight: 48, borderRadius: 14, backgroundColor: t.surface2, paddingHorizontal: 14, color: t.text, fontFamily: t.font.body, fontSize: 16 }, noOutline]} />
         {merging ? <Txt v="caption" color="muted" style={{ paddingTop: 8 }}>“{next}” already exists. They will be merged.</Txt> : null}
         <View style={{ paddingTop: 14, paddingBottom: 8 }}>
           <Button label={merging ? 'Merge' : 'Save'} disabled={!next || next === edit} onPress={() => { if (edit) renameTag(edit, next); close(); }} />

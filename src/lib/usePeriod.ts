@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePathname } from 'expo-router';
 import { TODAY } from '../domain/clock';
 import { monthOf } from '../domain/dates';
@@ -12,6 +12,10 @@ export function usePeriod(ownPath: string) {
   const [range, setRange] = useState<RangeKey>('month');
   const [anchor, setAnchor] = useState(monthOf(TODAY));
   const pathname = usePathname();
-  useEffect(() => { if (pathname !== ownPath && TAB_PATHS.includes(pathname)) { setRange('month'); setAnchor(monthOf(TODAY)); } }, [pathname, ownPath]);
+  const [seen, setSeen] = useState(pathname);
+  if (seen !== pathname) { // moved to another tab: start over (adjusting state while rendering, not in an effect)
+    setSeen(pathname);
+    if (pathname !== ownPath && TAB_PATHS.includes(pathname)) { setRange('month'); setAnchor(monthOf(TODAY)); }
+  }
   return { range, setRange, anchor, setAnchor };
 }

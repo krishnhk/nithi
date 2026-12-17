@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { ms } from '../lib/motion';
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 
 const GREEN = '#0E5A4B', MINT = '#5CC8B0', CREAM = '#F6F5F1';
@@ -17,11 +18,11 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const ease = Easing.out(Easing.cubic);
     Animated.sequence([
-      Animated.timing(back, { toValue: 1, duration: 450, easing: ease, useNativeDriver: true }),
-      Animated.stagger(260, [b0, b1, b2].map(b => Animated.timing(b, { toValue: 1, duration: 800, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }))),
-      Animated.timing(word, { toValue: 1, duration: 600, easing: ease, useNativeDriver: true }),
-      Animated.delay(900),
-      Animated.timing(out, { toValue: 0, duration: 500, useNativeDriver: true }),
+      Animated.timing(back, { toValue: 1, duration: ms(450), easing: ease, useNativeDriver: true }),
+      Animated.stagger(ms(260), [b0, b1, b2].map(b => Animated.timing(b, { toValue: 1, duration: ms(800), easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }))),
+      Animated.timing(word, { toValue: 1, duration: ms(600), easing: ease, useNativeDriver: true }),
+      Animated.delay(ms(900)),
+      Animated.timing(out, { toValue: 0, duration: ms(500), useNativeDriver: true }),
     ]).start(({ finished }) => { if (finished) onDone(); });
   }, [back, b0, b1, b2, word, out, onDone]);
 

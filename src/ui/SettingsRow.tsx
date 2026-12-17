@@ -23,5 +23,5 @@ export function Row({ icon, title, value, onPress, last, danger, disabled, toggl
 /** Small uppercase section label. */
 export const Label = ({ children, danger, first }: { children: string; danger?: boolean; first?: boolean }) => {
   const t = useTheme();
-  return <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: danger ? t.danger : t.muted, marginTop: first ? 0 : 6, marginBottom: -4 }}>{children}</Txt>;
+  return <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: danger ? t.danger : t.muted, marginTop: first ? 0 : 6, marginBottom: -4 }}>{children}</Txt>;
 };

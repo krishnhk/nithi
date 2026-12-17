@@ -1,8 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
-import { CAT_COLORS, CAT_ICONS } from '../../src/domain/categories';
+import { CAT_COLORS, CAT_ICONS, inherit } from '../../src/domain/categories';
 import { goBack } from '../../src/lib/nav';
-import { inherit } from '../../src/domain/categories';
 import { CategoryForm } from '../../src/ui/CategoryForm';
 
 export default function NewCategory() {

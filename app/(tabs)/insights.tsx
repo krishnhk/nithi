@@ -28,7 +28,7 @@ export default function Insights() {
   const open = (id: string) => router.push({ pathname: '/category/[id]', params: { id, range, anchor } });
   const [only, setOnly] = useState<'income' | 'expense'>('expense'), [by, setBy] = useState<'category' | 'tag'>('category');
   // Each tag gets the next colour from the category palette, biggest first, so neighbours always differ. "No tag" stays neutral grey.
-  const tagParts = useMemo(() => { let n = 0; return byTag(list, only).map(g => ({ ...g, color: g.id ? CAT_COLORS[n++ % CAT_COLORS.length] as string : '#8A8F8C' })); }, [list, only]);
+  const tagParts = useMemo(() => { let n = 0; return byTag(list, only).map(g => ({ ...g, color: g.id ? CAT_COLORS[n++ % CAT_COLORS.length] as string : t.neutralDot })); }, [list, only, t.neutralDot]);
   const shown = by === 'tag' ? tagParts : only === 'expense' ? exp : inc, shownTotal = (only === 'expense' ? T.expense : T.income) || 1;
 
   return (
@@ -42,15 +42,15 @@ export default function Insights() {
       {!list.length ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="bar-chart-2" size={28} color={t.muted} /></View>
-          <Txt v="title" style={{ fontSize: 19 }}>{future ? 'Nothing recorded yet' : 'Not enough data for this period'}</Txt>
+          <Txt v="title" style={{ fontSize: 20 }}>{future ? 'Nothing recorded yet' : 'Not enough data for this period'}</Txt>
           <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>{future ? 'This period has not started. Insights appear once there are records.' : 'Insights appear once there are income or expense records in the range. Try a wider range.'}</Txt>
         </View>
       ) : (
         <>
-          <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.dark ? t.line : '#B3C6BC', backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.segLine, backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
             {([['expense', 'Expense'], ['income', 'Income']] as const).map(([k, label], i) => (
               <Pressable key={k} onPress={() => setOnly(k)} accessibilityRole="tab" accessibilityState={{ selected: only === k }} accessibilityLabel={`Show ${label.toLowerCase()}`}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.dark ? t.line : '#B3C6BC', backgroundColor: only === k ? (t.dark ? t.surface2 : '#CFE4DB') : 'transparent' }}>
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.segLine, backgroundColor: only === k ? t.segOn : 'transparent' }}>
                 <Txt v="semi" style={{ fontSize: 14, color: only === k ? t.accent : t.muted }}>{label}</Txt>
               </Pressable>
             ))}
@@ -65,7 +65,7 @@ export default function Insights() {
                 <Pressable onPress={() => setBy(by === 'tag' ? 'category' : 'tag')} accessibilityRole="button" accessibilityLabel={by === 'tag' ? 'Group by category' : 'Group by tag'} hitSlop={8}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 10, borderWidth: 1, borderColor: t.line, opacity: pressed ? 0.6 : 1 })}>
                   <Icon name={by === 'tag' ? 'grid' : 'tag'} size={12} color={t.muted} />
-                  <Txt v="semi" color="muted" style={{ fontSize: 11.5 }}>{by === 'tag' ? 'Category' : 'Tag'}</Txt>
+                  <Txt v="semi" color="muted" style={{ fontSize: 12 }}>{by === 'tag' ? 'Category' : 'Tag'}</Txt>
                 </Pressable>
               </View>
               <Card style={{ paddingVertical: 2, paddingHorizontal: 16 }}>

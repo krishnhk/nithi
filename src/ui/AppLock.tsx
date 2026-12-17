@@ -46,7 +46,7 @@ export function AppLock() {
     <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 28, zIndex: 100 }}>
       <View style={{ alignItems: 'center', gap: 10 }}>
         <View style={{ width: 56, height: 56, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="lock" size={24} color={t.accent} /></View>
-        <Txt v="title" style={{ fontSize: 24, letterSpacing: -0.6 }}>Enter PIN</Txt>
+        <Txt v="title" style={{ fontSize: 22, letterSpacing: -0.6 }}>Enter PIN</Txt>
       </View>
       <PinPad value={pin} onChange={type} error={c.error} disabled={c.locked} />
     </View>

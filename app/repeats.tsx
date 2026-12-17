@@ -12,6 +12,7 @@ import { Screen } from '../src/ui/Screen';
 import { ScreenTitle } from '../src/ui/ScreenTitle';
 import { Txt } from '../src/ui/Txt';
 import { Amt } from '../src/ui/Amt';
+import { Segmented } from '../src/ui/Segmented';
 import { AddChip } from '../src/ui/AddChip';
 import { Icon } from '../src/ui/Icon';
 import { Card } from '../src/ui/Card';
@@ -68,7 +69,7 @@ export default function Repeats() {
     return <View style={{ width: 28, height: 28, borderRadius: size / 3, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}><Icon name={(r.type === 'transfer' ? 'repeat' : c?.icon ?? 'repeat') as never} size={size > 40 ? 21 : 18} color={color} /></View>;
   };
   const open = (r: Repeat) => router.push({ pathname: '/repeat/add', params: { id: r.id } });
-  const section = (x: string) => <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: t.muted, marginTop: 4 }}>{x}</Txt>;
+  const section = (x: string) => <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: t.muted, marginTop: 4 }}>{x}</Txt>;
   return (
     <Screen tabbar="more" header={<ScreenTitle title="Repeats" />}>
       {repeats.length ? (
@@ -79,15 +80,9 @@ export default function Repeats() {
               <Amt value={Math.abs(head.total)} v="title" color={head.total > 0 ? 'income' : 'text'} style={{ fontSize: 44, lineHeight: 50, letterSpacing: -1 }} />
               <AddChip onPress={() => router.push('/repeat/new')} accessibilityLabel="Add repeat" />
             </View>
-            <Txt v="caption" color="muted" style={{ fontSize: 13.5 }}>{head.count ? `${head.count} ${head.unit}${head.count === 1 ? '' : 's'}` : 'Nothing here'}</Txt>
+            <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{head.count ? `${head.count} ${head.unit}${head.count === 1 ? '' : 's'}` : 'Nothing here'}</Txt>
           </View>
-          <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.dark ? t.line : '#B3C6BC', backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
-            {([['due', 'Due'], ['upcoming', 'Upcoming'], ['paused', 'Paused']] as const).map(([k, label], i) => (
-              <Pressable key={k} onPress={() => setPicked(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.dark ? t.line : '#B3C6BC', backgroundColor: tab === k ? (t.dark ? t.surface2 : '#CFE4DB') : 'transparent' }}>
-                <Txt v="semi" style={{ fontSize: 14, color: tab === k ? t.accent : t.muted }}>{label}</Txt>
-              </Pressable>
-            ))}
-          </View>
+          <Segmented pill options={[{ key: 'due', label: 'Due' }, { key: 'upcoming', label: 'Upcoming' }, { key: 'paused', label: 'Paused' }]} value={tab} onChange={setPicked} />
           {tab === 'due' ? (
             due.length ? (
               <View style={{ gap: 12 }}>
@@ -107,7 +102,7 @@ export default function Repeats() {
                     </Pressable>
                   </SwipeRow>
                 ))}
-                <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 12.5 }}>Tap to add · swipe left to skip</Txt>
+                <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 13 }}>Tap to add · swipe left to skip</Txt>
               </View>
             ) : <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingVertical: 28, fontSize: 14 }}>Nothing is due. You are all caught up.</Txt>
           ) : (tab === 'upcoming' ? upcoming : paused).length ? (

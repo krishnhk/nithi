@@ -41,30 +41,30 @@ export function RemindCard({ cardRef, name, balance, items, upi }: { cardRef: Re
         </G>
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>nithi</Text>
-        <Text style={{ color: '#FFFFFFD9', fontSize: 13 }}>Payment reminder</Text>
+        <Text maxFontSizeMultiplier={1.3} style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>nithi</Text>
+        <Text maxFontSizeMultiplier={1.3} style={{ color: '#FFFFFFD9', fontSize: 13 }}>Payment reminder</Text>
       </View>
       <View style={{ alignItems: 'center', marginTop: 22 }}>
-        <Text style={{ color: '#FFFFFFD9', fontSize: 14 }}>Please pay</Text>
-        <Text style={{ color: '#FFFFFF', fontSize: 50, fontWeight: '800', letterSpacing: -2, lineHeight: 58 }}>{inr(balance)}</Text>
-        <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>{items.length} item{items.length === 1 ? '' : 's'}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={{ color: '#FFFFFFD9', fontSize: 14 }}>Please pay</Text>
+        <Text maxFontSizeMultiplier={1.3} style={{ color: '#FFFFFF', fontSize: 50, fontWeight: '800', letterSpacing: -2, lineHeight: 58 }}>{inr(balance)}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={{ color: '#FFFFFFCC', fontSize: 13 }}>{items.length} item{items.length === 1 ? '' : 's'}</Text>
       </View>
       {id ? (
         <View style={{ alignItems: 'center', marginTop: 22 }}>
           <View style={{ backgroundColor: '#FFFFFF', padding: 9, borderRadius: 14, elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } }}><QRCode value={upiLink(id, balance)} size={118} backgroundColor="#FFFFFF" color={INK} /></View>
-          <Text style={{ color: INK, fontSize: 17, fontWeight: '700', marginTop: 12 }} numberOfLines={1}>{id}</Text>
-          <Text style={{ color: MUTED, fontSize: 12.5 }}>Scan to pay {inr(balance)}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={{ color: INK, fontSize: 16, fontWeight: '700', marginTop: 12 }} numberOfLines={1}>{id}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={{ color: MUTED, fontSize: 13 }}>Scan to pay {inr(balance)}</Text>
         </View>
       ) : null}
       <View style={{ marginTop: id ? 26 : 66 }}>
         {shown.map((i, k) => (
           <View key={k} style={{ ...row, borderTopWidth: 1 }}>
-            <View style={{ flex: 1 }}><Text style={{ color: INK, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>{i.label}</Text><Text style={{ color: MUTED, fontSize: 12 }}>{fdate(i.date).slice(0, 6)}</Text></View>
-            <Text style={{ color: INK, fontSize: 15, fontWeight: '700' }}>{inr(i.amount)}</Text>
+            <View style={{ flex: 1 }}><Text maxFontSizeMultiplier={1.3} style={{ color: INK, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>{i.label}</Text><Text maxFontSizeMultiplier={1.3} style={{ color: MUTED, fontSize: 12 }}>{fdate(i.date).slice(0, 6)}</Text></View>
+            <Text maxFontSizeMultiplier={1.3} style={{ color: INK, fontSize: 15, fontWeight: '700' }}>{inr(i.amount)}</Text>
           </View>
         ))}
-        {more > 0 && <View style={row}><Text style={{ color: MUTED, fontSize: 13 }}>and {more} more</Text></View>}
-        {items.length > 0 && adj !== 0 && <View style={row}><Text style={{ color: MUTED, fontSize: 13 }}>Already adjusted</Text><Text style={{ color: MUTED, fontSize: 13 }}>{adj > 0 ? '−' : '+'}{inr(Math.abs(adj))}</Text></View>}
+        {more > 0 && <View style={row}><Text maxFontSizeMultiplier={1.3} style={{ color: MUTED, fontSize: 13 }}>and {more} more</Text></View>}
+        {items.length > 0 && adj !== 0 && <View style={row}><Text maxFontSizeMultiplier={1.3} style={{ color: MUTED, fontSize: 13 }}>Already adjusted</Text><Text maxFontSizeMultiplier={1.3} style={{ color: MUTED, fontSize: 13 }}>{adj > 0 ? '−' : '+'}{inr(Math.abs(adj))}</Text></View>}
       </View>
     </View>
   );

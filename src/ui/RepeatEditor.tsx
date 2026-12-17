@@ -80,7 +80,7 @@ function MenuRow({ label, value, options, selected, onPick, grid }: { label: str
                   </View>
                   {options.some(o => o.key === 'last') ? (
                     <Pressable onPress={() => { onPick('last'); setPos(null); }} accessibilityRole="menuitem" accessibilityState={{ selected: selected === 'last' }} accessibilityLabel="Last day of the month"
-                      style={{ marginTop: 6, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: selected === 'last' ? t.surface2 : 'transparent', borderWidth: 1.5, borderColor: selected === 'last' ? t.accent : t.line }}>
+                      style={{ marginTop: 6, minHeight: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: selected === 'last' ? t.surface2 : 'transparent', borderWidth: 1.5, borderColor: selected === 'last' ? t.accent : t.line }}>
                       <Txt v="body" color={selected === 'last' ? 'text' : 'muted'} style={{ fontSize: 15 }}>Last day of the month</Txt>
                     </Pressable>
                   ) : null}
@@ -132,15 +132,15 @@ export function RepeatEditor({ value, onChange, start, allowNever = true, onStar
     <View>
       {f ? (
         <View style={{ borderRadius: 24, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 16, backgroundColor: t.surface, borderWidth: 1, borderColor: t.accent + '33' }}>
-          <Txt v="title" style={{ fontSize: 24, lineHeight: 30 }}>{describe(sched)}</Txt>
-          <Txt v="caption" color="muted" style={{ fontSize: 12.5, marginTop: 2 }}>{total ? `${total} ${total === 1 ? 'payment' : 'payments'} · ends ${fdate(lastDate)}` : 'No end date'}</Txt>
+          <Txt v="title" style={{ fontSize: 22, lineHeight: 30 }}>{describe(sched)}</Txt>
+          <Txt v="caption" color="muted" style={{ fontSize: 13, marginTop: 2 }}>{total ? `${total} ${total === 1 ? 'payment' : 'payments'} · ends ${fdate(lastDate)}` : 'No end date'}</Txt>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 16, marginHorizontal: -4 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 4, alignItems: 'center' }}>
             {dates.slice(0, 12).map((d, i) => {
               const first = i === 0;
               return (
                 <View key={d} style={{ width: 58, alignItems: 'center', paddingTop: 9, paddingBottom: 10, borderRadius: 16, backgroundColor: first ? t.accent : t.surface2 }}>
                   <Txt v="caption" style={{ fontSize: 13, lineHeight: 16, color: first ? t.bg : t.muted }}>{MONTHS[+d.slice(5, 7) - 1].slice(0, 3)}</Txt>
-                  <Txt v="title" style={{ fontSize: 24, lineHeight: 30, color: first ? t.bg : t.text }}>{+d.slice(8)}</Txt>
+                  <Txt v="title" style={{ fontSize: 22, lineHeight: 30, color: first ? t.bg : t.text }}>{+d.slice(8)}</Txt>
                 </View>
               );
             })}
@@ -160,7 +160,7 @@ export function RepeatEditor({ value, onChange, start, allowNever = true, onStar
         {f ? (
           <>
             <Field label="Every" full>
-              <Txt v="body" style={{ fontSize: 17 }}>{value.every} {unit}</Txt>
+              <Txt v="body" style={{ fontSize: 16 }}>{value.every} {unit}</Txt>
               <Nudge text="" onMinus={() => set({ every: value.every - 1 })} onPlus={() => set({ every: value.every + 1 })} minusOff={value.every <= 1} plusOff={value.every >= 99} label="interval" compact />
             </Field>
             <MenuRow field label="Ends" value={value.end === 'never' ? 'Never' : value.end === 'date' ? 'On a date' : 'After'} selected={value.end} onPick={pickEnd}
@@ -190,7 +190,7 @@ export function RepeatEditor({ value, onChange, start, allowNever = true, onStar
           <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: value.auto ? t.accent : t.line, backgroundColor: value.auto ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{value.auto ? <Icon name="check" size={14} color={t.onAccent} /> : null}</View>
           <View style={{ flex: 1 }}>
             <Txt v="semi" style={{ fontSize: 15 }}>Add as transaction automatically</Txt>
-            <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{value.auto ? 'Added as a transaction for you when you open the app.' : 'Otherwise it waits under Repeats for you to add as a transaction.'}</Txt>
+            <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{value.auto ? 'Added as a transaction for you when you open the app.' : 'Otherwise it waits under Repeats for you to add as a transaction.'}</Txt>
           </View>
         </Pressable>
       ) : null}

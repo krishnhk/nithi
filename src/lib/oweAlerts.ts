@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { owedItems, personBalance } from '../domain/people';
 import type { LedgerEntry, Person } from '../domain/types';
 import { inr } from '../ui/format';
@@ -26,7 +27,7 @@ export async function syncOweAlerts(people: Person[], ledger: LedgerEntry[]) {
   let { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
   if (status !== 'granted') return;
-  await Notifications.setNotificationChannelAsync('owed', { name: 'Money owed to you', importance: Notifications.AndroidImportance.DEFAULT });
+  await Notifications.setNotificationChannelAsync('owed', { name: 'Money owed to you', importance: AndroidImportance.DEFAULT });
   for (const { p, bal, oldest } of wanted) {
     const at = nextAlertAt(oldest), days = Math.round((at.getTime() - dayStart(oldest).getTime()) / 864e5);
     await Notifications.scheduleNotificationAsync({

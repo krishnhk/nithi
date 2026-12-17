@@ -1,7 +1,8 @@
 import type { LedgerEntry, Person } from './types';
+import { tidy } from './tidy';
 
 /** Positive: they owe me. Negative: I owe them. Zero: settled. */
-export const personBalance = (ledger: LedgerEntry[], id: string) => ledger.filter(e => e.personId === id).reduce((s, e) => s + e.amount, 0);
+export const personBalance = (ledger: LedgerEntry[], id: string) => tidy(ledger.filter(e => e.personId === id).reduce((s, e) => s + e.amount, 0));
 
 export function ledgerTotals(ledger: LedgerEntry[], people: Person[]) {
   let owed = 0, owe = 0;

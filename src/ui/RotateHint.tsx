@@ -25,7 +25,7 @@ export function RotateHint({ color }: { color?: string } = {}) {
       <Animated.View style={{ transform: [{ rotate: still ? '0deg' : tip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-90deg'] }) }] }}>
         <Icon name="smartphone" size={15} color={color ?? t.muted} />
       </Animated.View>
-      <Txt v="caption" color="muted" style={[{ fontSize: 12.5 }, color ? { color } : null]}>Rotate for the income and spending graph</Txt>
+      <Txt v="caption" color="muted" style={[{ fontSize: 13 }, color ? { color } : null]}>Rotate for the income and spending graph</Txt>
     </View>
   );
 }

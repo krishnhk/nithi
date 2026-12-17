@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Platform, useWindowDimensions, View } from 'react-native';
+import { AppState, Platform, useWindowDimensions, View } from 'react-native';
 import { ToastHost } from '../src/ui/Toast';
 import { Redirect, Stack, usePathname, useRouter } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -17,7 +17,8 @@ import { AnimatedSplash } from '../src/ui/AnimatedSplash';
 import { useStore } from '../src/store/useStore';
 import { budgetSpent, budgetState, txnsIn } from '../src/domain/calc';
 import { monthBounds, monthOf } from '../src/domain/dates';
-import { TODAY } from '../src/domain/clock';
+import { TODAY, msToMidnight, refreshToday } from '../src/domain/clock';
+import { ErrorBoundary } from '../src/ui/ErrorBoundary';
 import { inr } from '../src/ui/format';
 import { BlurTargetView } from 'expo-blur';
 import { BlurTargetContext } from '../src/ui/Popup';
@@ -101,6 +102,13 @@ export default function Root() {
   const [hydrated, setHydrated] = useState(useStore.persist.hasHydrated()); // saved data is read from the phone before any screen shows
   useEffect(() => { if (!hydrated) return useStore.persist.onFinishHydration(() => setHydrated(true)); }, [hydrated]);
   const ready = loaded && hydrated;
+  const [day, setDay] = useState(TODAY); // a new day (past midnight, or back from the background) rebuilds the screens so no date stays stale
+  useEffect(() => {
+    const sync = () => { if (refreshToday()) setDay(TODAY); };
+    const sub = AppState.addEventListener('change', s => { if (s === 'active') sync(); });
+    let timer: ReturnType<typeof setTimeout>; const arm = () => { timer = setTimeout(() => { sync(); arm(); }, msToMidnight()); }; arm();
+    return () => { sub.remove(); clearTimeout(timer); };
+  }, []);
   useAutoBackup();
   useRepeatRunner(hydrated);
   const repeats = useStore(s => s.repeats);
@@ -123,9 +131,11 @@ export default function Root() {
       <View style={{ flex: 1 }}>
         <BlurTargetContext.Provider value={blurTarget}>
         <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
-        <Stack key={currency} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>{/* a new currency rebuilds the screens so no amount keeps the old symbol */}
+        <ErrorBoundary>
+        <Stack key={`${currency}-${day}`} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>{/* a new currency rebuilds the screens so no amount keeps the old symbol */}
           <Stack.Screen name="yearly" options={{ animation: 'fade', animationDuration: 220 }} />{/* a fade, not a slide, so turning the phone sideways feels like one smooth change */}
         </Stack>
+        </ErrorBoundary>
         </BlurTargetView>
         </BlurTargetContext.Provider>
         <ToastHost />

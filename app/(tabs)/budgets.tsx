@@ -61,7 +61,7 @@ export default function Budgets() {
           ] as { icon: IconName; label: string; hint: string; onPress: () => void }[]).map(r => (
             <Pressable key={r.label} onPress={r.onPress} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, opacity: pressed ? 0.6 : 1 })}>
               <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={r.icon} size={19} color={t.accent} /></View>
-              <View style={{ flex: 1, minWidth: 0 }}><Txt v="semi">{r.label}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{r.hint}</Txt></View>
+              <View style={{ flex: 1, minWidth: 0 }}><Txt v="semi">{r.label}</Txt><Txt v="caption" color="muted" style={{ fontSize: 13 }}>{r.hint}</Txt></View>
               <Icon name="chevron-right" size={18} color={t.muted} />
             </Pressable>
           ))}
@@ -90,7 +90,7 @@ export default function Budgets() {
                 <View style={{ width: 4, height: 36, borderRadius: 2, backgroundColor: tone(r.state) }} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Txt v="semi" numberOfLines={1}>{r.name}</Txt>
-                  <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{inr(r.spent)} of {inr(r.limit)}</Txt>
+                  <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{inr(r.spent)} of {inr(r.limit)}</Txt>
                 </View>
                 <Txt v="semi" style={{ color: r.state === 'ok' ? t.text : tone(r.state) }}>{r.state === 'over' ? `${inr(r.spent - r.limit)} over` : `${inr(r.limit - r.spent)} left`}</Txt>
               </Pressable>
@@ -113,13 +113,13 @@ export default function Budgets() {
               <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="calendar" size={18} color={t.accent} /></View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Txt v="semi">{mLabel(m)}</Txt>
-                <Txt v="caption" color="muted" numberOfLines={1} style={{ fontSize: 12.5 }}>{shown}</Txt>
+                <Txt v="caption" color="muted" numberOfLines={1} style={{ fontSize: 13 }}>{shown}</Txt>
               </View>
               <View style={{ alignItems: 'flex-end' }}><Txt v="semi" style={{ fontSize: 14 }}>{inr(total)}</Txt><Txt v="caption" color="muted" style={{ fontSize: 12 }}>{list.length} budget{list.length === 1 ? '' : 's'}</Txt></View>
             </Pressable>
           );
         })}
-        <Txt v="caption" color="muted" style={{ fontSize: 12.5, marginTop: 10, marginBottom: 6 }}>Budgets already set for this month are kept.</Txt>
+        <Txt v="caption" color="muted" style={{ fontSize: 13, marginTop: 10, marginBottom: 6 }}>Budgets already set for this month are kept.</Txt>
       </Popup>
     </Screen>
   );

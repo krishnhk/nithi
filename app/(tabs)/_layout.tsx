@@ -4,8 +4,7 @@ import { Tabs, usePathname, useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../../src/ui/Icon';
-import { NavIcon } from '../../src/ui/NavIcon';
-import { BAR_GAP, BAR_H, TABS } from '../../src/ui/TabBarLite';
+import { BAR_GAP, BAR_H, TABS, TabIcon } from '../../src/ui/TabBarLite';
 import { useTheme } from '../../src/theme/tokens';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
@@ -28,9 +27,9 @@ export default function TabsLayout() {
         tabBarButton: ({ children, style, onPress, onLongPress, accessibilityState, accessibilityLabel, testID }) => (
           <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel} testID={testID} android_ripple={{ color: 'transparent' }} style={[style, { justifyContent: 'center', alignItems: 'center' }]}>{children}</Pressable>
         ),
-        tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 9.5, marginTop: 2 }, tabBarItemStyle: { gap: 0, paddingHorizontal: 0, paddingVertical: 0, justifyContent: 'center', alignItems: 'center' } }}>
+        tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 11, marginTop: 2 }, tabBarItemStyle: { gap: 0, paddingHorizontal: 0, paddingVertical: 0, justifyContent: 'center', alignItems: 'center' } }}>
         {TABS.map(([name, title, icon]) => (
-          <Tabs.Screen key={name} name={name} options={{ title, tabBarLabel: ({ color }) => <Text style={{ fontFamily: t.font.semi, fontSize: 9.5, marginTop: 2, color }}>{title}</Text>, tabBarIcon: ({ focused }) => <NavIcon name={icon} size={23} bold={focused} color={focused ? t.accent : t.muted + 'AA'} /> }} />
+          <Tabs.Screen key={name} name={name} options={{ title, tabBarLabel: ({ color }) => <Text maxFontSizeMultiplier={1} style={{ fontFamily: t.font.semi, fontSize: 11, marginTop: 1, color }}>{title}</Text>, tabBarIcon: ({ focused }) => <TabIcon icon={icon} on={focused} /> }} />
         ))}
       </Tabs>
       {showAdd && (

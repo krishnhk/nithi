@@ -25,8 +25,7 @@ export default function More() {
       { icon: 'hash', label: 'Tags', hint: 'Label your transactions', to: '/tags' },
     ] },
     { title: 'App', rows: [
-      { icon: 'sliders', label: 'Configuration', hint: 'Currency, UPI ID, default account', to: '/configuration' },
-      { icon: 'settings', label: 'Settings', hint: 'Theme, reminders, backup', to: '/settings' },
+      { icon: 'settings', label: 'Settings', hint: 'Currency, theme, reminders, backup', to: '/settings' },
     ] },
   ];
   return (
@@ -37,11 +36,11 @@ export default function More() {
           <Txt style={{ fontFamily: t.font.brand, fontSize: 32, lineHeight: 38, color: pc.ink }}>nithi</Txt>
           <Txt v="caption" style={{ fontSize: 13, color: pc.soft }}>Your money, your control</Txt>
         </View>
-        <View style={{ position: 'absolute', top: 14, right: 14, backgroundColor: pc.chip, borderRadius: 9, paddingHorizontal: 8, paddingVertical: 2 }}><Txt v="semi" style={{ fontSize: 11, color: pc.ink }}>v{Constants.expoConfig?.version ?? '1.0.0'}</Txt></View>
+        <View style={{ position: 'absolute', top: 14, right: 14, backgroundColor: pc.chip, borderRadius: 9, paddingHorizontal: 8, paddingVertical: 2 }}><Txt v="semi" style={{ fontSize: 12, color: pc.ink }}>v{Constants.expoConfig?.version ?? '1.0.0'}</Txt></View>
       </View>
       {groups.map(g => (
         <View key={g.title} style={{ gap: 8 }}>
-          <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: t.muted }}>{g.title}</Txt>
+          <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: t.muted }}>{g.title}</Txt>
           <Card style={{ paddingVertical: 2, paddingHorizontal: 14 }}>
             {g.rows.map((r, i) => (
               <Pressable key={r.label} onPress={() => router.push(r.to === '/category/manage' ? { pathname: '/category/manage', params: { kind: 'expense' } } : (r.to as never))} accessibilityRole="button" accessibilityLabel={r.label}
@@ -49,7 +48,7 @@ export default function More() {
                 <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={r.icon} size={15} color={t.muted} /></View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Txt v="semi">{r.label}</Txt>
-                  {r.hint && <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>{r.hint}</Txt>}
+                  {r.hint && <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{r.hint}</Txt>}
                 </View>
                 {r.to === '/repeats' && dueCount > 0 ? <View accessibilityLabel={`${dueCount} due`} style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" style={{ fontSize: 12, color: t.onAccent }}>{dueCount}</Txt></View> : null}
                 <Icon name="chevron-right" size={18} color={t.muted} />

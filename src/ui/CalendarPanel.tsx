@@ -29,7 +29,7 @@ export function CalendarPanel({ value, onChange, min }: { value: string; onChang
           <Txt v="h" style={{ fontSize: 15 }}>{mLabel(view)}</Txt>
           {arrow('chevron-right', 'Next month', 1)}
         </View>
-        <View style={{ flexDirection: 'row' }}>{WEEK.map((d, i) => <View key={i} style={{ flex: 1, alignItems: 'center', paddingVertical: 6 }}><Txt v="caption" color="muted" style={{ fontSize: 11.5 }}>{d}</Txt></View>)}</View>
+        <View style={{ flexDirection: 'row' }}>{WEEK.map((d, i) => <View key={i} style={{ flex: 1, alignItems: 'center', paddingVertical: 6 }}><Txt v="caption" color="muted" style={{ fontSize: 12 }}>{d}</Txt></View>)}</View>
         {rows.map((row, r) => (
           <View key={r} style={{ flexDirection: 'row' }}>
             {row.map((d, i) => {

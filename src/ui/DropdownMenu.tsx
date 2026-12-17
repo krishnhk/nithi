@@ -3,19 +3,20 @@ import { Animated, Easing, Modal, Platform, Pressable, useWindowDimensions, View
 import { useTheme } from '../theme/tokens';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
+import { ms } from '../lib/motion';
 
 const native = Platform.OS !== 'web';
 
 /** Minimal dropdown: an accent text trigger that opens a small menu anchored right under it. */
 export function DropdownMenu<T extends string>({ value, options, onChange, label }: { value: T; options: readonly T[]; onChange: (v: T) => void; label: string }) {
   const t = useTheme(); const { width } = useWindowDimensions();
-  const ref = useRef<ComponentRef<typeof View>>(null); const p = useRef(new Animated.Value(0)).current;
+  const ref = useRef<ComponentRef<typeof View>>(null); const [p] = useState(() => new Animated.Value(0));
   const [pos, setPos] = useState<{ top: number; left?: number; right?: number } | null>(null);
   const open = () => ref.current?.measureInWindow((x, y, w, h) => {
     setPos(x + w / 2 < width / 2 ? { top: y + h + 6, left: Math.max(12, x) } : { top: y + h + 6, right: Math.max(12, width - (x + w)) }); // open toward the screen's centre
-    Animated.timing(p, { toValue: 1, duration: 150, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
+    Animated.timing(p, { toValue: 1, duration: ms(150), easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
   });
-  const close = () => Animated.timing(p, { toValue: 0, duration: 110, useNativeDriver: native }).start(({ finished }) => { if (finished) setPos(null); });
+  const close = () => Animated.timing(p, { toValue: 0, duration: ms(110), useNativeDriver: native }).start(({ finished }) => { if (finished) setPos(null); });
   return (
     <>
       <Pressable ref={ref} onPress={open} hitSlop={10} accessibilityRole="button" accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>

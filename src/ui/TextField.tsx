@@ -16,7 +16,7 @@ export function TextField({ label, error, hint, prefix, big, onFocus, onBlur, ..
         <Txt v="label" color="muted">{label}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {prefix ? <Txt style={{ fontFamily: t.font.title, fontSize: big ? 24 : 16, color: t.muted }}>{prefix}</Txt> : null}
-          <TextInput {...p} accessibilityLabel={label} placeholderTextColor={t.muted}
+          <TextInput maxFontSizeMultiplier={1.3} {...p} accessibilityLabel={label} placeholderTextColor={t.muted}
             onFocus={e => { setFocus(true); onFocus?.(e); }} onBlur={e => { setFocus(false); onBlur?.(e); }}
             style={[{ flex: 1, fontFamily: big ? t.font.title : t.font.medium, fontSize: big ? 28 : 16, letterSpacing: big ? -0.6 : 0, color: t.text, paddingVertical: 6, paddingHorizontal: 0 }, noOutline]} />
         </View>

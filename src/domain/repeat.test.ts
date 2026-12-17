@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-ignore node resolves the .ts extension directly
-import { occurrence, dueOccurrences, nextDate, describe } from './repeat.ts';
+import { occurrence, dueOccurrences, nextDate, describe, alertPlan } from './repeat.ts';
 
 const m = (start: string, extra = {}) => ({ freq: 'monthly' as const, every: 1, start, done: 0, ...extra });
 
@@ -29,3 +29,20 @@ test('describe', () => {
   assert.equal(describe({ freq: 'weekly', every: 1, start: '2027-01-04' }), 'Every Monday');
   assert.equal(describe({ freq: 'yearly', every: 1, start: '2027-03-05' }), 'Every year on 5 Mar');
 });
+
+const at = (y: number, mo: number, d: number, h = 8) => new Date(y, mo - 1, d, h, 0, 0, 0);
+test('reminders: day before, the day, and the morning after for a rule that waits', () => {
+  const plan = alertPlan(m('2027-02-10', { done: 0 }), at(2027, 2, 1));
+  assert.deepEqual(plan.map(p => [p.kind, p.date]), [['before', '2027-02-09'], ['due', '2027-02-10'], ['late', '2027-02-11']]);
+  assert.equal(plan[0].at.getHours(), 9);
+});
+test('reminders: an automatic rule has no "late" one', () => assert.deepEqual(alertPlan(m('2027-02-10', { done: 0, auto: true }), at(2027, 2, 1)).map(p => p.kind), ['before', 'due']));
+test('reminders: past moments are left out', () => {
+  assert.deepEqual(alertPlan(m('2027-02-10', { done: 0 }), at(2027, 2, 10, 10)).map(p => p.kind), ['late']); // after 9 AM on the day: only tomorrow's nudge is left
+  assert.deepEqual(alertPlan(m('2027-02-10', { done: 0 }), at(2027, 2, 9, 8)).map(p => p.kind), ['before', 'due', 'late']);
+});
+test('reminders: a rule long overdue or finished gets none (the Due tab shows it)', () => {
+  assert.deepEqual(alertPlan(m('2027-02-10', { done: 0 }), at(2027, 2, 20)).map(p => p.kind), []); // too far gone: the Due tab shows it
+  assert.deepEqual(alertPlan(m('2027-01-01', { done: 3, endCount: 3 }), at(2027, 1, 1)), []);
+});
+test('reminders: a before-date across a month and year end', () => assert.equal(alertPlan(m('2027-01-01', { done: 0 }), at(2026, 12, 20))[0].date, '2026-12-31'));

@@ -13,6 +13,7 @@ import { autoBackupSupported, pickBackupFolder, writeBackupNow } from '../src/li
 import { toast } from '../src/ui/Toast';
 import { cancelDaily, remindersScheduled, scheduleDaily } from '../src/lib/reminder';
 import { Label, Row } from '../src/ui/SettingsRow';
+import { MoneySettings } from '../src/ui/MoneySettings';
 import { useRouter } from 'expo-router';
 
 
@@ -38,7 +39,9 @@ export default function Settings() {
   const chooseFile = () => run(async () => { const d = await pickBackup(); if (d) { setPending(d); setDlg('restore'); } });
   return (
     <Screen tabbar="more" header={<ScreenTitle title="Settings" />}>
-      <Label first>Appearance</Label>
+      <MoneySettings />
+
+      <Label>Appearance</Label>
       <Row icon={t.dark ? 'moon' : 'sun'} title="Theme" value={t.dark ? 'Dark' : 'Light'} onPress={() => setTheme(t.dark ? 'light' : 'dark')} last />
 
       <Label>Reminders</Label>

@@ -20,7 +20,7 @@ export function PinPad({ value, onChange, error, disabled }: { value: string; on
         {keys.map((k, i) => k === '' ? <View key={i} style={{ width: 72, height: 56 }} /> : (
           <Pressable key={i} onPress={() => (k === '⌫' ? onChange(value.slice(0, -1)) : press(k))} disabled={disabled} accessibilityRole="button" accessibilityLabel={k === '⌫' ? 'Delete' : k}
             style={({ pressed }) => ({ width: 72, height: 56, borderRadius: 18, backgroundColor: k === '⌫' ? 'transparent' : t.surface2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-            {k === '⌫' ? <Icon name="delete" size={22} color={t.muted} /> : <Txt v="title" style={{ fontSize: 24 }}>{k}</Txt>}
+            {k === '⌫' ? <Icon name="delete" size={22} color={t.muted} /> : <Txt v="title" style={{ fontSize: 22 }}>{k}</Txt>}
           </Pressable>
         ))}
       </View>

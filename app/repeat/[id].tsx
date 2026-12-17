@@ -48,11 +48,11 @@ export default function EditRepeat() {
       </View>}>
       <AmountInput hero color={r.type === 'income' ? t.income : r.type === 'transfer' ? t.text : t.expense} label="Amount" value={amount} onChange={v => { setAmount(v); setErr(''); }} error={err} />
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 64 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
           <View style={ic}><Icon name="edit-3" size={18} color={t.muted} /></View>
           <View style={{ flex: 1 }}>
-            {title ? <Txt v="caption" color="muted" style={{ fontSize: 12.5, lineHeight: 15 }}>Title</Txt> : null}
-            <TextInput value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={t.muted} accessibilityLabel="Repeat title" maxLength={40} style={[{ padding: 0, margin: 0, height: 20, lineHeight: 20, fontFamily: t.font.semi, fontSize: 15, color: t.text, textAlignVertical: 'top' }, noOutline]} />
+            {title ? <Txt v="caption" color="muted" style={{ fontSize: 13, lineHeight: 15 }}>Title</Txt> : null}
+            <TextInput maxFontSizeMultiplier={1.3} value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={t.muted} accessibilityLabel="Repeat title" maxLength={40} style={[{ padding: 0, margin: 0, height: 20, lineHeight: 20, fontFamily: t.font.semi, fontSize: 15, color: t.text, textAlignVertical: 'top' }, noOutline]} />
           </View>
         </View>
         {r.type !== 'transfer' ? (
@@ -61,7 +61,7 @@ export default function EditRepeat() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62 }} accessible accessibilityLabel={`Category: ${cat?.name ?? 'none'}`}>
               <View style={ic}><Icon name={(catRoot?.icon ?? 'tag') as never} size={18} color={catRoot?.color ?? t.muted} /></View>
               <View style={{ flex: 1 }}>
-                <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>Category</Txt>
+                <Txt v="caption" color="muted" style={{ fontSize: 13 }}>Category</Txt>
                 <Txt v="body" color="muted" numberOfLines={1}>{cat?.name ?? 'None'}</Txt>
               </View>
             </View>
@@ -72,14 +72,14 @@ export default function EditRepeat() {
         <Pressable onPress={() => { useRepeatDraft.getState().open({ cfg, start: anchor ?? next ?? r.start, allowNever: false, moveStart: true }); router.push('/repeat/schedule'); }} accessibilityRole="button" accessibilityLabel="Repeat"
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, opacity: pressed ? 0.6 : 1 })}>
           <View style={ic}><Icon name="repeat" size={18} color={t.accent} /></View>
-          <View style={{ flex: 1 }}><Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>Repeat</Txt><Txt v="semi">{repText(cfg, anchor ?? next ?? r.start)}</Txt></View>
+          <View style={{ flex: 1 }}><Txt v="caption" color="muted" style={{ fontSize: 13 }}>Repeat</Txt><Txt v="semi">{repText(cfg, anchor ?? next ?? r.start)}</Txt></View>
           <Icon name="chevron-right" size={16} color={t.muted} />
         </Pressable>
         <View style={{ height: 1, backgroundColor: t.line }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62 }}>
           <View style={ic}><Icon name="calendar" size={18} color={t.muted} /></View>
           <View style={{ flex: 1 }}>
-            <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>Next payment</Txt>
+            <Txt v="caption" color="muted" style={{ fontSize: 13 }}>Next payment</Txt>
             <Txt v="body" color="muted">{!r.active ? 'Paused' : next ? fdate(next) : 'Finished'}</Txt>
           </View>
         </View>
@@ -89,7 +89,7 @@ export default function EditRepeat() {
           <View style={ic}><Icon name="power" size={18} color={r.active ? t.accent : t.muted} /></View>
           <View style={{ flex: 1 }}>
             <Txt v="semi">{r.active ? 'Active' : 'Paused'}</Txt>
-            <Txt v="caption" color={r.problem ? 'warn' : 'muted'} style={{ fontSize: 12.5 }}>{r.problem ? 'Paused: its account is archived or missing' : r.active ? 'Shows up when it is due' : 'Adds nothing until switched on'}</Txt>
+            <Txt v="caption" color={r.problem ? 'warn' : 'muted'} style={{ fontSize: 13 }}>{r.problem ? 'Paused: its account is archived or missing' : r.active ? 'Shows up when it is due' : 'Adds nothing until switched on'}</Txt>
           </View>
           <Toggle value={r.active} onChange={on => setRepeatActive(r.id, on)} label="Repeat on or off" />
         </View>

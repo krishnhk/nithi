@@ -72,7 +72,7 @@ export default function Person() {
                   </View>
                   <View style={{ alignItems: 'flex-end', gap: 2 }}>
                     <Txt v="h" style={{ color: closed ? t.muted : tone, textDecorationLine: closed ? 'line-through' : 'none' }}>{e.amount > 0 ? '+' : '−'}{inr(Math.abs(e.amount))}</Txt>
-                    <Txt v="caption" color="muted" style={{ fontSize: 11 }}>{owed}</Txt>
+                    <Txt v="caption" color="muted" style={{ fontSize: 12 }}>{owed}</Txt>
                   </View>
                 </View>
               );

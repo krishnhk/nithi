@@ -26,7 +26,7 @@ export default function AppLockScreen() {
           <View style={{ flex: 1 }} />
           <View style={{ alignItems: 'center', gap: 8, marginBottom: 26 }}>
             <View style={{ width: 56, height: 56, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={flow.mode === 'verify' ? 'unlock' : 'key'} size={24} color={t.accent} /></View>
-            <Txt v="h" style={{ fontSize: 18 }}>{flow.title}</Txt>
+            <Txt v="h" style={{ fontSize: 20 }}>{flow.title}</Txt>
           </View>
           <PinSteps mode={flow.mode} onDone={() => { flow.then(); setFlow(null); }} />
           <Pressable onPress={() => setFlow(null)} accessibilityRole="button" accessibilityLabel="Cancel" hitSlop={10} style={{ paddingVertical: 12 }}><Txt v="semi" color="muted">Cancel</Txt></Pressable>
@@ -36,7 +36,7 @@ export default function AppLockScreen() {
         <View style={{ flex: 1 }}>
           <View style={{ alignItems: 'center', paddingTop: 18, paddingBottom: 26, gap: 4 }}>
             <View style={{ width: 64, height: 64, borderRadius: 22, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}><Icon name="lock" size={26} color={t.accent} /></View>
-            <Txt v="h" style={{ fontSize: 18 }}>App lock is on</Txt>
+            <Txt v="h" style={{ fontSize: 20 }}>App lock is on</Txt>
             <Txt v="caption" color="muted">PIN needed when nithi opens</Txt>
             <View style={{ flexDirection: 'row', gap: 14, marginTop: 12 }}>{[0, 1, 2, 3].map(i => <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: t.accent }} />)}</View>
           </View>

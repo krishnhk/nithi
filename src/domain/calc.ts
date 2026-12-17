@@ -1,8 +1,9 @@
 import type { Account, Category, LedgerEntry, Txn } from './types';
+import { tidy } from './tidy';
 
 /** What a transaction counts for in reports: your share when it was split with friends, else the full amount. */
 export const myShare = (t: Txn) => t.myShare ?? t.amount;
-export const sumT = (l: Txn[], type: Txn['type']) => l.filter(t => t.type === type && !t.loanWith).reduce((s, t) => s + myShare(t), 0);
+export const sumT = (l: Txn[], type: Txn['type']) => tidy(l.filter(t => t.type === type && !t.loanWith).reduce((s, t) => s + myShare(t), 0));
 export const txnsIn = (txns: Txn[], from: string, to: string) => txns.filter(t => t.date >= from && t.date <= to);
 
 function effectOn(t: Txn, id: string) {
@@ -12,10 +13,10 @@ function effectOn(t: Txn, id: string) {
 }
 /** Settling up with a friend moves money in or out of an account but is not income or an expense. */
 const settledEffect = (ledger: LedgerEntry[], id: string) => ledger.reduce((s, e) => (e.kind === 'settle' && e.accountId === id ? s - e.amount : s), 0);
-export const balanceOf = (a: Account, txns: Txn[], ledger: LedgerEntry[] = []) => txns.reduce((b, t) => b + effectOn(t, a.id), a.opening) + settledEffect(ledger, a.id);
+export const balanceOf = (a: Account, txns: Txn[], ledger: LedgerEntry[] = []) => tidy(txns.reduce((b, t) => b + effectOn(t, a.id), a.opening) + settledEffect(ledger, a.id));
 /** True when nothing has ever been recorded on the account: no transactions in or out, and no settle-ups. Only such an account can be deleted. */
 export const accountIsEmpty = (id: string, txns: Txn[], ledger: LedgerEntry[] = []) => !txns.some(t => t.accountId === id || t.toAccountId === id) && !ledger.some(e => e.accountId === id);
-export const totalBalance = (accts: Account[], txns: Txn[], ledger: LedgerEntry[] = []) => accts.filter(a => !a.archived).reduce((s, a) => s + balanceOf(a, txns, ledger), 0);
+export const totalBalance = (accts: Account[], txns: Txn[], ledger: LedgerEntry[] = []) => tidy(accts.filter(a => !a.archived).reduce((s, a) => s + balanceOf(a, txns, ledger), 0));
 
 export function totals(l: Txn[]) {
   const income = sumT(l, 'income'), expense = sumT(l, 'expense'), savings = income - expense;

@@ -33,7 +33,7 @@ export function Donut({ parts, total, label, replay }: { parts: DonutPart[]; tot
       </Svg>
       <View style={{ position: 'absolute', alignItems: 'center' }} pointerEvents="none">
         <Txt v="caption" color="muted">{label}</Txt>
-        <Amt value={total} v="semi" style={{ fontSize: 24, letterSpacing: -0.5 }} />
+        <Amt value={total} v="semi" style={{ fontSize: 22, letterSpacing: -0.5 }} />
       </View>
     </View>
   );

@@ -13,7 +13,7 @@ export function Select<T extends string>({ value, options, onChange, label, row 
     <>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={label}
         style={row ? { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }
-          : { height: 52, borderRadius: t.rSm, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface2, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          : { minHeight: 52, borderRadius: t.rSm, borderWidth: 1, borderColor: t.line, backgroundColor: t.surface2, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         {row ? <Txt v="semi">{label}</Txt> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Txt v="semi" color={row ? 'muted' : 'text'}>{value}</Txt><Icon name="chevron-down" size={18} color={t.muted} />

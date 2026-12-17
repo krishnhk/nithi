@@ -41,7 +41,7 @@ function Wheel({ items, index, width, label, loop, onChange }: { items: string[]
       <Pressable key={r} onPress={() => { ref.current?.scrollTo({ y: r * ITEM, animated: true }); }} accessibilityRole="button" accessibilityLabel={`${label} ${items[r % n]}`} accessibilityState={{ selected: r % n === index }}
         style={{ position: 'absolute', left: 0, right: 0, top: PAD + r * ITEM, height: ITEM, alignItems: 'center', justifyContent: 'center', opacity: Math.max(0.12, 1 - Math.abs(d) * 0.4),
           transform: [{ perspective: 520 }, { translateY: R * Math.sin((a * Math.PI) / 180) - d * ITEM }, { rotateX: `${-a}deg` }, { scale: 1 - Math.min(Math.abs(d), 2.5) * 0.04 }] }}>
-        <Txt style={{ fontFamily: near ? t.font.title : t.font.medium, fontSize: 21, color: near ? t.text : t.muted }}>{items[r % n]}</Txt>
+        <Txt style={{ fontFamily: near ? t.font.title : t.font.medium, fontSize: 20, color: near ? t.text : t.muted }}>{items[r % n]}</Txt>
       </Pressable>,
     );
   }

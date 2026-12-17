@@ -18,6 +18,7 @@ import { AmountInput } from '../../src/ui/AmountInput';
 import { Chip } from '../../src/ui/Chip';
 import { toast } from '../../src/ui/Toast';
 import { inr } from '../../src/ui/format';
+import { tidy } from '../../src/domain/tidy';
 
 /** Settle up with a person: money received from them, or paid to them. Moves the account you pick. */
 export default function Receive() {
@@ -28,7 +29,7 @@ export default function Receive() {
   if (!person) return <Screen header={<Txt v="title" style={{ fontSize: 26 }}>Settle up</Txt>}><Txt v="caption" color="muted">This person could not be found.</Txt></Screen>;
   const bal = personBalance(ledger, person.id), got = bal > 0, abs = Math.abs(bal);
   const active = accounts.filter(a => !a.archived), pick = acct || (active.find(a => a.id === settings.defaultAccountId) ?? active[0])?.id || '';
-  const n = Math.floor(Number(amt) || 0), tooMuch = n > abs, left = abs - n;
+  const n = tidy(Number(amt) || 0), tooMuch = n > abs, left = tidy(abs - n);
   const record = () => {
     settleUp({ personId: person.id, amount: n, accountId: pick, date: TODAY }); goBack(router);
     toast(left === 0 ? `${person.name} is all settled` : got ? `${person.name} still owes you ${inr(left)}` : `You still owe ${person.name} ${inr(left)}`);
@@ -36,8 +37,8 @@ export default function Receive() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Screen rule header={<ScreenTitle title={got ? `Receive from ${person.name}` : `Pay ${person.name}`} />}>
-        <AmountInput label="Amount" value={amt} onChange={v => setAmt(v.split('.')[0])} hint={got ? `${person.name} owes you ${inr(abs)}` : `You owe ${person.name} ${inr(abs)}`} error={tooMuch ? `Maximum ${inr(abs)}` : undefined} />
-        <View style={{ flexDirection: 'row', gap: 8 }}><Chip label="Full" on={n === abs} onPress={() => setAmt(String(abs))} /><Chip label="Half" on={n === Math.floor(abs / 2)} onPress={() => setAmt(String(Math.floor(abs / 2)))} /></View>
+        <AmountInput label="Amount" value={amt} onChange={setAmt} hint={got ? `${person.name} owes you ${inr(abs)}` : `You owe ${person.name} ${inr(abs)}`} error={tooMuch ? `Maximum ${inr(abs)}` : undefined} />
+        <View style={{ flexDirection: 'row', gap: 8 }}><Chip label="Full" on={n === abs} onPress={() => setAmt(String(abs))} /><Chip label="Half" on={n === tidy(abs / 2)} onPress={() => setAmt(String(tidy(abs / 2)))} /></View>
         <Txt v="h" style={{ marginTop: 6 }}>{got ? 'Money went into' : 'Paid from'}</Txt>
         <View style={{ gap: 8 }}>
           {active.map(a => {

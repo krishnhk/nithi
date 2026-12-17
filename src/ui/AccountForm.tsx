@@ -39,8 +39,8 @@ export function AccountForm({ mode, initial, alreadyDefault, onSubmit }: { mode:
           <View style={{ alignItems: 'center', gap: 6 }}>
             <View style={{ width: 84, height: 84, borderRadius: 27, backgroundColor: st.color + '2E', alignItems: 'center', justifyContent: 'center' }}><Icon name={st.icon as never} size={36} color={st.color} /></View>
             <Controller control={control} name="name" render={({ field: nf }) => (
-              <TextInput value={nf.value} onChangeText={nf.onChange} placeholder="Account name" placeholderTextColor={t.muted} accessibilityLabel="Account name"
-                style={[input, { alignSelf: 'stretch', textAlign: 'center', fontSize: 28, fontFamily: t.font.title, letterSpacing: -0.7, paddingVertical: 8, marginTop: 10 }]} />
+              <TextInput maxFontSizeMultiplier={1.3} value={nf.value} onChangeText={nf.onChange} placeholder="Account name" placeholderTextColor={t.muted} accessibilityLabel="Account name"
+                style={[input, { alignSelf: 'stretch', textAlign: 'center', fontSize: 26, fontFamily: t.font.title, letterSpacing: -0.7, paddingVertical: 8, marginTop: 10 }]} />
             )} />
             {err(errors.name?.message)}
             <Pressable disabled={locked} onPress={() => setPick(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={locked ? 'Type, Cash, cannot be changed' : `Type, ${field.value}`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, opacity: pressed ? 0.5 : 1 })}>
@@ -62,9 +62,9 @@ export function AccountForm({ mode, initial, alreadyDefault, onSubmit }: { mode:
       <View style={{ alignItems: 'center', marginTop: 20 }}>
         <Txt v="label" color="muted">{label}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, alignSelf: 'center' }}>
-          <Txt style={{ fontFamily: t.font.title, fontSize: 24, color: t.muted }}>{currencySymbol()}</Txt>
+          <Txt style={{ fontFamily: t.font.title, fontSize: 22, color: t.muted }}>{currencySymbol()}</Txt>
           <Controller control={control} name="opening" render={({ field }) => (
-            <TextInput value={field.value} onChangeText={v => field.onChange(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel={label}
+            <TextInput maxFontSizeMultiplier={1.3} value={field.value} onChangeText={v => field.onChange(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel={label}
               style={[input, { width: Math.max(1, field.value.length) * 27 + 10, textAlign: 'center', fontFamily: t.font.title, fontSize: 44, letterSpacing: -1.4, paddingVertical: 4 }]} />
           )} />
         </View>

@@ -29,7 +29,7 @@ function Label({ children, actions }: { children: string; actions?: { text: stri
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 8 }}>
-      <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: t.muted }}>{children}</Txt>
+      <Txt v="caption" style={{ fontFamily: t.font.semi, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: t.muted }}>{children}</Txt>
       <View style={{ flexDirection: 'row', gap: 16 }}>{actions?.map(a => <Pressable key={a.text} onPress={a.onPress} hitSlop={10} accessibilityRole="button"><Txt v="semi" color="accent" style={{ fontSize: 13 }}>{a.text}</Txt></Pressable>)}</View>
     </View>
   );
@@ -55,7 +55,7 @@ export default function Notifications() {
             {tile('inb', t.income)}
             <View style={{ flex: 1, minWidth: 0 }}>
               <Txt v="semi" numberOfLines={1}>{p.name} owes you {inr(bal)}</Txt>
-              <Txt v="caption" color="muted" style={{ fontSize: 12.5 }}>Reminder on {when(nextAlertAt(oldest))}</Txt>
+              <Txt v="caption" color="muted" style={{ fontSize: 13 }}>Reminder on {when(nextAlertAt(oldest))}</Txt>
             </View>
             <Icon name="chevron-right" size={18} color={t.muted} />
           </Pressable>
@@ -81,7 +81,7 @@ export default function Notifications() {
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Txt v="semi">{n.title}</Txt>
                     {!!n.body && <Txt v="caption" color="muted" style={{ fontSize: 13, lineHeight: 18 }}>{n.body}</Txt>}
-                    <Txt v="caption" color="muted" style={{ fontSize: 11.5, marginTop: 3 }}>{full(n.at)}</Txt>
+                    <Txt v="caption" color="muted" style={{ fontSize: 12, marginTop: 3 }}>{full(n.at)}</Txt>
                   </View>
                 </Pressable>
                 <Pressable onPress={() => setMenu(menu === n.id ? null : n.id)} hitSlop={6} accessibilityRole="button" accessibilityLabel="More options" style={{ width: 40, height: 36, alignItems: 'center', justifyContent: 'center' }}>
@@ -90,8 +90,8 @@ export default function Notifications() {
               </View>
               {menu === n.id && (
                 <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 62, paddingRight: 14, paddingBottom: 12 }}>
-                  <Pressable onPress={() => { toggleNotice(n.id); setMenu(null); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.surface2, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
-                    <Icon name={n.read ? 'circle' : 'check'} size={14} color={t.text} /><Txt v="semi" style={{ fontSize: 12.5 }}>{n.read ? 'Mark as unread' : 'Mark as read'}</Txt>
+                  <Pressable onPress={() => { toggleNotice(n.id); setMenu(null); }} hitSlop={8} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.surface2, paddingHorizontal: 12, minHeight: 32, borderRadius: 16 }}>
+                    <Icon name={n.read ? 'circle' : 'check'} size={14} color={t.text} /><Txt v="semi" style={{ fontSize: 13 }}>{n.read ? 'Mark as unread' : 'Mark as read'}</Txt>
                   </Pressable>
                 </View>
               )}

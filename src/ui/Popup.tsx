@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { createContext, useContext, useEffect, useState, type ComponentRef } from 'react';
 import { BlurView } from 'expo-blur';
 import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useTheme } from '../theme/tokens';
 import { Txt } from './Txt';
+import { ms } from '../lib/motion';
 
 const native = Platform.OS !== 'web';
 /** The app's root view, which Android blurs behind an open popup. */
@@ -11,10 +12,11 @@ export const BlurTargetContext = createContext<React.RefObject<ComponentRef<type
 /** Centered modal popup: the backdrop fades while the card fades and scales in. Content scrolls if it is tall. */
 export function Popup({ visible, onClose, title, children, action, lock }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode; action?: React.ReactNode; lock?: boolean }) {
   const t = useTheme(); const { height } = useWindowDimensions(); const blurTarget = useContext(BlurTargetContext);
-  const p = useRef(new Animated.Value(0)).current; const [mounted, setMounted] = useState(false);
+  const [p] = useState(() => new Animated.Value(0)); const [mounted, setMounted] = useState(false);
+  if (visible && !mounted) setMounted(true); // mount before the fade-in starts
   useEffect(() => {
-    if (visible) { setMounted(true); Animated.timing(p, { toValue: 1, duration: 190, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start(); }
-    else Animated.timing(p, { toValue: 0, duration: 140, easing: Easing.in(Easing.cubic), useNativeDriver: native }).start(({ finished }) => { if (finished) setMounted(false); });
+    if (visible) { Animated.timing(p, { toValue: 1, duration: ms(190), easing: Easing.out(Easing.cubic), useNativeDriver: native }).start(); }
+    else Animated.timing(p, { toValue: 0, duration: ms(140), easing: Easing.in(Easing.cubic), useNativeDriver: native }).start(({ finished }) => { if (finished) setMounted(false); });
   }, [visible, p]);
   return (
     <Modal transparent animationType="none" visible={mounted} onRequestClose={onClose} statusBarTranslucent>

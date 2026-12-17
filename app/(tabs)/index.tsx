@@ -86,13 +86,13 @@ export default function Home() {
                   <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: m.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={m.icon as never} size={18} color={m.color} /></View>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Txt v="semi" numberOfLines={1}>{m.name}</Txt>
-                    <Txt v="caption" color="muted" style={{ fontSize: 12.5 }} numberOfLines={1}>{fresh ? `Nothing in ${MONTHS[+prevM.slice(5) - 1]}` : `was ${inr(m.was)} in ${MONTHS[+prevM.slice(5) - 1]}`}</Txt>
+                    <Txt v="caption" color="muted" style={{ fontSize: 13 }} numberOfLines={1}>{fresh ? `Nothing in ${MONTHS[+prevM.slice(5) - 1]}` : `was ${inr(m.was)} in ${MONTHS[+prevM.slice(5) - 1]}`}</Txt>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
                     <Amt value={m.now} v="semi" />
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
                       {!fresh && <Icon name={m.d > 0 ? 'arrow-up-right' : 'arrow-down-right'} size={12} color={tone} />}
-                      <Txt v="semi" style={{ fontSize: 12.5, color: tone }}>{fresh ? 'New' : `${m.pct}%`}</Txt>
+                      <Txt v="semi" style={{ fontSize: 13, color: tone }}>{fresh ? 'New' : `${m.pct}%`}</Txt>
                     </View>
                   </View>
                 </View>

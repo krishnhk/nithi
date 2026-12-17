@@ -79,7 +79,7 @@ export default function Welcome() {
       <View style={{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 20, overflow: 'hidden', marginTop: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 58 }}>
           <Txt v="semi" numberOfLines={1} style={{ flexShrink: 0 }}>UPI ID</Txt>
-          <TextInput value={upi} onChangeText={setUpi} placeholder="name@bank (optional)" placeholderTextColor={t.muted} autoCapitalize="none" autoCorrect={false} accessibilityLabel="UPI ID"
+          <TextInput maxFontSizeMultiplier={1.3} value={upi} onChangeText={setUpi} placeholder="name@bank (optional)" placeholderTextColor={t.muted} autoCapitalize="none" autoCorrect={false} accessibilityLabel="UPI ID"
             style={{ flex: 1, fontSize: 15, color: t.text, fontFamily: t.font.medium, paddingVertical: 8, ...noOutline }} />
         </View>
         <View style={{ height: 1, backgroundColor: t.line }} />
@@ -99,7 +99,7 @@ export default function Welcome() {
           <Switch value={settings.reminderOn} onValueChange={flipReminder} trackColor={{ true: t.accent, false: t.line }} thumbColor="#FFFFFF" accessibilityLabel="Daily reminder" />
         </View>
         <View style={{ backgroundColor: t.surface2, borderRadius: 14, padding: 12, gap: 2 }}>
-          <Txt v="caption" color="muted" style={{ fontSize: 11 }}>NITHI · now</Txt>
+          <Txt v="caption" color="muted" style={{ fontSize: 12 }}>NITHI · now</Txt>
           <Txt v="semi" style={{ fontSize: 14 }}>Anything to log today?</Txt>
           <Txt v="caption" color="muted">Take ten seconds to add today&apos;s spending.</Txt>
         </View>

@@ -9,7 +9,7 @@ import { Txt } from './Txt';
 export function PeriodBar({ range, anchor, onRange, onAnchor, choices = RANGES.map(r => r.key) }: { range: RangeKey; anchor: string; onRange?: (r: RangeKey) => void; onAnchor: (a: string) => void; /** Which ranges can be picked; with a single one the dropdown is hidden. */ choices?: RangeKey[] }) {
   const step = range === 'year' ? 12 : 1;
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 34 }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 34 }}>
       {choices.length > 1 ? <DropdownMenu label="View by" value={RANGES.find(r => r.key === range)!.label} options={RANGES.filter(r => choices.includes(r.key)).map(r => r.label)} onChange={l => onRange?.(RANGES.find(r => r.label === l)!.key)} /> : <View />}
       {range === 'all' ? <Txt v="label" color="muted">Everything recorded</Txt>
         : <PeriodStepper minWidth={64} label={range === 'month' ? mShort(anchor) : rangeLabel(range, anchor)} onPrev={() => onAnchor(shiftMonth(anchor, -step))} onNext={() => onAnchor(shiftMonth(anchor, step))} />}

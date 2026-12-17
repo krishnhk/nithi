@@ -34,7 +34,7 @@ export function CategorySheet({ visible, onClose, kind, selected, onSelect, onMa
   const row = (c: (typeof categories)[number], indent?: boolean) => <Row key={c.id} indent={indent} last={c.id === lastId} icon={c.icon} color={c.color} label={c.name} selected={selected === c.id} onPress={() => pick(c.id)} />;
   return (
     <Popup visible={visible} onClose={onClose} title="Category"
-      action={<Pressable onPress={onManage} hitSlop={8} accessibilityRole="button" accessibilityLabel="Manage categories" style={{ height: 34, paddingHorizontal: 10, justifyContent: "center" }}><Txt style={{ fontFamily: t.font.semi, fontSize: 13.5, color: t.accent }}>Manage</Txt></Pressable>}>
+      action={<Pressable onPress={onManage} hitSlop={8} accessibilityRole="button" accessibilityLabel="Manage categories" style={{ height: 34, paddingHorizontal: 10, justifyContent: "center" }}><Txt style={{ fontFamily: t.font.semi, fontSize: 13, color: t.accent }}>Manage</Txt></Pressable>}>
       {roots.map(r => <View key={r.id}>{row(r)}{categories.filter(c => c.parentId === r.id).map(c => row(c, true))}</View>)}
     </Popup>
   );

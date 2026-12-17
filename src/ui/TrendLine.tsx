@@ -24,7 +24,7 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
     <View>
       <View style={{ flexDirection: 'row', height: H, marginTop: 30 }}>
         <View style={{ width: GUT }}>
-          {[1, 0.5, 0].map(f => <Txt key={f} v="caption" color="muted" style={{ position: 'absolute', left: 0, top: y(max * f) - 8, fontSize: 10.5 }}>{short(max * f)}</Txt>)}
+          {[1, 0.5, 0].map(f => <Txt key={f} v="caption" color="muted" style={{ position: 'absolute', left: 0, top: y(max * f) - 8, fontSize: 12 }}>{short(max * f)}</Txt>)}
         </View>
         <View style={{ flex: 1, minWidth: 0, overflow: 'hidden' }} onLayout={e => setW(Math.floor(e.nativeEvent.layout.width))}>
           {w > 0 && (
@@ -51,7 +51,7 @@ export function TrendLine({ data, color }: { data: TrendPoint[]; color: string }
         })()}
       </View>
       <View style={{ flexDirection: 'row', marginTop: 6, paddingLeft: GUT }}>
-        {data.map((d, i) => <View key={d.key} style={{ flex: 1, alignItems: 'center' }}><Txt v="caption" color={sel !== null && i === active ? 'text' : 'muted'} style={{ fontSize: 10.5 }}>{d.label}</Txt></View>)}
+        {data.map((d, i) => <View key={d.key} style={{ flex: 1, alignItems: 'center' }}><Txt v="caption" color={sel !== null && i === active ? 'text' : 'muted'} style={{ fontSize: 12 }}>{d.label}</Txt></View>)}
       </View>
     </View>
   );

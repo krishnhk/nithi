@@ -40,7 +40,7 @@ export default function People() {
         </View>
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
           <Amt value={Math.abs(bal)} v="h" color={owes ? 'accent' : 'warn'} />
-          <View style={{ backgroundColor: c + '22', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt v="caption" style={{ fontSize: 10.5, color: c, fontFamily: t.font.semi }}>{owes ? 'owes you' : 'you owe'}</Txt></View>
+          <View style={{ backgroundColor: c + '22', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Txt v="caption" style={{ fontSize: 12, color: c, fontFamily: t.font.semi }}>{owes ? 'owes you' : 'you owe'}</Txt></View>
         </View>
       </Pressable>
     );
@@ -79,8 +79,8 @@ export default function People() {
         <View style={{ alignItems: 'center', gap: 6, marginTop: 6, paddingBottom: 8 }}>
           {name.trim() ? <Avatar name={name.trim()} size={64} /> : <View style={{ width: 64, height: 64, borderRadius: 32, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.muted + '88', alignItems: 'center', justifyContent: 'center' }}><Icon name="users" size={24} color={t.muted} /></View>}
           <Txt v="caption" color="muted" style={{ marginBottom: 6 }}>Someone you split expenses with</Txt>
-          <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={save} returnKeyType="done"
-            style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: t.font.semi, fontSize: 18, color: t.text, backgroundColor: t.surface2, borderRadius: 14, paddingHorizontal: 14, height: 52, ...noOutline }} />
+          <TextInput maxFontSizeMultiplier={1.3} value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={t.muted} accessibilityLabel="Name" autoFocus onSubmitEditing={save} returnKeyType="done"
+            style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: t.font.semi, fontSize: 20, color: t.text, backgroundColor: t.surface2, borderRadius: 14, paddingHorizontal: 14, minHeight: 52, ...noOutline }} />
           <View style={{ alignSelf: 'stretch', marginTop: 10 }}><Button label="Add person" onPress={save} disabled={!name.trim()} /></View>
         </View>
       </Popup>
@@ -132,12 +132,12 @@ export default function People() {
                 </View>
               ))}
             </View>
-            <Txt v="title" style={{ fontSize: 24, letterSpacing: -0.6, textAlign: 'center' }}>Split with people</Txt>
+            <Txt v="title" style={{ fontSize: 22, letterSpacing: -0.6, textAlign: 'center' }}>Split with people</Txt>
             <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14, maxWidth: 270 }}>Keep a running tally of who owes whom. No awkward reminders.</Txt>
             <View style={{ alignSelf: 'stretch', marginTop: 22, gap: 14 }}>
               {['Add a person', 'Split an expense with them', 'Settle up when they pay you back'].map((s, i) => (
                 <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" color="accent" style={{ fontSize: 12.5 }}>{i + 1}</Txt></View>
+                  <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Txt v="semi" color="accent" style={{ fontSize: 13 }}>{i + 1}</Txt></View>
                   <Txt v="body" color="muted" style={{ flex: 1 }}>{s}</Txt>
                 </View>
               ))}

@@ -12,10 +12,10 @@ export function AmountInput({ value, onChange, label, hint, error, hero, color, 
       <View style={{ alignItems: 'center', paddingTop: 14, paddingBottom: compact ? 12 : 10, gap: compact ? 0 : 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           <Txt style={{ fontSize: 20, lineHeight: 54, color: t.muted, marginRight: 4 }}>{currencySymbol()}</Txt>
-          <TextInput value={value} onChangeText={v => onChange(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel={label}
+          <TextInput maxFontSizeMultiplier={1.3} value={value} onChangeText={v => onChange(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.muted} accessibilityLabel={label}
             style={{ fontSize: 46, lineHeight: 54, width: Math.max(1, (value || '0').length) * 29 + 14, maxWidth: 260, padding: 0, color: color ?? t.text, fontFamily: t.font.semi, textAlign: 'center' }} />
         </View>
-        {error ? <Txt v="caption" color="danger" style={{ fontSize: 12.5 }}>{error}</Txt> : null}
+        {error ? <Txt v="caption" color="danger" style={{ fontSize: 13 }}>{error}</Txt> : null}
       </View>
     );
   }

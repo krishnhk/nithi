@@ -44,7 +44,7 @@ export function BudgetForm({ month, categoryId, initialAmount, onSave, onDelete 
           {edit && cur0 && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: cur0.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={cur0.icon as never} size={21} color={cur0.color} /></View>
-              <View><Txt v="semi" style={{ fontSize: 17 }}>{name}</Txt><Txt v="caption" color="muted">{mLabel(month)}</Txt></View>
+              <View><Txt v="semi" style={{ fontSize: 16 }}>{name}</Txt><Txt v="caption" color="muted">{mLabel(month)}</Txt></View>
             </View>
           )}
           {!edit && <Txt v="caption" color="muted">Budget for {mLabel(month)}</Txt>}
@@ -72,7 +72,7 @@ export function BudgetForm({ month, categoryId, initialAmount, onSave, onDelete 
             <AmountInput hero label="Monthly limit" value={amount} onChange={v => { setAmount(v); setErr(''); }} error={err} />
             <View style={{ flexDirection: 'row', gap: 8, marginTop: -6 }}>
               {[-1000, -500, 500, 1000].map(d => (
-                <Pressable key={d} onPress={() => nudge(d)} accessibilityRole="button" accessibilityLabel={`${d > 0 ? 'Add' : 'Subtract'} ${Math.abs(d)}`} style={({ pressed }) => ({ backgroundColor: t.surface2, paddingHorizontal: 14, height: 36, borderRadius: 18, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                <Pressable key={d} onPress={() => nudge(d)} hitSlop={4} accessibilityRole="button" accessibilityLabel={`${d > 0 ? 'Add' : 'Subtract'} ${Math.abs(d)}`} style={({ pressed }) => ({ backgroundColor: t.surface2, paddingHorizontal: 14, minHeight: 36, borderRadius: 18, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
                   <Txt v="semi" style={{ fontSize: 13 }}>{d > 0 ? '+' : '−'}{Math.abs(d).toLocaleString('en-IN')}</Txt>
                 </Pressable>
               ))}
@@ -82,7 +82,7 @@ export function BudgetForm({ month, categoryId, initialAmount, onSave, onDelete 
                 <Txt v="caption" color="muted" style={{ fontSize: 13, textAlign: 'center' }}>You spent {inr(lastSpent)} on {name === ALL ? 'everything' : name} in {MONTHS[+prev.slice(5) - 1]}. <Txt v="semi" color="accent" style={{ fontSize: 13 }}>Use this</Txt></Txt>
               </Pressable>
             )}
-            <Txt v="caption" color="muted" style={{ fontSize: 12.5, marginTop: lastSpent > 0 ? 8 : 14 }}>{pick === null ? 'Counts everything you spend in a month.' : 'Includes its subcategories.'}</Txt>
+            <Txt v="caption" color="muted" style={{ fontSize: 13, marginTop: lastSpent > 0 ? 8 : 14 }}>{pick === null ? 'Counts everything you spend in a month.' : 'Includes its subcategories.'}</Txt>
           </View>
         </>
       )}

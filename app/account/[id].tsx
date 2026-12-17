@@ -19,6 +19,7 @@ import { Card } from '../../src/ui/Card';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
 import { ConfirmPopup } from '../../src/ui/ConfirmPopup';
+import { Paged } from '../../src/ui/Paged';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -93,21 +94,21 @@ export default function AccountDetail() {
             <Txt v="caption" color="muted" style={{ textAlign: 'center', paddingTop: 24 }}>No transactions in this account yet.</Txt>
           ) : (
             <View style={{ gap: 4 }}>
-              {groups.map(([date, items], gi) => (
+              <Paged items={groups}>{shown => shown.map(([date, items], gi) => (
                 <View key={date} style={{ marginTop: gi === 0 ? 4 : 18, gap: 8 }}>
                   <Txt v="body" style={{ fontFamily: t.font.bold, fontSize: 15, paddingHorizontal: 2 }}>{dayLabel(date, TODAY)}</Txt>
                   <Card style={{ paddingVertical: 0, paddingHorizontal: 14 }}>
                     {items.map((x, i) => <TxnRow key={x.id} tx={x} meta="category" last={i === items.length - 1} />)}
                   </Card>
                 </View>
-              ))}
+              ))}</Paged>
             </View>
           )}
         {(() => {
           const onlyActive = !a.archived && accounts.filter(x => !x.archived).length <= 1;
           const canDelete = accountIsEmpty(a.id, txns, ledger) && !onlyActive;
           const tone = a.archived ? t.accent : t.muted;
-          const btn = (color: string, fill: string) => ({ pressed }: { pressed: boolean }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 14, backgroundColor: fill, borderWidth: 1, borderColor: color + '66', opacity: pressed ? 0.6 : 1 } as const);
+          const btn = (color: string, fill: string) => ({ pressed }: { pressed: boolean }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 14, backgroundColor: fill, borderWidth: 1, borderColor: color + '66', opacity: pressed ? 0.6 : 1 } as const);
           return (
             <View style={{ marginTop: 14, gap: 10 }}>
               {onlyActive ? <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>Keep at least one active account.</Txt> : (

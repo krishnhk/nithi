@@ -15,6 +15,7 @@ import { Icon } from '../../src/ui/Icon';
 import { PeriodStepper } from '../../src/ui/PeriodStepper';
 import { TxnRow } from '../../src/ui/TxnRow';
 import { Card } from '../../src/ui/Card';
+import { Paged } from '../../src/ui/Paged';
 
 export default function Transactions() {
   const t = useTheme(); const router = useRouter(); const { txns } = useStore();
@@ -50,7 +51,7 @@ export default function Transactions() {
       {!txns.length ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, paddingBottom: 60, paddingHorizontal: 20 }}>
           <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="list" size={28} color={t.muted} /></View>
-          <Txt v="title" style={{ fontSize: 19 }}>No transactions yet</Txt>
+          <Txt v="title" style={{ fontSize: 20 }}>No transactions yet</Txt>
           <Txt v="caption" color="muted" style={{ textAlign: 'center', fontSize: 14 }}>Record income, expenses and transfers as they happen. Everything stays on this device.</Txt>
         </View>
       ) : !list.length ? (
@@ -61,16 +62,16 @@ export default function Transactions() {
         </View>
       ) : (
         <View>
-          {groups.map(([date, items], gi) => (
+          <Paged items={groups} resetKey={anchor} page={31}>{shown => shown.map(([date, items], gi) => (
             <View key={date} style={{ marginTop: gi === 0 ? 0 : 26, gap: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 2 }}>
                 <Txt v="body" style={{ fontFamily: t.font.bold, fontSize: 15 }}>{dayLabel(date, TODAY)}</Txt>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Amt value={sum(items, 'expense')} v="label" color="expense" style={{ fontSize: 12.5 }} />
+                  <Amt value={sum(items, 'expense')} v="label" color="expense" style={{ fontSize: 13 }} />
                   {sum(items, 'income') > 0 && (
                     <>
                       <Txt v="caption" color="muted">·</Txt>
-                      <Amt value={sum(items, 'income')} v="label" color="income" style={{ fontSize: 12.5 }} />
+                      <Amt value={sum(items, 'income')} v="label" color="income" style={{ fontSize: 13 }} />
                     </>
                   )}
                 </View>
@@ -79,7 +80,7 @@ export default function Transactions() {
                 {items.map((x, i) => <TxnRow key={x.id} tx={x} meta="category" last={i === items.length - 1} />)}
               </Card>
             </View>
-          ))}
+          ))}</Paged>
         </View>
       )}
     </Screen>

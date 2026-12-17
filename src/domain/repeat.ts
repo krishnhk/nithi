@@ -33,6 +33,14 @@ export function dueOccurrences(r: Schedule, today: string, cap = 366): { k: numb
 /** The next date that has not been added yet, or null when the rule has ended. */
 export function nextDate(r: Schedule): string | null { const date = occurrence(r, r.done); return within(r, r.done, date) ? date : null; }
 
+export type AlertKind = 'before' | 'due' | 'late';
+/** The reminders still to come for a rule, each at 9 AM: the day before its next date, on the day, and (only for rules that wait for you) the morning after if it still isn't added. Moments already past are left out. */
+export function alertPlan(r: Schedule & { auto?: boolean }, now = new Date(), hour = 9): { kind: AlertKind; date: string; at: Date }[] {
+  const d = nextDate(r); if (!d) return [];
+  const slots: [AlertKind, string][] = [['before', addDays(d, -1)], ['due', d], ...(r.auto ? [] : [['late', addDays(d, 1)] as [AlertKind, string]])];
+  return slots.map(([kind, date]) => { const [y, m, dd] = date.split('-').map(Number); return { kind, date, at: new Date(y, m - 1, dd, hour, 0, 0, 0) }; }).filter(x => x.at.getTime() > now.getTime() + 60_000);
+}
+
 const ordinal = (n: number) => { const v = n % 100; return `${n}${v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`; };
 const DOWL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

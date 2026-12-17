@@ -4,9 +4,11 @@ import { useTheme } from '../theme/tokens';
 import { Txt } from './Txt';
 import { Icon } from './Icon';
 import { Popup } from './Popup';
+import { haptic } from '../lib/haptics';
 
-export function Segmented<T extends string>({ options, value, onChange, compact, outlined, tiles, menu, colors, heading, badge, inline, textTabs, overflow, iconTabs }: { options: { key: T; label: string; icon?: string }[]; value: T; onChange: (k: T) => void; /** A slimmer bar. */ compact?: boolean; /** Thin outline with dividers; the active segment is shaded with accent text. */ outlined?: boolean; /** Square icon tiles with a small label underneath (options need an `icon`). */ tiles?: boolean; /** One row showing the current choice; tap it to pick from a list (options need an `icon`). */ menu?: boolean; /** Per-option accent colour for the `menu` icon. */ colors?: Record<string, string>; /** With `menu`: show the choice as a title ("New expense ⌄") using these texts instead of a pill. */ heading?: Record<string, string>; /** With `menu`: just a round icon badge (put it beside the amount); tap for the list. */ badge?: boolean; /** With `menu`: a bare left-aligned "icon Type ⌄" link in the type colour, for use inside a card. */ inline?: boolean; /** Plain text tabs; the active one takes its colour. Options listed in `overflow` sit behind a "⋯" that opens a list. */ textTabs?: boolean; overflow?: string[]; /** A row of small icon-over-label tabs with a short bar above; the active bar fills green (options need an `icon`). */ iconTabs?: boolean }) {
+export function Segmented<T extends string>({ options, value, onChange: change, compact, pill, outlined, tiles, menu, colors, heading, badge, inline, textTabs, overflow, iconTabs }: { options: { key: T; label: string; icon?: string }[]; value: T; onChange: (k: T) => void; /** A slimmer bar. */ compact?: boolean; /** A grey track with a raised pill under the active choice. */ pill?: boolean; /** Thin outline with dividers; the active segment is shaded with accent text. */ outlined?: boolean; /** Square icon tiles with a small label underneath (options need an `icon`). */ tiles?: boolean; /** One row showing the current choice; tap it to pick from a list (options need an `icon`). */ menu?: boolean; /** Per-option accent colour for the `menu` icon. */ colors?: Record<string, string>; /** With `menu`: show the choice as a title ("New expense ⌄") using these texts instead of a pill. */ heading?: Record<string, string>; /** With `menu`: just a round icon badge (put it beside the amount); tap for the list. */ badge?: boolean; /** With `menu`: a bare left-aligned "icon Type ⌄" link in the type colour, for use inside a card. */ inline?: boolean; /** Plain text tabs; the active one takes its colour. Options listed in `overflow` sit behind a "⋯" that opens a list. */ textTabs?: boolean; overflow?: string[]; /** A row of small icon-over-label tabs with a short bar above; the active bar fills green (options need an `icon`). */ iconTabs?: boolean }) {
   const t = useTheme(), [open, setOpen] = useState(false);
+  const onChange = (k: T) => { if (k !== value) haptic.select(); change(k); };
   if (iconTabs) {
     return (
       <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -16,7 +18,7 @@ export function Segmented<T extends string>({ options, value, onChange, compact,
             <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="tab" accessibilityLabel={o.label} accessibilityState={{ selected: on }} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
               <View style={{ alignSelf: 'stretch', height: 3, borderRadius: 2, backgroundColor: on ? t.accent : t.line, marginBottom: 6 }} />
               <Icon name={(o.icon ?? 'circle') as never} size={16} color={on ? t.accent : t.muted} />
-              <Txt numberOfLines={1} style={{ fontFamily: t.font.semi, fontSize: 11.5, color: on ? t.accent : t.muted }}>{o.label}</Txt>
+              <Txt numberOfLines={1} style={{ fontFamily: t.font.semi, fontSize: 12, color: on ? t.accent : t.muted }}>{o.label}</Txt>
             </Pressable>
           );
         })}
@@ -104,7 +106,22 @@ export function Segmented<T extends string>({ options, value, onChange, compact,
               <View style={{ width: '100%', maxWidth: 62, aspectRatio: 1, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.surface2 : t.surface, borderWidth: 1, borderColor: on ? t.accent : t.line }}>
                 <Icon name={(o.icon ?? 'circle') as never} size={22} color={on ? t.accent : t.muted} />
               </View>
-              <Txt numberOfLines={1} style={{ fontFamily: t.font.semi, fontSize: 11.5, color: on ? t.accent : t.muted }}>{o.label}</Txt>
+              <Txt numberOfLines={1} style={{ fontFamily: t.font.semi, fontSize: 12, color: on ? t.accent : t.muted }}>{o.label}</Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  }
+  if (pill) {
+    return (
+      <View style={{ flexDirection: 'row', backgroundColor: t.surface2, borderRadius: 14, padding: 4, gap: 2 }}>
+        {options.map(o => {
+          const on = o.key === value;
+          return (
+            <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+              style={{ flex: 1, minHeight: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (t.dark ? '#3A4540' : t.surface) : 'transparent', ...(on ? { elevation: 1, shadowColor: '#000', shadowOpacity: t.dark ? 0.3 : 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } } : null) }}>
+              <Txt style={{ fontFamily: t.font.semi, fontSize: 14, color: on ? t.text : t.muted }}>{o.label}</Txt>
             </Pressable>
           );
         })}
@@ -113,11 +130,14 @@ export function Segmented<T extends string>({ options, value, onChange, compact,
   }
   if (outlined) {
     return (
-      <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.dark ? t.line : '#B3C6BC', backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.segLine, backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
         {options.map((o, i) => (
           <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="tab" accessibilityState={{ selected: o.key === value }}
-            style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.dark ? t.line : '#B3C6BC', backgroundColor: o.key === value ? (t.dark ? t.surface2 : '#CFE4DB') : 'transparent' }}>
-            <Txt style={{ fontFamily: t.font.semi, fontSize: 14, color: o.key === value ? t.accent : t.muted }}>{o.label}</Txt>
+            style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.segLine, backgroundColor: o.key === value ? t.segOn : 'transparent' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              {o.icon ? <Icon name={o.icon as never} size={15} color={o.key === value ? t.accent : t.muted} /> : null}
+              <Txt style={{ fontFamily: t.font.semi, fontSize: 14, color: o.key === value ? t.accent : t.muted }}>{o.label}</Txt>
+            </View>
           </Pressable>
         ))}
       </View>
@@ -128,7 +148,7 @@ export function Segmented<T extends string>({ options, value, onChange, compact,
       {options.map(o => (
         <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="button" accessibilityState={{ selected: o.key === value }}
           style={{ flex: 1, height: compact ? 28 : 34, borderRadius: compact ? 9 : 10, alignItems: 'center', justifyContent: 'center', backgroundColor: o.key === value ? t.surface : 'transparent' }}>
-          <Txt style={{ fontFamily: t.font.semi, fontSize: compact ? 12.5 : 13, color: o.key === value ? t.text : t.muted }}>{o.label}</Txt>
+          <Txt style={{ fontFamily: t.font.semi, fontSize: 13, color: o.key === value ? t.text : t.muted }}>{o.label}</Txt>
         </Pressable>
       ))}
     </View>

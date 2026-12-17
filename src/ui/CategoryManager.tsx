@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs -- the drag gesture keeps live geometry and drag state in refs on purpose: PanResponder callbacks run outside React and must read the latest values. */
 import { useRef, useState } from 'react';
 import { PanResponder, Pressable, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -5,6 +6,7 @@ import { useStore } from '../store/useStore';
 import { useTheme } from '../theme/tokens';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
+import { haptic } from '../lib/haptics';
 
 /** Six-dot grip: the drag handle. */
 const Grip = ({ color }: { color: string }) => (
@@ -29,7 +31,7 @@ export function CategoryManager({ kind, onEdit, onRemove, onDragging }: { kind: 
     const me = categories.find(c => c.id === id); if (!me) return;
     const list = categories.filter(c => c.kind === kind && (c.parentId ?? null) === (me.parentId ?? null)).map(c => c.id);
     dragRef.current = { id, main: !me.parentId, parent: me.parentId ?? null, origin: list.indexOf(id), list };
-    dropRef.current = list.indexOf(id); setDrag({ id, main: !me.parentId, dy: 0, drop: dropRef.current }); notify.current?.(true);
+    haptic.lift(); dropRef.current = list.indexOf(id); setDrag({ id, main: !me.parentId, dy: 0, drop: dropRef.current }); notify.current?.(true);
   };
   const finish = () => {
     const d = dragRef.current;
