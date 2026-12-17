@@ -81,9 +81,9 @@ export default function Repeats() {
             </View>
             <Txt v="caption" color="muted" style={{ fontSize: 13.5 }}>{head.count ? `${head.count} ${head.unit}${head.count === 1 ? '' : 's'}` : 'Nothing here'}</Txt>
           </View>
-          <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.line, borderRadius: 14, overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.dark ? t.line : '#B3C6BC', backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
             {([['due', 'Due'], ['upcoming', 'Upcoming'], ['paused', 'Paused']] as const).map(([k, label], i) => (
-              <Pressable key={k} onPress={() => setPicked(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line, backgroundColor: tab === k ? t.surface2 : 'transparent' }}>
+              <Pressable key={k} onPress={() => setPicked(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.dark ? t.line : '#B3C6BC', backgroundColor: tab === k ? (t.dark ? t.surface2 : '#CFE4DB') : 'transparent' }}>
                 <Txt v="semi" style={{ fontSize: 14, color: tab === k ? t.accent : t.muted }}>{label}</Txt>
               </Pressable>
             ))}

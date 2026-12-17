@@ -48,9 +48,12 @@ export default function EditRepeat() {
       </View>}>
       <AmountInput hero color={r.type === 'income' ? t.income : r.type === 'transfer' ? t.text : t.expense} label="Amount" value={amount} onChange={v => { setAmount(v); setErr(''); }} error={err} />
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 64 }}>
           <View style={ic}><Icon name="edit-3" size={18} color={t.muted} /></View>
-          <TextInput value={title} onChangeText={setTitle} placeholder="Repeat title" placeholderTextColor={t.muted} accessibilityLabel="Repeat title" maxLength={40} style={[{ flex: 1, minHeight: 56, fontFamily: t.font.medium, fontSize: 16, color: t.text }, noOutline]} />
+          <View style={{ flex: 1 }}>
+            {title ? <Txt v="caption" color="muted" style={{ fontSize: 12.5, lineHeight: 15 }}>Title</Txt> : null}
+            <TextInput value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={t.muted} accessibilityLabel="Repeat title" maxLength={40} style={[{ padding: 0, margin: 0, height: 20, lineHeight: 20, fontFamily: t.font.semi, fontSize: 15, color: t.text, textAlignVertical: 'top' }, noOutline]} />
+          </View>
         </View>
         {r.type !== 'transfer' ? (
           <>

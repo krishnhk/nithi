@@ -47,10 +47,10 @@ export default function Insights() {
         </View>
       ) : (
         <>
-          <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.line, borderRadius: 14, overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.dark ? t.line : '#B3C6BC', backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
             {([['expense', 'Expense'], ['income', 'Income']] as const).map(([k, label], i) => (
               <Pressable key={k} onPress={() => setOnly(k)} accessibilityRole="tab" accessibilityState={{ selected: only === k }} accessibilityLabel={`Show ${label.toLowerCase()}`}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line, backgroundColor: only === k ? t.surface2 : 'transparent' }}>
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.dark ? t.line : '#B3C6BC', backgroundColor: only === k ? (t.dark ? t.surface2 : '#CFE4DB') : 'transparent' }}>
                 <Txt v="semi" style={{ fontSize: 14, color: only === k ? t.accent : t.muted }}>{label}</Txt>
               </Pressable>
             ))}

@@ -113,10 +113,10 @@ export function Segmented<T extends string>({ options, value, onChange, compact,
   }
   if (outlined) {
     return (
-      <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.line, borderRadius: 14, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.dark ? t.line : '#B3C6BC', backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
         {options.map((o, i) => (
           <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="tab" accessibilityState={{ selected: o.key === value }}
-            style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line, backgroundColor: o.key === value ? t.surface2 : 'transparent' }}>
+            style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.dark ? t.line : '#B3C6BC', backgroundColor: o.key === value ? (t.dark ? t.surface2 : '#CFE4DB') : 'transparent' }}>
             <Txt style={{ fontFamily: t.font.semi, fontSize: 14, color: o.key === value ? t.accent : t.muted }}>{o.label}</Txt>
           </Pressable>
         ))}

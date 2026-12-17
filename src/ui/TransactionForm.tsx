@@ -210,10 +210,13 @@ export function TransactionForm({ mode, initial, onSubmit, onDelete, shared, rep
 
       <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
         {repeatOnly && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: t.line }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 64, borderBottomWidth: 1, borderBottomColor: t.line }}>
             <View style={{ width: 28, height: 28, borderRadius: 12, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}><Icon name="edit-3" size={18} color={t.muted} /></View>
             <Controller control={control} name="title" render={({ field }) => (
-              <TextInput value={field.value} onChangeText={field.onChange} placeholder="Repeat title (required)" placeholderTextColor={t.muted} accessibilityLabel="Repeat title" maxLength={40} style={[input, { minHeight: 54, flex: 1 }]} />
+              <View style={{ flex: 1 }}>
+                {field.value ? <Txt v="caption" color="muted" style={{ fontSize: 12.5, lineHeight: 15 }}>Title</Txt> : null}
+                <TextInput value={field.value} onChangeText={field.onChange} placeholder="Title" placeholderTextColor={t.muted} accessibilityLabel="Repeat title" maxLength={40} style={[input, { padding: 0, margin: 0, minHeight: 0, height: 20, lineHeight: 20, fontFamily: t.font.semi, fontSize: 15, textAlignVertical: 'top' }]} />
+              </View>
             )} />
           </View>
         )}

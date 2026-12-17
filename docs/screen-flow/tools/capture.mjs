@@ -77,18 +77,18 @@ async TXL(){ // lent / borrowed / split
 async SPL(){
   const p=await fresh(); await tap(p,X('Transactions')); await tap(p,A('Add transaction'),1200);
   await type(p,A('Amount'),'1200');
-  await cap(p,'SP1','Expense form with split option',[A('Split with friends')],{flow:'SP',log:true});
-  await tap(p,A('Split with friends'),900);
-  await cap(p,'SP2','Split: search or add friends',[A('Search or add a friend')],{flow:'SP',log:true});
-  await type(p,A('Search or add a friend'),'Ar'); await sleep(400);
+  await cap(p,'SP1','Expense form with split option',[A('Split with people')],{flow:'SP',log:true});
+  await tap(p,A('Split with people'),900);
+  await cap(p,'SP2','Split: search or add people',[A('Search or add a person')],{flow:'SP',log:true});
+  await type(p,A('Search or add a person'),'Ar'); await sleep(400);
   await cap(p,'SP2a','Split: suggestions',[A('Add Arun')],{flow:'SP'});
   await tap(p,A('Add Arun'),800);
-  await cap(p,'SP3','Split: friend added (equal)',[X('Exact')],{flow:'SP',log:true});
+  await cap(p,'SP3','Split: person added (equal)',[X('Exact')],{flow:'SP',log:true});
   await tap(p,X('Exact'),700); await cap(p,'SP4','Split: exact amounts',[],{flow:'SP',log:true});
   await tap(p,X('Shares'),700); await cap(p,'SP5','Split: shares',[A('Paid by')],{flow:'SP'});
   await tap(p,A('Paid by'),800).catch(()=>{}); await cap(p,'SP5a','Split: paid by',[],{flow:'SP'}); await p.mouse.click(195,30); await sleep(600);
   await tap(p,X('Add and split with Arun'),500).catch(()=>{}); await cap(p,'SP6','Split: category required',[A('Category')],{flow:'SP'});
-  await tap(p,A('Category'),900); await tap(p,X('Food',{nth:0}),900); await tap(p,X('Add and split with Arun'),450).catch(()=>{}); await cap(p,'SP7','Friends (after split saved)',[],{flow:'SP'});
+  await tap(p,A('Category'),900); await tap(p,X('Food',{nth:0}),900); await tap(p,X('Add and split with Arun'),450).catch(()=>{}); await cap(p,'SP7','People (after split saved)',[],{flow:'SP'});
 },
 async AC(){
   const p=await fresh(); await tap(p,X('More')); await tap(p,A('Accounts'),1200);
@@ -107,19 +107,19 @@ async AC(){
   await tap(p,X('Add account',{own:true,nth:0}),1500); await cap(p,'AC6','Account added',[X('Done')],{flow:'AC'});
 },
 async FR(){
-  const p=await fresh(s=>s.people.push({id:'p-karan',name:'Karan'})); await tap(p,X('More')); await tap(p,A('Friends'),1200);
-  await cap(p,'FR1','Friends',[A('Arun'),A('Add friend',{nth:0})],{flow:'FR'});
-  await tap(p,A('Add friend',{nth:0}),900); await cap(p,'FR1a','Add friend',[X('Add friend',{own:true,nth:-1})],{flow:'FR'});
+  const p=await fresh(s=>s.people.push({id:'p-karan',name:'Karan'})); await tap(p,X('More')); await tap(p,A('People'),1200);
+  await cap(p,'FR1','People',[A('Arun'),A('Add person',{nth:0})],{flow:'FR'});
+  await tap(p,A('Add person',{nth:0}),900); await cap(p,'FR1a','Add person',[X('Add person',{own:true,nth:-1})],{flow:'FR'});
   await tap(p,A('Close'),600);
-  await tap(p,A('Arun'),1200); await cap(p,'FR2','Friend detail: owes you',[X('Remind'),X('Settle up')],{flow:'FR'});
+  await tap(p,A('Arun'),1200); await cap(p,'FR2','Person detail: owes you',[X('Remind'),X('Settle up')],{flow:'FR'});
   await tap(p,X('Remind'),1200); await cap(p,'FR3','Remind',[X('Share on WhatsApp'),X('Copy text')],{flow:'FR'});
   await tap(p,X('Copy text'),350); await cap(p,'FR3a','Remind: message copied',[],{flow:'FR'});
   await p.goBack(); await sleep(900);
   await tap(p,X('Settle up'),1200); await tap(p,X('Full'),500); await cap(p,'FR4','Settle up',[X('Full'),X('Record ₹925 received')],{flow:'FR'});
   await tap(p,X('Record ₹925 received'),450); await cap(p,'FR4a','Settled: toast',[],{flow:'FR'});
-  await p.goto('http://localhost:8099/friend/p-karan',{waitUntil:'networkidle2'}); await sleep(2500);
-  await cap(p,'FR6','Friend detail: settled',[A('Remove friend')],{flow:'FR'});
-  await tap(p,A('Remove friend'),900); await cap(p,'FR5','Remove friend?',[X('Yes, remove',{own:true,nth:0})],{flow:'FR'});
+  await p.goto('http://localhost:8099/person/p-karan',{waitUntil:'networkidle2'}); await sleep(2500);
+  await cap(p,'FR6','Person detail: settled',[A('Remove person')],{flow:'FR'});
+  await tap(p,A('Remove person'),900); await cap(p,'FR5','Remove person?',[X('Yes, remove',{own:true,nth:0})],{flow:'FR'});
 },
 async CT(){
   const p=await fresh(); await tap(p,X('Insights')); 
@@ -195,9 +195,24 @@ async SE(){
   await type(p,A('Search transactions'),'zzz'); await sleep(600); await cap(p,'SE3','Search: no matches',[],{flow:'SE'});
 },
 async LF(){
-  const p=await fresh(); await tap(p,X('More')); await tap(p,A('Friends'),1200); await tap(p,A('Arun'),1200);
+  const p=await fresh(); await tap(p,X('More')); await tap(p,A('People'),1200); await tap(p,A('Arun'),1200);
   await tap(p,AP('Lent or borrowed'),1200).catch(async()=>{ await cap(p,'LFx','debug',[],{log:true}); });
-  await cap(p,'FR7','New loan with a friend',[],{flow:'FR',log:true});
+  await cap(p,'FR7','New loan with a person',[],{flow:'FR',log:true});
+},
+async RP(){
+  const rep=(id,title,amount,start,extra={})=>({id,freq:'monthly',every:1,start,lastDay:false,auto:false,active:true,done:0,type:'expense',amount,time:'09:00',title,categoryId:'c-bills',accountId:'a-hdfc',toAccountId:null,note:'',...extra});
+  const p=await fresh(s=>{ s.repeats=[rep('r-rent','Rent',15000,'2026-12-10'),rep('r-net','Netflix',649,'2027-01-05',{categoryId:'c-ent'}),rep('r-gym','Gym',1200,'2027-01-02',{active:false,categoryId:'c-ent'})]; });
+  await tap(p,X('More')); await tap(p,A('Repeats'),1200);
+  await cap(p,'RP1','Repeats: due',[A('Add repeat'),A('Add Rent')],{flow:'RP'});
+  await tap(p,A('Add Rent'),1500);
+  await cap(p,'RP2','Add payment from a repeat',[A('Description'),X('Add expense')],{flow:'RP',log:true});
+  await tap(p,X('Cancel'),1200).catch(()=>back(p));
+  await tap(p,X('Upcoming'),800); await cap(p,'RP3','Repeats: upcoming',[AP('Netflix')],{flow:'RP'});
+  await tap(p,X('Paused'),800); await cap(p,'RP4','Repeats: paused',[AP('Gym')],{flow:'RP'});
+  await tap(p,X('Upcoming'),600); await tap(p,AP('Netflix'),1500); await cap(p,'RP5','Edit repeat',[X('Save changes')],{flow:'RP',log:true});
+  await p.goBack(); await sleep(900);
+  await tap(p,A('Add repeat'),1500); await cap(p,'RP6','New repeat',[A('Repeat')],{flow:'RP',log:true});
+  await tap(p,A('Repeat'),1500); await cap(p,'RP7','Repeat schedule',[X('Done')],{flow:'RP',log:true});
 },
 async NT(){
   const p=await fresh(); await tap(p,AP('Notifications'),1200);

@@ -22,9 +22,9 @@ export default function ManageCategories() {
   return (
     <>
       <Screen tabbar="more" rule ruleGap={14} header={header} lock={lock}>
-        <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.line, borderRadius: 14, overflow: 'hidden' }}>
+        <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: t.dark ? t.line : '#B3C6BC', backgroundColor: t.surface, borderRadius: 14, overflow: 'hidden' }}>
           {([['income', 'Income'], ['expense', 'Expense']] as const).map(([k, label], i) => (
-            <Pressable key={k} onPress={() => setKind(k)} accessibilityRole="tab" accessibilityState={{ selected: kind === k }} style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.line, backgroundColor: kind === k ? t.surface2 : 'transparent' }}>
+            <Pressable key={k} onPress={() => setKind(k)} accessibilityRole="tab" accessibilityState={{ selected: kind === k }} style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.dark ? t.line : '#B3C6BC', backgroundColor: kind === k ? (t.dark ? t.surface2 : '#CFE4DB') : 'transparent' }}>
               <Txt v="semi" style={{ fontSize: 14, color: kind === k ? t.accent : t.muted }}>{label}</Txt>
             </Pressable>
           ))}
