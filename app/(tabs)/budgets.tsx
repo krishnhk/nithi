@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
-import { budgetSpent, budgetState, txnsIn, type BudgetState } from '../../src/domain/calc';
+import { budgetSpent, budgetState, txnsIn } from '../../src/domain/calc';
 import { MONTHS, mLabel, monthBounds, monthOf, mShort, shiftMonth } from '../../src/domain/dates';
 import { usePeriod } from '../../src/lib/usePeriod';
 import { PeriodStepper } from '../../src/ui/PeriodStepper';
@@ -25,10 +25,9 @@ export default function Budgets() {
   const prev = shiftMonth(anchor, -1), withBudgets = [...new Set(all.map(b => b.month))];
   const hasPrev = withBudgets.includes(prev), earlier = withBudgets.filter(m => m < prev).sort().reverse().slice(0, 12); // months before last month that have budgets
   const [a, z] = monthBounds(anchor), list = useMemo(() => txnsIn(txns, a, z), [txns, a, z]);
-  const tone = (s: BudgetState) => (s === 'over' ? t.expense : s === 'near' ? t.warn : t.income);
   const rows = budgets.map(b => {
     const c = b.categoryId ? categories.find(x => x.id === b.categoryId) : null, spent = budgetSpent(list, categories, b.categoryId);
-    return { id: b.id, categoryId: b.categoryId, name: b.categoryId ? c?.name ?? 'Removed category' : 'All spending', limit: b.amount, spent, state: budgetState(spent, b.amount) };
+    return { id: b.id, categoryId: b.categoryId, icon: c?.icon ?? 'layers', color: c?.color ?? t.accent, name: b.categoryId ? c?.name ?? 'Removed category' : 'All spending', limit: b.amount, spent, state: budgetState(spent, b.amount) };
   }).sort((x, y) => (x.categoryId === null ? -1 : y.categoryId === null ? 1 : y.spent / y.limit - x.spent / x.limit));
   const overall = rows.find(r => r.categoryId === null), cats = rows.filter(r => r.categoryId !== null);
   // The headline is the overall budget when there is one, otherwise the category limits added up.
@@ -80,13 +79,17 @@ export default function Budgets() {
               const over = r.state === 'over', left = over ? `${inr(r.spent - r.limit)} over` : `${inr(r.limit - r.spent)} left`;
               return (
                 <Pressable key={r.id} onPress={() => router.push({ pathname: '/budget/[id]', params: { id: r.id } })} accessibilityRole="button" accessibilityLabel={`${r.name} budget, ${inr(r.spent)} of ${inr(r.limit)}, ${left}`}
-                  style={({ pressed }) => ({ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, opacity: pressed ? 0.6 : 1 })}>
-                  <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-                    <Txt v="semi" numberOfLines={1} style={{ fontSize: 17, flexShrink: 1 }}>{r.name}</Txt>
-                    <Txt v="caption" color="muted" style={{ fontSize: 14 }}><Txt v="caption" style={{ fontSize: 14, color: over ? t.expense : t.text }}>{inr(r.spent)}</Txt> / {inr(r.limit)}</Txt>
+                  style={({ pressed }) => ({ backgroundColor: t.surface, borderColor: over ? '#D93A2B55' : t.line, ...t.lift, borderWidth: 1, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, opacity: pressed ? 0.6 : 1 })}>
+                  {over ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 18, backgroundColor: '#D93A2B1A' }} /> : null}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
+                      <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: r.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={r.icon as never} size={15} color={r.color} /></View>
+                      <Txt v="semi" numberOfLines={1} style={{ fontSize: 17, flexShrink: 1 }}>{r.name}</Txt>
+                    </View>
+                    <Txt v="caption" color="muted" style={{ fontSize: 14 }}><Txt v="caption" style={{ fontSize: 14, color: over ? '#D93A2B' : t.text }}>{inr(r.spent)}</Txt> / {inr(r.limit)}</Txt>
                   </View>
                   <View style={{ height: 6, borderRadius: 3, backgroundColor: t.surface2, marginTop: 12, overflow: 'hidden' }}>
-                    <View style={{ width: `${Math.min(100, r.limit > 0 ? (r.spent / r.limit) * 100 : 0)}%`, height: 6, borderRadius: 3, backgroundColor: tone(r.state) }} />
+                    <View style={{ width: `${Math.min(100, r.limit > 0 ? (r.spent / r.limit) * 100 : 0)}%`, height: 6, borderRadius: 3, backgroundColor: over ? '#D93A2B' : r.color }} />
                   </View>
                 </Pressable>
               );
