@@ -5,6 +5,7 @@ import { useTheme } from '../theme/tokens';
 import { Backdrop } from './Backdrop';
 import { TopWash } from './TopWash';
 import { useFab } from '../store/fab';
+import { dismissTips } from '../lib/tipDismiss';
 import { TabBarLite, type TabKey } from './TabBarLite';
 
 /** Scrolling screen. Bottom padding that keeps the last row clear of the + button is added only when the content
@@ -22,7 +23,7 @@ export function Screen({ header, children, lock, backdrop, wash, tabbar, onSwipe
   // The add button slips away while scrolling down, but is back at the very end of the list.
   const onScroll = (e: { nativeEvent: { contentOffset: { y: number }; contentSize: { height: number }; layoutMeasurement: { height: number } } }) => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent, y = contentOffset.y, dy = y - last.current, atEnd = y + layoutMeasurement.height >= contentSize.height - 24; if (y < 24 || dy < -6 || atEnd) setHidden(false); else if (dy > 6) setHidden(true); last.current = y; };
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }} {...pan.panHandlers}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.bg }} {...pan.panHandlers} onStartShouldSetResponderCapture={e => { setTimeout(dismissTips, 250); return pan.panHandlers.onStartShouldSetResponderCapture?.(e) ?? false; }}>
       {backdrop && <Backdrop />}
       {wash && <TopWash />}
       {header && <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 }}>{header}</View>}

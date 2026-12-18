@@ -8,7 +8,7 @@ import { budgetSpent, budgetState, txnsIn, type BudgetState } from '../../src/do
 import { MONTHS, mLabel, monthBounds, monthOf, mShort, shiftMonth } from '../../src/domain/dates';
 import { usePeriod } from '../../src/lib/usePeriod';
 import { PeriodStepper } from '../../src/ui/PeriodStepper';
-import { Gauge } from '../../src/ui/Gauge';
+import { AddChip } from '../../src/ui/AddChip';
 import { Screen } from '../../src/ui/Screen';
 import { Txt } from '../../src/ui/Txt';
 import { Icon, type IconName } from '../../src/ui/Icon';
@@ -68,38 +68,30 @@ export default function Budgets() {
         </View>
       ) : (
         <>
-          <View style={{ alignItems: 'center', paddingTop: 4 }}>
-            <View style={{ width: 260, height: 137, alignItems: 'center' }}>
-              <Gauge pct={limit > 0 ? spent / limit : 0} color={tone(budgetState(spent, limit))} />
-              <View style={{ position: 'absolute', bottom: 0, alignItems: 'center' }}>
-                <Txt v="title" style={{ fontSize: 34, letterSpacing: -1 }}>{inr(Math.abs(limit - spent))}</Txt>
-                <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{spent > limit ? 'over' : 'left'} of {inr(limit)}</Txt>
-              </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingBottom: 14 }}>
+            <View style={{ flexShrink: 1 }}>
+              <Txt v="label" color="muted" style={{ textTransform: 'uppercase', letterSpacing: 0.8, fontSize: 12 }}>{spent > limit ? 'Over' : 'Left'} of {inr(limit)}</Txt>
+              <Txt v="title" style={{ fontSize: 40, letterSpacing: -1.2, lineHeight: 48, marginTop: 4, color: spent > limit ? t.expense : t.text }}>{inr(Math.abs(limit - spent))}</Txt>
             </View>
+            <AddChip onPress={add} accessibilityLabel="Add a budget" />
           </View>
-          <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-            {([['over', 'over', t.danger, t.dangerSoft], ['near', 'close', t.warn, t.warnSoft], ['ok', 'on track', t.income, t.okSoft]] as const).map(([k, label, c, bg]) => {
-              const n = rows.filter(r => r.state === k).length;
-              return n > 0 ? <View key={k} style={{ backgroundColor: bg, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 }}><Txt v="semi" style={{ fontSize: 12, color: c }}>{n} {label}</Txt></View> : null;
+          <View style={{ gap: 12, paddingTop: 4 }}>
+            {rows.map(r => {
+              const over = r.state === 'over', left = over ? `${inr(r.spent - r.limit)} over` : `${inr(r.limit - r.spent)} left`;
+              return (
+                <Pressable key={r.id} onPress={() => router.push({ pathname: '/budget/[id]', params: { id: r.id } })} accessibilityRole="button" accessibilityLabel={`${r.name} budget, ${inr(r.spent)} of ${inr(r.limit)}, ${left}`}
+                  style={({ pressed }) => ({ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, opacity: pressed ? 0.6 : 1 })}>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+                    <Txt v="semi" numberOfLines={1} style={{ fontSize: 17, flexShrink: 1 }}>{r.name}</Txt>
+                    <Txt v="caption" color="muted" style={{ fontSize: 14 }}><Txt v="caption" style={{ fontSize: 14, color: over ? t.expense : t.text }}>{inr(r.spent)}</Txt> / {inr(r.limit)}</Txt>
+                  </View>
+                  <View style={{ height: 6, borderRadius: 3, backgroundColor: t.surface2, marginTop: 12, overflow: 'hidden' }}>
+                    <View style={{ width: `${Math.min(100, r.limit > 0 ? (r.spent / r.limit) * 100 : 0)}%`, height: 6, borderRadius: 3, backgroundColor: tone(r.state) }} />
+                  </View>
+                </Pressable>
+              );
             })}
           </View>
-          <View style={{ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingHorizontal: 16 }}>
-            {rows.map((r, i) => (
-              <Pressable key={r.id} onPress={() => router.push({ pathname: '/budget/[id]', params: { id: r.id } })} accessibilityRole="button" accessibilityLabel={`${r.name} budget`}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.6 : 1 })}>
-                <View style={{ width: 4, height: 36, borderRadius: 2, backgroundColor: tone(r.state) }} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Txt v="semi" numberOfLines={1}>{r.name}</Txt>
-                  <Txt v="caption" color="muted" style={{ fontSize: 13 }}>{inr(r.spent)} of {inr(r.limit)}</Txt>
-                </View>
-                <Txt v="semi" style={{ color: r.state === 'ok' ? t.text : tone(r.state) }}>{r.state === 'over' ? `${inr(r.spent - r.limit)} over` : `${inr(r.limit - r.spent)} left`}</Txt>
-              </Pressable>
-            ))}
-          </View>
-          <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Add a budget" style={({ pressed }) => ({ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 12, opacity: pressed ? 0.6 : 1 })}>
-            <Icon name="plus" size={15} color={t.accent} />
-            <Txt v="semi" color="accent" style={{ fontSize: 14 }}>Add a budget</Txt>
-          </Pressable>
         </>
       )}
       {!!done && <Txt v="caption" color="muted" style={{ textAlign: 'center' }}>{done}</Txt>}

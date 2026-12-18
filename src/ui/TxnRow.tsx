@@ -51,7 +51,7 @@ export function TxnRow({ tx, last, from, meta: mode = 'category-date', receipt, 
   }
   return (
     <Pressable onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} accessibilityRole='button' accessibilityLabel={tx.title}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
         <View><View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={(transfer ? 'repeat' : tx.loanWith ? 'users' : c?.icon ?? 'tag') as never} size={14} color={color} /></View>{corner}</View>
       <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Txt v="h" numberOfLines={1} style={{ flexShrink: 1 }}>{heading}</Txt>{repeatMark}</View>{metaLine}</View>
       <View style={{ alignItems: 'flex-end', gap: 1 }}>{amountCalm}{!transfer && acct ? <Txt v="caption" color="muted" numberOfLines={1} style={{ fontSize: 12 }}>{acct}</Txt> : null}</View>

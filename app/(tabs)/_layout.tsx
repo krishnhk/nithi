@@ -4,7 +4,7 @@ import { Tabs, usePathname, useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../../src/ui/Icon';
-import { BAR_GAP, BAR_H, TABS, TabIcon } from '../../src/ui/TabBarLite';
+import { BAR_GAP, BAR_H, TABS, TabIcon, TabMark } from '../../src/ui/TabBarLite';
 import { useTheme } from '../../src/theme/tokens';
 import { Popup } from '../../src/ui/Popup';
 import { Button } from '../../src/ui/Button';
@@ -23,9 +23,9 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: t.accent, tabBarInactiveTintColor: t.muted,
-        tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderWidth: t.dark ? 0 : 1, borderTopWidth: t.dark ? 0 : 1, borderColor: t.line, borderRadius: 16, height: BAR_H, marginHorizontal: 10, marginBottom: BAR_GAP + insets.bottom, paddingTop: 0, paddingBottom: 0, elevation: 10, shadowColor: '#000', shadowOpacity: t.dark ? 0.4 : 0.22, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
+        tabBarStyle: { backgroundColor: t.dark ? t.surface2 : t.surface, borderTopWidth: 1, borderTopColor: t.line, borderWidth: 0, borderRadius: 0, height: BAR_H + insets.bottom, paddingTop: 0, paddingBottom: insets.bottom, elevation: 0, shadowOpacity: 0 },
         tabBarButton: ({ children, style, onPress, onLongPress, accessibilityState, accessibilityLabel, testID }) => (
-          <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel} testID={testID} android_ripple={{ color: 'transparent' }} style={[style, { justifyContent: 'center', alignItems: 'center' }]}>{children}</Pressable>
+          <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole="button" accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel} testID={testID} android_ripple={{ color: 'transparent' }} style={[style, { justifyContent: 'center', alignItems: 'center' }]}><TabMark on={!!accessibilityState?.selected} />{children}</Pressable>
         ),
         tabBarLabelStyle: { fontFamily: t.font.semi, fontSize: 11, marginTop: 2 }, tabBarItemStyle: { gap: 0, paddingHorizontal: 0, paddingVertical: 0, justifyContent: 'center', alignItems: 'center' } }}>
         {TABS.map(([name, title, icon]) => (
