@@ -63,17 +63,6 @@ async TX(){
   await tap(p,A('Delete transaction'),900);
   await cap(p,'TX8','Delete this transaction?',[X('Yes, delete',{own:true,nth:0})],{flow:'TX',log:true});
 },
-async TXL(){ // lent / borrowed / split
-  const p=await fresh(); await tap(p,X('Transactions')); await tap(p,A('Add transaction'),1200);
-  await cap(p,'TL1','New transaction: type tabs',[X('Lent')],{flow:'TL',log:true});
-  await tap(p,X('Lent'),600); await type(p,A('Amount'),'1500');
-  await cap(p,'TL2','Lent: choose person',[A('Lent to')],{flow:'TL',log:true});
-  await tap(p,A('Lent to'),900); await cap(p,'TL3','Lent to: person sheet',[A('Arun')],{flow:'TL',log:true});
-  await tap(p,A('Arun'),800); await cap(p,'TL4','Lent: filled',[X('Save lent')],{flow:'TL',log:true});
-  await tap(p,X('Save lent'),450); await cap(p,'TL5','After saving a loan (toast)',[],{flow:'TL'});
-  await tap(p,A('Add transaction'),1200).catch(()=>{});
-  await cap(p,'TL6','Back on form',[],{flow:'TL',log:true});
-},
 async SPL(){
   const p=await fresh(); await tap(p,X('Transactions')); await tap(p,A('Add transaction'),1200);
   await type(p,A('Amount'),'1200');
@@ -123,9 +112,9 @@ async FR(){
 },
 async CT(){
   const p=await fresh(); await tap(p,X('Insights')); 
-  await cap(p,'CT1','Insights',[{text:'Transportation'}],{flow:'CT'});
-  await tap(p,{text:'Transportation',nth:0},1200); await cap(p,'CT2','Category drill-down',[{text:'Uber to airport'}],{flow:'CT'});
-  await tap(p,{text:'Uber to airport'},1200); await cap(p,'CT3','Edit transaction',[],{flow:'CT'});
+  await cap(p,'CT1','Insights',[{text:'Bills',nth:0}],{flow:'CT'});
+  await tap(p,{text:'Bills',nth:0},1200); await cap(p,'CT2','Category drill-down',[{text:'Electricity bill'}],{flow:'CT'});
+  await tap(p,{text:'Electricity bill'},1200); await cap(p,'CT3','Edit transaction',[],{flow:'CT'});
 },
 async CM(){
   const p=await fresh(); await tap(p,X('More')); await tap(p,A('Categories'),1200);
@@ -146,16 +135,15 @@ async BD(){
   await tap(p,A('Delete budget'),900); await cap(p,'BD4','Delete this budget?',[X('Yes, delete',{own:true,nth:0})],{flow:'BD',log:true});
 },
 async ST(){
-  const p=await fresh(); await tap(p,X('More')); await cap(p,'ST0','More',[A('Configuration'),A('Settings')],{flow:'ST'}); await tap(p,A('Settings'),1200);
-  await cap(p,'ST1','Settings',[X('App lock'),X('Export data')],{flow:'ST',log:true});
+  const p=await fresh(); await tap(p,X('More')); await cap(p,'ST0','More',[A('Settings')],{flow:'ST'}); await tap(p,A('Settings'),1200);
+  await cap(p,'ST1','Settings',[X('App lock'),X('Export data'),X('Currency'),X('UPI ID'),X('Default account')],{flow:'ST',log:true});
   await tap(p,X('Export data'),900); await cap(p,'ST4','Export data',[X('Export as CSV')],{flow:'ST'}); await p.mouse.click(195,30); await sleep(700);
   await p.evaluate(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollHeight>e.clientHeight+50&&getComputedStyle(e).overflowY!=='visible')e.scrollTop=9999});}); await sleep(500);
   await cap(p,'ST5','Settings: bottom',[X('Erase all data')],{flow:'ST'});
   await tap(p,X('Erase all data'),900); await cap(p,'ST6','Erase all data?',[X('Erase everything')],{flow:'ST'});
 },
 async CF(){
-  const p=await fresh(); await tap(p,X('More')); await tap(p,A('Configuration'),1200);
-  await cap(p,'CF1','Configuration',[X('Currency'),X('UPI ID'),X('Default account')],{flow:'CF',log:true});
+  const p=await fresh(); await tap(p,X('More')); await tap(p,A('Settings'),1200);
   await tap(p,X('Currency'),900); await cap(p,'CF2','Currency',[A('Search currency')],{flow:'CF'}); await p.mouse.click(195,30); await sleep(700);
   await tap(p,X('UPI ID'),900); await cap(p,'CF3','UPI ID',[],{flow:'CF'}); await p.mouse.click(195,30); await sleep(700);
   await tap(p,X('Default account'),900); await cap(p,'CF4','Default account',[],{flow:'CF'});

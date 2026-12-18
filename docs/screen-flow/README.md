@@ -1,6 +1,6 @@
 # NITHI visual screen flow
 
-- `nithi-screen-flow-complete.png`: all 12 flows on one canvas (a `.pdf` of it is generated, not committed).
+- `nithi-screen-flow-complete.png`: all 11 flows on one canvas (a `.pdf` of it is generated, not committed).
 - `sections/section-N.png`: one image per flow (2x). Generated, not committed.
 - `nithi-screen-flow.drawio`: editable in diagrams.net (screens, arrows, outlines, labels are separate objects).
 - `screens/`: the 100 raw screenshots (390x844, web build, sample data). Generated, not committed.

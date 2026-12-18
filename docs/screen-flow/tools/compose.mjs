@@ -12,7 +12,7 @@ const hlAbs=(g,i)=>{ const h=g.m.hl[i]; return h?{x:g.sx+h.x*S,y:g.sy+h.y*S,w:h.
 let page=0;
 // header
 P.push({t:'text',x:LM,y:40,w:900,text:'NITHI mobile app screen flow',size:64,weight:300,color:'#222'});
-P.push({t:'text',x:LM,y:128,w:1200,text:'Screens captured from the running app (Expo web build at 390 x 844, sample data, light theme except first-run onboarding), refreshed 12 Dec 2026. Every arrow is a real tap or navigation found in the code and exercised in the build.',size:20,color:'#444'});
+P.push({t:'text',x:LM,y:128,w:1200,text:'Screens captured from the running app (Expo web build at 390 x 844, sample data, light theme except first-run onboarding), refreshed 18 Dec 2026. Every arrow is a real tap or navigation found in the code and exercised in the build.',size:20,color:'#444'});
 // legend
 const LY=190;
 P.push({t:'line',pts:[[LM,LY+20],[LM+90,LY+20]],dash:false}); P.push({t:'text',x:LM+100,y:LY+8,w:260,text:'Tap that navigates to the next screen',size:16,color:'#222'});
