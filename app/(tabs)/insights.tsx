@@ -17,6 +17,8 @@ import { Icon } from '../../src/ui/Icon';
 import { Card } from '../../src/ui/Card';
 import { Donut } from '../../src/ui/Donut';
 import { RotateHint } from '../../src/ui/RotateHint';
+import { CategoryMovers } from '../../src/ui/CategoryMovers';
+import { monthOf } from '../../src/domain/dates';
 
 export default function Insights() {
   const t = useTheme(); const router = useRouter(); const { txns, categories } = useStore();
@@ -78,6 +80,7 @@ export default function Insights() {
                   </Pressable>
                 ))}
               </Card>
+              {range === 'month' && only === 'expense' && by === 'category' && <CategoryMovers month={monthOf(anchor)} />}
             </>
           ) : <Txt v="caption" color="muted" style={{ paddingVertical: 14, textAlign: 'center' }}>No {only === 'income' ? 'income' : 'expenses'} in this range.</Txt>}
         </>

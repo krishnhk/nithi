@@ -2,33 +2,33 @@ import { Pressable, View } from 'react-native';
 import { useStore } from '../../src/store/useStore';
 import { useTheme } from '../../src/theme/tokens';
 import { TODAY } from '../../src/domain/clock';
-import { MONTHS, monthBounds, monthOf, shiftMonth } from '../../src/domain/dates';
-import { byCategory, totalBalance, totals, txnsIn } from '../../src/domain/calc';
-import { HomeAnimation } from '../../src/ui/HomeAnimation';
+import { MONTHS, fdate, monthBounds, monthOf } from '../../src/domain/dates';
+import { dueOccurrences } from '../../src/domain/repeat';
+import { oldestOwedDays, personBalance } from '../../src/domain/people';
+import { totalBalance, totals, txnsIn } from '../../src/domain/calc';
 import { Screen } from '../../src/ui/Screen';
 import { Txt } from '../../src/ui/Txt';
 import { Amt } from '../../src/ui/Amt';
 import { Icon } from '../../src/ui/Icon';
 import { NavIcon } from '../../src/ui/NavIcon';
 import { Button } from '../../src/ui/Button';
+import { Card } from '../../src/ui/Card';
+import { TxnRow } from '../../src/ui/TxnRow';
 import { inr } from '../../src/ui/format';
 import { useRouter } from 'expo-router';
 
 export default function Home() {
   const t = useTheme(); const router = useRouter();
-  const { txns, categories, accounts, ledger } = useStore(); const month = monthOf(TODAY); // Home always shows the current month; history lives in Insights
+  const { txns, accounts, ledger, repeats, people } = useStore(); const month = monthOf(TODAY); // Home always shows the current month; history lives in Insights
   const unread = useStore(s => s.notices.reduce((n, x) => n + (x.read || x.kind === 'daily' ? 0 : 1), 0));
   const [a, z] = monthBounds(month);
   const list = txnsIn(txns, a, z);
   const T = totals(list);
-  // Last month over the same number of days, so a part-finished month isn't compared with a whole one.
-  const prevM = shiftMonth(month, -1), [pa, pz] = monthBounds(prevM), pEnd = pz.slice(0, 8) + String(Math.min(+TODAY.slice(8), +pz.slice(8))).padStart(2, '0');
-  const saved = T.savings >= 0;
-  // The three spending categories that moved most against last month: it adds to the totals above instead of repeating them.
-  const was = new Map(byCategory(txnsIn(txns, pa, pEnd), categories, 'expense').map(c => [c.id, c.value]));
-  const movers = byCategory(list, categories, 'expense').map(c => ({ id: c.id, name: c.name, color: c.color, icon: categories.find(x => x.id === c.id)?.icon ?? 'tag', now: c.value, was: was.get(c.id) ?? 0, d: c.value - (was.get(c.id) ?? 0), pct: was.get(c.id) ? Math.round((Math.abs(c.value - (was.get(c.id) ?? 0)) / (was.get(c.id) ?? 1)) * 100) : null }))
-    .concat([...was].filter(([id]) => !byCategory(list, categories, 'expense').some(c => c.id === id)).map(([id, v]) => { const c = categories.find(x => x.id === id); return { id, name: c?.name ?? 'Removed category', color: c?.color ?? t.muted, icon: c?.icon ?? 'tag', now: 0, was: v, d: -v, pct: 100 }; }))
-    .filter(m => m.d !== 0).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 3);
+    // What needs a decision today: repeats that wait for you, and people who owe you money (longest wait first).
+  const dueRepeats = repeats.filter(r => r.active && !r.auto).map(r => ({ r, list: dueOccurrences(r, TODAY) })).filter(x => x.list.length).sort((x, y) => x.list[0].date.localeCompare(y.list[0].date)).slice(0, 3);
+  const owed = people.map(p => ({ p, bal: personBalance(ledger, p.id), days: oldestOwedDays(ledger, p.id, TODAY) })).filter(x => x.bal > 0).sort((x, y) => y.days - x.days).slice(0, 2);
+  const balText = inr(Math.round(totalBalance(accounts, txns, ledger))), balAt = balText.search(/\d/), balCur = balAt > 0 ? balText.slice(0, balAt) : '', balDigits = balAt > 0 ? balText.slice(balAt) : balText; // whole rupees only on this big number (the paise live on the account and transaction screens); the symbol is drawn smaller than the digits
+  const recent = [...txns].sort((x, y) => (y.date + y.time).localeCompare(x.date + x.time)).slice(0, 4);
 
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, paddingBottom: 14 }}>
@@ -56,49 +56,62 @@ export default function Home() {
     );
   }
 
-  // The coin and the balance sit centred on the page; this month and the biggest changes follow.
+  const action = (label: string, onPress: () => void, filled: boolean) => (
+    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}
+      style={({ pressed }) => ({ width: 84, minHeight: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? t.accent : 'transparent', borderWidth: 1, borderColor: t.accent, opacity: pressed ? 0.7 : 1 })}>
+      <Txt v="semi" style={{ fontSize: 13, color: filled ? t.onAccent : t.accent }}>{label}</Txt>
+    </Pressable>
+  );
+  const attentionRow = (key: string, icon: string, title: string, sub: string, btn: React.ReactNode, last: boolean) => (
+    <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
+      <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon as never} size={18} color={t.accent} /></View>
+      <View style={{ flex: 1, minWidth: 0 }}><Txt v="semi" numberOfLines={1}>{title}</Txt><Txt v="caption" color="muted" numberOfLines={1}>{sub}</Txt></View>
+      {btn}
+    </View>
+  );
+  const rows = [
+    ...dueRepeats.map(({ r, list }) => ({ key: 'r' + r.id, icon: 'repeat', title: r.title, sub: `${list[0].date === TODAY ? 'Due today' : `Due ${fdate(list[0].date)}`} · ${inr(r.amount)}${list.length > 1 ? ` · ${list.length} due` : ''}`, btn: action('Add', () => router.push({ pathname: '/repeat/add', params: { id: r.id } }), true) })),
+    ...owed.map(({ p, bal, days }) => ({ key: 'p' + p.id, icon: 'users', title: `${p.name} owes you`, sub: `${inr(bal)} · ${days > 0 ? `${days} day${days === 1 ? '' : 's'}` : 'today'}`, btn: action('Remind', () => router.push({ pathname: '/remind/[id]', params: { id: p.id } }), false) })),
+  ];
+
   return (
-    <Screen header={header} wash>
-      <View style={{ alignItems: 'center', paddingTop: 6, paddingBottom: 4 }}>
-        <HomeAnimation height={104} />
-        <Txt v="label" color="muted" style={{ marginTop: 6 }}>Total available balance</Txt>
-        <Txt v="display" style={{ fontSize: 46, lineHeight: 54, letterSpacing: -1.4 }}>{inr(totalBalance(accounts, txns, ledger))}</Txt>
+    <Screen header={header}>
+      <View style={{ alignItems: 'center', gap: 4, paddingTop: 14, paddingBottom: 16, paddingHorizontal: 12, marginTop: 4, borderRadius: 20, borderWidth: 1, borderColor: t.line, backgroundColor: t.dark ? t.accent + '14' : t.segOn }}>
+        <Txt v="label" color="muted">Total balance</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1, alignSelf: 'stretch' }}>
+          {!!balCur && <Txt v="display" style={{ fontFamily: t.font.medium, fontSize: 28, lineHeight: 50, letterSpacing: 0, color: t.muted }}>{balCur}</Txt>}
+          <Txt v="display" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: t.font.medium, fontSize: 42, lineHeight: 50, letterSpacing: -1.2, flexShrink: 1 }}>{balDigits}</Txt>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginTop: 10 }}>
+          <Txt v="caption" color="muted">{MONTHS[+month.slice(5) - 1]}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="arrow-down-left" size={15} color={t.income} /><Amt value={Math.round(T.income)} v="semi" color="income" /></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="arrow-up-right" size={15} color={t.expense} /><Amt value={Math.round(T.expense)} v="semi" color="expense" /></View>
+        </View>
       </View>
-          <Txt v="label" color="muted">This month · {MONTHS[+month.slice(5) - 1]}</Txt>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {([['Income', <Amt key="i" value={T.income} v="value" color="income" />], ['Expenses', <Amt key="e" value={T.expense} v="value" color="expense" />]] as const).map(([label, val]) => (
-              <View key={label} style={{ flex: 1, backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingVertical: 9, paddingHorizontal: 14, gap: 1, alignItems: 'center' }}>
-                <Txt v="label" color="muted">{label}</Txt>{val}
-              </View>
-            ))}
+
+      {!txns.length && (
+        <Card style={{ padding: 16, gap: 10, marginTop: 10, borderColor: t.accent }}>
+          <Txt v="h" style={{ fontSize: 16 }}>Add your first expense</Txt>
+          <Txt v="caption" color="muted" style={{ fontSize: 14, lineHeight: 20 }}>It takes about ten seconds, and everything stays on this phone.</Txt>
+          <Button label="Add expense" onPress={() => router.push('/transaction/new')} />
+          <Pressable onPress={() => router.push('/repeat/new')} hitSlop={8} accessibilityRole="button"><Txt v="caption" color="muted">Or <Txt v="semi" color="accent" style={{ fontSize: 13 }}>set up a monthly repeat</Txt> for rent or salary.</Txt></Pressable>
+        </Card>
+      )}
+
+      {rows.length > 0 && (
+        <View style={{ gap: 10, marginTop: 26 }}>
+          <Txt v="semi" style={{ fontSize: 14 }}>Needs attention</Txt>
+          <Card style={{ paddingVertical: 0, paddingHorizontal: 14 }}>{rows.map((x, i) => attentionRow(x.key, x.icon, x.title, x.sub, x.btn, i === rows.length - 1))}</Card>
+        </View>
+      )}
+
+      {recent.length > 0 && (
+        <View style={{ gap: 10, marginTop: 26 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Txt v="semi" style={{ fontSize: 14 }}>Recent</Txt>
+            <Pressable onPress={() => router.navigate('/transactions')} hitSlop={10} accessibilityRole="button" accessibilityLabel="See all transactions"><Txt v="semi" color="accent" style={{ fontSize: 13 }}>See all</Txt></Pressable>
           </View>
-          <View style={{ alignItems: 'center', backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14 }}>
-            <Txt v="caption" color="muted"><Txt v="caption" style={{ color: saved ? t.accent : t.warn, fontFamily: t.font.bold }}>{inr(Math.abs(T.savings))} {saved ? 'saved' : 'overspent'}</Txt>{T.income > 0 ? ` · ${Math.abs(T.rate)}% of income` : ' · no income recorded'}</Txt>
-          </View>
-      {movers.length > 0 && (
-        <View style={{ gap: 8, marginTop: 14 }}>
-          <Txt v="label" color="muted">Biggest changes since {MONTHS[+prevM.slice(5) - 1]}</Txt>
-          <View style={{ backgroundColor: t.surface, borderColor: t.line, ...t.lift, borderWidth: 1, borderRadius: 20, paddingHorizontal: 16 }}>
-            {movers.map((m, i) => {
-              const fresh = m.was === 0, tone = fresh ? t.muted : m.d > 0 ? t.danger : t.income;
-              return (
-                <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-                  <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: m.color + '26', alignItems: 'center', justifyContent: 'center' }}><Icon name={m.icon as never} size={18} color={m.color} /></View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Txt v="semi" numberOfLines={1}>{m.name}</Txt>
-                    <Txt v="caption" color="muted" style={{ fontSize: 13 }} numberOfLines={1}>{fresh ? `Nothing in ${MONTHS[+prevM.slice(5) - 1]}` : `was ${inr(m.was)} in ${MONTHS[+prevM.slice(5) - 1]}`}</Txt>
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Amt value={m.now} v="semi" />
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-                      {!fresh && <Icon name={m.d > 0 ? 'arrow-up-right' : 'arrow-down-right'} size={12} color={tone} />}
-                      <Txt v="semi" style={{ fontSize: 13, color: tone }}>{fresh ? 'New' : `${m.pct}%`}</Txt>
-                    </View>
-                  </View>
-                </View>
-              );
-            })}
-          </View>
+          <Card style={{ paddingVertical: 0, paddingHorizontal: 14 }}>{recent.map((x, i) => <TxnRow key={x.id} tx={x} meta="category" last={i === recent.length - 1} />)}</Card>
         </View>
       )}
     </Screen>
